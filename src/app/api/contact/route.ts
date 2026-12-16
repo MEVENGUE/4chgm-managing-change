@@ -23,7 +23,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: 'Invalid inquiry type' }, { status: 400 })
     }
 
-    const resendKey = process.env.RESEND_API_KEY
+    const resendKey = process.env.VERCEL_ENV === 'preview' ? undefined : process.env.RESEND_API_KEY
     const to = process.env.CONTACT_TO_EMAIL ?? 'mevengueengofranck@gmail.com'
 
     if (!resendKey) return NextResponse.json({ ok: false }, { status: 503 })

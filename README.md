@@ -76,7 +76,7 @@ flowchart TB
   FAST --> DB[(PostgreSQL)]
 ```
 
-**Default mode on Vercel:** frontend + mock services in the browser. No external database required. The FastAPI scaffold in `backend/` is optional and deploys separately (Railway, Render, Fly.io…).
+**Vercel previews** use a browser sandbox unless a dedicated `NEXT_PUBLIC_PREVIEW_API_URL` is configured. No external database required. The FastAPI scaffold in `backend/` is optional and deploys separately (Railway, Render, Fly.io…).
 
 ---
 
