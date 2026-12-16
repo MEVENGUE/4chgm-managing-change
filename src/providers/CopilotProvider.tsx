@@ -164,6 +164,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         }),
         true
       )
+      return item
     },
     [activeThreadId, updateThread]
   )
@@ -254,9 +255,15 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   )
 
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, added?: ChatAttachment) => {
       const value = text.trim()
-      const threadAttachments = attachments
+      const threadAttachments = added
+        ? [...attachments.filter(a => a.fileName !== added.fileName), added].slice(-MAX_ATTACHMENTS)
+        : attachments
+      if (threadAttachments.length && !hasDataConsent()) {
+        setError('Confirmez le traitement des documents avant de continuer.')
+        return
+      }
       if ((!value && threadAttachments.length === 0) || streaming || !activeThreadId) return
 
       const displayContent = value || `Analyse le(s) document(s) joint(s) : ${threadAttachments.map((a) => a.title).join(', ')}`
@@ -285,13 +292,13 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       const value = docText.trim()
       if (!value || streaming || !activeThreadId) return
       if (!hasDataConsent()) return
-      attachDocument({
+      const added = attachDocument({
         title: title || 'Document',
         fileName: title || 'document.txt',
         text: value,
         wordCount: value.split(/\s+/).length,
       })
-      await sendMessage('Résume ce document et identifie les risques et actions prioritaires.')
+      if (added) await sendMessage('Résume ce document et identifie les risques et actions prioritaires.', added)
     },
     [streaming, activeThreadId, attachDocument, sendMessage]
   )

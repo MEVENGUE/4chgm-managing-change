@@ -41,9 +41,11 @@ export function acceptDataConsent(): void {
     scopedKey(DATA_POLICY_STORAGE_KEY),
     JSON.stringify({ version: DATA_POLICY_VERSION, acceptedAt: new Date().toISOString() })
   )
+  window.dispatchEvent(new Event('4chgm:consent'))
 }
 
 export function revokeDataConsent(): void {
   if (typeof window === 'undefined') return
   localStorage.removeItem(scopedKey(DATA_POLICY_STORAGE_KEY))
+  window.dispatchEvent(new Event('4chgm:consent'))
 }

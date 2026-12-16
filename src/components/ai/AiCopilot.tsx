@@ -146,7 +146,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!input.trim() && attachments.length === 0) return
-    if (!ready || readOnly || (isApiEnabled() && !hasDataConsent())) {
+    if (!ready || readOnly || ((isApiEnabled() || attachments.length > 0) && !hasDataConsent())) {
       setFileError(readOnly ? 'Votre compte est en lecture seule.' : 'Confirmez le traitement des données avant de continuer.')
       return
     }
@@ -320,7 +320,9 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={attachments.length ? 'Posez une question sur le document…' : 'Ask your enterprise copilot…'}
+          aria-label="Question au copilote"
+          disabled={readOnly || !ready}
+          placeholder={attachments.length ? 'Posez une question sur le document…' : 'Posez une question au copilote…'}
           className="flex-1 bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
         <button
