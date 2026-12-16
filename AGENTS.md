@@ -21,7 +21,7 @@ An optional **FastAPI backend** in `backend/` adds PostgreSQL, JWT auth, RAG cop
 
 See `README.md` and `package.json`:
 
-- **Install:** `npm install`
+- **Install:** `npm ci`
 - **Dev server:** `npm run dev` → http://localhost:3000
 - **Build:** `npm run build` (includes ESLint + TypeScript checks during build)
 - **Lint:** `npm run lint` — requires a `.eslintrc.json` file; the repo currently has none, so `next lint` prompts interactively. Use `npm run build` for non-interactive lint/type validation, or add `{"extends": "next/core-web-vitals"}` to `.eslintrc.json`.
@@ -29,7 +29,7 @@ See `README.md` and `package.json`:
 
 ### Demo authentication
 
-Any email + password with **≥ 4 characters** works in default mock mode (see `src/services/auth/authService.ts`).
+When NEXT_PUBLIC_API_URL is empty, choose the explicit sandbox entry on /login. No credentials are required. API mode never falls back to the sandbox.
 
 ### Environment variables
 
@@ -53,4 +53,4 @@ Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `.env.local` to wire frontend
 - Node.js **≥ 18.17** required (`package.json` engines).
 - The 3D neural globe on `/login` uses React Three Fiber with `dynamic(..., { ssr: false })` — if build fails on Three.js, confirm Node 18+.
 - `npm run dev` should run in a persistent session (tmux); it blocks the terminal.
-- No automated test suite is configured in this repo.
+- Run `python -m unittest discover -s tests -v` from backend. See `docs/exploitation.md` for migrations and the local gateway check (Node 22).

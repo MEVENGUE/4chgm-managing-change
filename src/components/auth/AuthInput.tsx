@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
 type Props = {
@@ -11,17 +11,23 @@ type Props = {
   placeholder?: string
   error?: string
   autoComplete?: string
+  required?: boolean
 }
 
-export default function AuthInput({ label, type = 'text', value, onChange, placeholder, error, autoComplete }: Props) {
+export default function AuthInput({ label, type = 'text', value, onChange, placeholder, error, autoComplete, required = true }: Props) {
+  const id = useId()
   const [show, setShow] = useState(false)
   const isPassword = type === 'password'
 
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-medium text-[var(--text-secondary)]">{label}</label>
+      <label htmlFor={id} className="text-xs font-medium text-[var(--text-secondary)]">{label}</label>
       <div className="relative">
         <input
+          id={id}
+          required={required}
+          aria-invalid={!!error}
+          aria-describedby={error ? id + '-error' : undefined}
           type={isPassword && show ? 'text' : type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -40,7 +46,7 @@ export default function AuthInput({ label, type = 'text', value, onChange, place
           </button>
         )}
       </div>
-      {error && <p className="text-[11px] text-[var(--danger)]">{error}</p>}
+      {error && <p id={id + '-error'} role="alert" className="text-[11px] text-[var(--danger)]">{error}</p>}
     </div>
   )
 }

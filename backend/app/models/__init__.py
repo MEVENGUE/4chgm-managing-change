@@ -1,3 +1,4 @@
+from app.models.access import Invitation, Membership, PasswordReset, Profile
 from app.models.entities import (
     AuditLog,
     CopilotMessage,
@@ -12,6 +13,10 @@ from app.models.entities import (
 )
 
 __all__ = [
+    "Invitation",
+    "Membership",
+    "PasswordReset",
+    "Profile",
     "User",
     "Organization",
     "Workspace",

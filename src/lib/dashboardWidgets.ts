@@ -22,11 +22,11 @@ export const WIDGET_LABELS: Record<WidgetId, string> = {
   kpis: 'KPI Overview',
   globe: 'Transformation Globe',
   'ai-assistant': 'AI Assistant',
-  'system-status': 'System Status',
-  insights: 'AI Insight Feed',
+  'system-status': 'Santé du portefeuille',
+  insights: 'Points à examiner',
   initiatives: 'Initiatives Panel',
   roadmap: 'Roadmap Timeline',
-  collaboration: 'Collaboration',
+  collaboration: 'Responsables',
 }
 
 export function layoutStorageKey(workspaceId: string) {

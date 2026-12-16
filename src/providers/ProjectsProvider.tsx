@@ -1,16 +1,17 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from '@/i18n/I18nProvider'
 import { isApiEnabled } from '@/lib/apiClient'
 import { useAuth } from '@/providers/AuthProvider'
-import { getAccessToken } from '@/services/auth/tokenService'
 import {
   createProjectOnApi,
   deleteProjectOnApi,
   fetchProjectsFromApi,
+  parseProjects,
   updateProjectOnApi,
 } from '@/services/projectsApi'
-import type { Initiative } from '@/types/projects'
+import { validDependencies, type Initiative } from '@/types/projects'
 
 const STORAGE_PREFIX = '4chgm-projects'
 
@@ -102,158 +103,179 @@ const SEED: Initiative[] = [
   },
 ]
 
+type Draft = Omit<Initiative, 'id'>
+type Mutation =
+  | { kind: 'create'; data: Draft }
+  | { kind: 'update'; id: string; patch: Partial<Initiative> }
+  | { kind: 'delete'; id: string; version?: number }
+
 type ProjectsContextValue = {
   ready: boolean
+  loading: boolean
+  saving: boolean
+  error: string | null
+  mode: 'api' | 'demo'
+  canEdit: boolean
+  reload: () => Promise<void>
   initiatives: Initiative[]
-  addInitiative: (data: Omit<Initiative, 'id'>) => void
-  updateInitiative: (id: string, patch: Partial<Initiative>) => void
-  removeInitiative: (id: string) => void
+  addInitiative: (data: Draft) => Promise<void>
+  updateInitiative: (id: string, patch: Partial<Initiative>) => Promise<void>
+  removeInitiative: (id: string, version?: number) => Promise<void>
   getById: (id: string) => Initiative | undefined
 }
 
 const ProjectsContext = createContext<ProjectsContextValue | null>(null)
 
-function storageKey(userId?: string) {
-  return userId ? `${STORAGE_PREFIX}-${userId}` : STORAGE_PREFIX
+function removeAndUnlink(items: Initiative[], id: string) {
+  return items.filter((p) => p.id !== id).map((p) => p.dependencies.includes(id)
+    ? { ...p, dependencies: p.dependencies.filter((d) => d !== id), version: (p.version ?? 1) + 1 }
+    : p
+  )
+}
+
+function conflict(): never {
+  throw Object.assign(new Error('Project changed'), { status: 409 })
+}
+
+function updateLocal(key: string, change: Mutation) {
+  // Always re-read the owner's data under the cross-tab lock before merging edits.
+  const items = readLocal(key)
+  let next: Initiative[]
+  if (change.kind === 'create') {
+    next = [{ ...change.data, id: crypto.randomUUID(), version: 1 }, ...items]
+  } else {
+    const current = items.find((p) => p.id === change.id)
+    const expected = change.kind === 'update' ? change.patch.version : change.version
+    if (!current || (expected ?? 1) !== (current.version ?? 1)) conflict()
+    next = change.kind === 'delete'
+      ? removeAndUnlink(items, change.id)
+      : items.map((p) => p.id === change.id
+          ? { ...p, ...change.patch, id: p.id, version: (p.version ?? 1) + 1 }
+          : p
+        )
+  }
+  parseProjects(next)
+  if (change.kind !== 'delete') {
+    const project = change.kind === 'create' ? next[0] : next.find((p) => p.id === change.id)!
+    if (!validDependencies(next, project.id, project.dependencies)) conflict()
+  }
+  localStorage.setItem(key, JSON.stringify(next))
+  return next
+}
+
+function readLocal(key: string) {
+  const raw = localStorage.getItem(key)
+  return raw === null ? SEED : parseProjects(JSON.parse(raw))
 }
 
 export function ProjectsProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth()
-  const [ready, setReady] = useState(false)
+  const { session } = useAuth()
+  const api = isApiEnabled()
+  const role = session?.user.accessRole
+  // The executive/engineering switch changes the presentation, not the tenant.
+  // Remount the entire scope so no open form or old request can cross accounts.
+  const owner = session?.user.id
+  const workspaceId = session?.workspaceId
+  const key = owner ? STORAGE_PREFIX + '-' + owner + (workspaceId ? ':' + workspaceId : '') : ''
+  return (
+    <PortfolioScope
+      key={key}
+      storageKey={key}
+      workspaceId={workspaceId}
+      api={api}
+      canEdit={!!owner && (!api || role === 'owner' || role === 'editor')}
+    >
+      {children}
+    </PortfolioScope>
+  )
+}
+
+function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
+  children: React.ReactNode
+  storageKey: string
+  workspaceId?: string
+  api: boolean
+  canEdit: boolean
+}) {
+  const { locale } = useTranslation()
   const [initiatives, setInitiatives] = useState<Initiative[]>([])
-  const [apiPrimary, setApiPrimary] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const generation = useRef(0)
+  const writing = useRef(false)
+
+  const reload = useCallback(async () => {
+    if (!storageKey || writing.current) return
+    const requestId = ++generation.current
+    setLoading(true)
+    setFailed(false)
+    try {
+      const rows = api ? await fetchProjectsFromApi(workspaceId) : readLocal(storageKey)
+      if (requestId === generation.current) setInitiatives(rows)
+    } catch {
+      if (requestId === generation.current) setFailed(true)
+    } finally {
+      if (requestId === generation.current) setLoading(false)
+    }
+  }, [api, storageKey, workspaceId])
 
   useEffect(() => {
-    let cancelled = false
-    async function load() {
-      setReady(false)
-      if (isApiEnabled() && getAccessToken()) {
-        const apiProjects = await fetchProjectsFromApi()
-        if (!cancelled && apiProjects !== null) {
-          setInitiatives(apiProjects)
-          setApiPrimary(true)
-          setReady(true)
-          return
-        }
-      }
-      setApiPrimary(false)
-      const key = storageKey(user?.id)
-      let loaded: Initiative[] = SEED
-      try {
-        const raw = localStorage.getItem(key) ?? localStorage.getItem(STORAGE_PREFIX) ?? localStorage.getItem('nexora-projects')
-        if (raw) loaded = JSON.parse(raw) as Initiative[]
-      } catch {
-        /* ignore */
-      }
-      if (!cancelled) {
-        setInitiatives(loaded)
-        setReady(true)
-      }
+    void reload()
+    const sync = (e: StorageEvent) => {
+      if (e.key === storageKey || e.key === null) void reload()
     }
-    load()
+    if (!api) window.addEventListener('storage', sync)
     return () => {
-      cancelled = true
+      generation.current++
+      window.removeEventListener('storage', sync)
     }
-  }, [user?.id])
+  }, [api, reload, storageKey])
 
-  const persist = useCallback(
-    (next: Initiative[]) => {
-      setInitiatives(next)
-      if (apiPrimary) return
-      try {
-        localStorage.setItem(storageKey(user?.id), JSON.stringify(next))
-      } catch {
-        /* ignore */
+  const ready = !!storageKey && !failed && !loading
+  const fr = locale === 'fr'
+  const error = !failed ? null : api
+    ? (fr ? 'Le portefeuille est indisponible. Vérifiez votre connexion et réessayez.' : 'The portfolio is unavailable. Check your connection and try again.')
+    : (fr ? 'Impossible de lire les projets de ce navigateur. Les données existantes sont conservées.' : 'Cannot read projects from this browser. Your saved data was left unchanged.')
+
+  const mutate = useCallback(async (change: Mutation) => {
+    if (!canEdit) throw Object.assign(new Error('Read only'), { status: 403 })
+    if (!ready || writing.current) throw new Error('Portfolio busy')
+    writing.current = true
+    setSaving(true)
+    const id = ++generation.current
+    try {
+      let next: Initiative[]
+      if (!api) {
+        const save = () => {
+          if (id !== generation.current) conflict()
+          return updateLocal(storageKey, change)
+        }
+        next = navigator.locks ? await navigator.locks.request(storageKey, save) : save()
+      } else if (change.kind === 'create') {
+        const created = await createProjectOnApi(change.data, workspaceId)
+        next = [created, ...initiatives]
+      } else if (change.kind === 'update') {
+        const updated = await updateProjectOnApi(change.id, change.patch, workspaceId)
+        next = initiatives.map((p) => p.id === change.id ? updated : p)
+      } else {
+        await deleteProjectOnApi(change.id, change.version, workspaceId)
+        next = removeAndUnlink(initiatives, change.id)
       }
-    },
-    [apiPrimary, user?.id]
-  )
+      if (id === generation.current) setInitiatives(next)
+    } finally {
+      writing.current = false
+      if (id === generation.current) setSaving(false)
+    }
+  }, [api, ready, canEdit, initiatives, storageKey, workspaceId])
 
-  const addInitiative = useCallback(
-    async (data: Omit<Initiative, 'id'>) => {
-      if (isApiEnabled() && getAccessToken()) {
-        const created = await createProjectOnApi(data)
-        if (created) {
-          setInitiatives((prev) => [created, ...prev])
-          return
-        }
-      }
-      const item: Initiative = { ...data, id: `i-${Date.now()}` }
-      setInitiatives((prev) => {
-        const next = [item, ...prev]
-        if (!apiPrimary) {
-          try {
-            localStorage.setItem(storageKey(user?.id), JSON.stringify(next))
-          } catch {
-            /* ignore */
-          }
-        }
-        return next
-      })
-    },
-    [apiPrimary, user?.id]
-  )
-
-  const updateInitiative = useCallback(
-    async (id: string, patch: Partial<Initiative>) => {
-      if (isApiEnabled() && getAccessToken()) {
-        const updated = await updateProjectOnApi(id, patch)
-        if (updated) {
-          setInitiatives((prev) => prev.map((i) => (i.id === id ? updated : i)))
-          return
-        }
-      }
-      setInitiatives((prev) => {
-        const next = prev.map((i) => (i.id === id ? { ...i, ...patch } : i))
-        if (!apiPrimary) {
-          try {
-            localStorage.setItem(storageKey(user?.id), JSON.stringify(next))
-          } catch {
-            /* ignore */
-          }
-        }
-        return next
-      })
-    },
-    [apiPrimary, user?.id]
-  )
-
-  const removeInitiative = useCallback(
-    async (id: string) => {
-      if (isApiEnabled() && getAccessToken()) {
-        const ok = await deleteProjectOnApi(id)
-        if (ok) {
-          setInitiatives((prev) =>
-            prev
-              .filter((i) => i.id !== id)
-              .map((i) => ({ ...i, dependencies: i.dependencies.filter((d) => d !== id) }))
-          )
-          return
-        }
-      }
-      setInitiatives((prev) => {
-        const next = prev
-          .filter((i) => i.id !== id)
-          .map((i) => ({ ...i, dependencies: i.dependencies.filter((d) => d !== id) }))
-        if (!apiPrimary) {
-          try {
-            localStorage.setItem(storageKey(user?.id), JSON.stringify(next))
-          } catch {
-            /* ignore */
-          }
-        }
-        return next
-      })
-    },
-    [apiPrimary, user?.id]
-  )
-
-  const getById = useCallback((id: string) => initiatives.find((i) => i.id === id), [initiatives])
-
-  const value = useMemo(
-    () => ({ ready, initiatives, addInitiative, updateInitiative, removeInitiative, getById }),
-    [ready, initiatives, addInitiative, updateInitiative, removeInitiative, getById]
-  )
+  const value = useMemo<ProjectsContextValue>(() => ({
+    ready, loading, saving, error, mode: api ? 'api' : 'demo', canEdit, reload, initiatives,
+    addInitiative: (data) => mutate({ kind: 'create', data }),
+    updateInitiative: (id, patch) => mutate({ kind: 'update', id, patch }),
+    removeInitiative: (id, version) => mutate({ kind: 'delete', id, version }),
+    getById: (id) => initiatives.find((p) => p.id === id),
+  }), [ready, loading, saving, error, api, canEdit, reload, initiatives, mutate])
 
   return <ProjectsContext.Provider value={value}>{children}</ProjectsContext.Provider>
 }

@@ -4,6 +4,6 @@ dockerfilePath = "Dockerfile"
 
 [deploy]
 startCommand = "./start.sh"
-healthcheckPath = "/health"
+healthcheckPath = "/health/ready"
 healthcheckTimeout = 300
 restartPolicyType = "on_failure"

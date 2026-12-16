@@ -20,12 +20,12 @@ def _normalize_db_url(url: str) -> str:
 # Engine created lazily — no TCP connect at import (healthcheck must pass first)
 _db_url = _normalize_db_url(settings.database_url) if settings.database_url else "postgresql+psycopg2://127.0.0.1:5432/4chgm?connect_timeout=5"
 
-engine = create_engine(
-    _db_url,
-    pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=10,
-)
+if _db_url.startswith("sqlite"):
+    from sqlalchemy.pool import StaticPool
+
+    engine = create_engine(_db_url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+else:
+    engine = create_engine(_db_url, pool_pre_ping=True, pool_size=5, max_overflow=10)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

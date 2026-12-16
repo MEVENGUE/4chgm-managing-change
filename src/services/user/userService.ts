@@ -1,11 +1,11 @@
-import { getSession, updateStoredUser } from '@/services/auth/authService'
+import { getSession, updateStoredUser } from '@/services/auth'
 import type { UserProfile } from '@/services/auth/types'
 
 export function getCurrentUser(): UserProfile | null {
   return getSession()?.user ?? null
 }
 
-export function updateProfile(patch: Partial<UserProfile>): UserProfile | null {
+export function updateProfile(patch: Partial<UserProfile>) {
   return updateStoredUser(patch)
 }
 

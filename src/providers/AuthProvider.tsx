@@ -1,32 +1,20 @@
 'use client'
 
-import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import {
-  getSession,
-  login as authLogin,
-  loginWithOAuth as authLoginWithOAuth,
-  register as authRegister,
-  logout as authLogout,
-  requestPasswordReset,
-  resetPassword,
-  type AuthSession,
-  type LoginCredentials,
-  type OAuthProvider,
-  type RegisterPayload,
-  type UserProfile,
-} from '@/services/auth'
+import { Suspense, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import * as auth from '@/services/auth'
+import { isApiEnabled } from '@/lib/apiClient'
 
 type AuthContextValue = {
   ready: boolean
-  session: AuthSession | null
-  user: UserProfile | null
-  login: (c: LoginCredentials) => Promise<void>
-  loginWithOAuth: (provider: OAuthProvider, opts?: { afterRegister?: boolean }) => Promise<void>
-  register: (p: RegisterPayload) => Promise<void>
-  logout: () => void
-  forgotPassword: (email: string) => Promise<void>
-  doResetPassword: (token: string, password: string) => Promise<void>
+  session: auth.AuthSession | null
+  user: auth.UserProfile | null
+  login: (c: auth.LoginCredentials) => Promise<void>
+  openDemo: () => void
+  register: (p: auth.RegisterPayload) => Promise<void>
+  logout: () => Promise<void>
+  forgotPassword: typeof auth.requestPasswordReset
+  doResetPassword: typeof auth.resetPassword
   refresh: () => void
 }
 
@@ -34,85 +22,112 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 function AuthProviderInner({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  const searchParams = useSearchParams()
+  const path = usePathname()
+  const params = useSearchParams()
+  const protectedPage = /^\/(dashboard|onboarding)(\/|$)/.test(path)
   const [ready, setReady] = useState(false)
-  const [session, setSession] = useState<AuthSession | null>(null)
+  const [error, setError] = useState('')
+  const [session, setCurrent] = useState<auth.AuthSession | null>(null)
+  const generation = useRef(0)
 
-  const refresh = useCallback(() => setSession(getSession()), [])
+  const accept = useCallback((next: auth.AuthSession | null) => {
+    generation.current++
+    auth.setSession(next)
+    setCurrent(next)
+    setError('')
+    setReady(true)
+  }, [])
+
+  const validate = useCallback(async () => {
+    const pending = ++generation.current
+    setReady(false)
+    setError('')
+    try {
+      const next = await auth.restoreSession()
+      if (pending === generation.current) accept(next)
+    } catch (e) {
+      if (pending !== generation.current) return
+      setError(e instanceof Error ? e.message : 'Service indisponible.')
+    }
+  }, [accept])
 
   useEffect(() => {
-    refresh()
-    setReady(true)
-  }, [refresh])
+    const expired = () => accept(null)
+    const changed = (event: StorageEvent) => {
+      if (event.key === '4chgm:account' && isApiEnabled()) {
+        auth.setSession(null)
+        setCurrent(null)
+        void validate()
+      }
+    }
+    void validate()
+    window.addEventListener('4chgm:expired', expired)
+    window.addEventListener('storage', changed)
+    return () => {
+      generation.current++
+      window.removeEventListener('4chgm:expired', expired)
+      window.removeEventListener('storage', changed)
+    }
+  }, [accept, validate])
 
-  const postAuthRedirect = useCallback(
-    (fallback: string) => {
-      const redirect = searchParams.get('redirect')
-      router.push(redirect && redirect.startsWith('/') ? redirect : fallback)
-    },
-    [router, searchParams]
+  useEffect(() => {
+    if (protectedPage && ready && !session) {
+      router.replace('/login?redirect=' + encodeURIComponent(path + window.location.search))
+    }
+  }, [ready, session, protectedPage, router, path])
+
+  function publish(next: auth.AuthSession | null) {
+    accept(next)
+    if (isApiEnabled()) {
+      try { localStorage.setItem('4chgm:account', crypto.randomUUID()) } catch { /* optional tab notification */ }
+    }
+  }
+
+  function go(next: auth.AuthSession, fallback: string) {
+    publish(next)
+    const dest = params.get('redirect') ?? ''
+    router.replace(/^\/(dashboard|onboarding)([/?]|$)/.test(dest) && !dest.includes('\\') ? dest : fallback)
+  }
+
+  async function logout() {
+    try {
+      await auth.logout()
+      publish(null)
+      router.replace('/login')
+    } catch {
+      setError('Déconnexion non confirmée. Vérifiez le réseau et réessayez.')
+    }
+  }
+
+  if (protectedPage && error) return (
+    <main role="alert" className="mx-auto mt-24 max-w-md space-y-4 rounded-3xl border border-[var(--border-subtle)] p-8">
+      <h1 className="text-xl font-semibold">Espace indisponible</h1><p>{error}</p>
+      <button onClick={validate} className="rounded-xl bg-[var(--primary)] px-4 py-2 text-white">Réessayer</button>
+      <button onClick={logout} className="ml-4 underline">Se déconnecter</button>
+    </main>
   )
+  if (protectedPage && (!ready || !session)) return <main className="p-8" role="status">Ouverture de l’espace…</main>
 
-  const login = useCallback(async (c: LoginCredentials) => {
-    const s = await authLogin(c)
-    setSession(s)
-    postAuthRedirect('/dashboard')
-  }, [postAuthRedirect])
-
-  const loginWithOAuth = useCallback(
-    async (provider: OAuthProvider, opts?: { afterRegister?: boolean }) => {
-      const s = await authLoginWithOAuth(provider)
-      setSession(s)
-      postAuthRedirect(opts?.afterRegister ? '/onboarding' : '/dashboard')
-    },
-    [postAuthRedirect]
+  return (
+    <AuthContext.Provider value={{
+      ready, session, user: session?.user ?? null, logout,
+      login: async (c) => go(await auth.login(c), '/dashboard'),
+      register: async (payload) => go(await auth.register(payload), payload.invitationToken ? '/dashboard' : '/onboarding'),
+      openDemo: () => go(auth.demoSession(), '/dashboard'),
+      forgotPassword: auth.requestPasswordReset,
+      doResetPassword: async (token, password) => { await auth.resetPassword(token, password); publish(null) },
+      refresh: () => {
+        const updated = auth.getSession()
+        if (updated && updated.user.id === session?.user.id) accept(updated)
+      },
+    }}>
+      {children}
+    </AuthContext.Provider>
   )
-
-  const register = useCallback(async (p: RegisterPayload) => {
-    const s = await authRegister(p)
-    setSession(s)
-    postAuthRedirect('/onboarding')
-  }, [postAuthRedirect])
-
-  const logout = useCallback(() => {
-    authLogout()
-    setSession(null)
-    router.push('/login')
-  }, [router])
-
-  const forgotPassword = useCallback(async (email: string) => {
-    await requestPasswordReset(email)
-  }, [])
-
-  const doResetPassword = useCallback(async (token: string, password: string) => {
-    await resetPassword(token, password)
-  }, [])
-
-  const value = useMemo(
-    () => ({
-      ready,
-      session,
-      user: session?.user ?? null,
-      login,
-      loginWithOAuth,
-      register,
-      logout,
-      forgotPassword,
-      doResetPassword,
-      refresh,
-    }),
-    [ready, session, login, loginWithOAuth, register, logout, forgotPassword, doResetPassword, refresh]
-  )
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  return (
-    <Suspense fallback={null}>
-      <AuthProviderInner>{children}</AuthProviderInner>
-    </Suspense>
-  )
+  return <Suspense fallback={null}><AuthProviderInner>{children}</AuthProviderInner></Suspense>
 }
 
 export function useAuth() {

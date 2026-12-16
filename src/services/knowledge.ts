@@ -1,3 +1,9 @@
+import { isApiEnabled } from '@/lib/apiClient'
+import { scopedKey } from '@/services/auth/tokenService'
+import {
+  checkDocument, deleteDocumentFromApi, listDocumentsFromApi,
+  MAX_DOCUMENT_BYTES, TEXT_FORMATS, type ApiDocument,
+} from '@/services/documentsApi'
 import type { KnowledgeRef } from '@/types/copilot'
 
 export type KnowledgeSource = {
@@ -8,6 +14,8 @@ export type KnowledgeSource = {
   content: string
   tags: string[]
   ingestedAt: string
+  status?: ApiDocument['status']
+  canDelete?: boolean
 }
 
 export type Playbook = {
@@ -107,37 +115,104 @@ export const PLAYBOOKS: Playbook[] = [
   },
 ]
 
-const STORAGE_KEY = '4chgm-knowledge'
+const storageKey = () => scopedKey('4chgm-knowledge')
 
 function loadIngested(): KnowledgeSource[] {
-  if (typeof window === 'undefined') return []
+  if (typeof window === 'undefined' || isApiEnabled()) return []
+  const raw = localStorage.getItem(storageKey())
+  const rows = raw === null ? [] : JSON.parse(raw)
+  if (!Array.isArray(rows) || rows.some((row) =>
+    !row || typeof row.id !== 'string' || typeof row.title !== 'string' ||
+    typeof row.content !== 'string' || !Array.isArray(row.tags) ||
+    !row.tags.every((tag: unknown) => typeof tag === 'string')
+  )) throw new Error('Données locales illisibles.')
+  return rows
+}
+
+function persistIngested(sources: KnowledgeSource[]) {
+  if (isApiEnabled()) throw new Error('Enregistrement local désactivé.')
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as KnowledgeSource[]) : []
+    localStorage.setItem(storageKey(), JSON.stringify(sources))
   } catch {
+    throw new Error('Espace de stockage du navigateur insuffisant ou indisponible.')
+  }
+}
+
+// API excerpts never go into localStorage. The synchronous dashboard and
+// citation readers see only indexed documents from the current account.
+let cache: { key: string; rows: KnowledgeSource[] } | undefined
+let generation = 0
+
+function fromApi(doc: ApiDocument): KnowledgeSource {
+  const tags = Array.isArray(doc.metadata?.tags)
+    ? doc.metadata.tags.filter((tag): tag is string => typeof tag === 'string')
+    : []
+  return {
+    id: doc.id,
+    title: doc.file_name,
+    type: 'document',
+    origin: doc.file_type.toUpperCase(),
+    content: doc.extracted_text,
+    tags: Array.from(new Set([doc.file_type, ...tags].filter(Boolean))),
+    ingestedAt: doc.created_at.slice(0, 10),
+    status: doc.status,
+    canDelete: true,
+  }
+}
+
+export function getLibrary(): KnowledgeSource[] {
+  if (typeof window === 'undefined') return []
+  if (isApiEnabled()) return cache?.key === storageKey() ? cache.rows : []
+  return [...loadIngested().map((source) => ({ ...source, canDelete: true })), ...SEED_SOURCES]
+}
+
+export function getAllSources(): KnowledgeSource[] {
+  try {
+    return getLibrary().filter((row) => !row.status || row.status === 'indexed')
+  } catch {
+    // The full library page reports storage failures and supports retry.
     return []
   }
 }
 
-function persistIngested(sources: KnowledgeSource[]) {
-  if (typeof window === 'undefined') return
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sources))
-  } catch {
-    /* ignore */
+export async function refreshKnowledgeSources(workspaceId?: string): Promise<KnowledgeSource[]> {
+  if (!isApiEnabled()) return getLibrary()
+  const key = storageKey()
+  const request = ++generation
+  const documents = await listDocumentsFromApi()
+  if (request !== generation || key !== storageKey()) return getLibrary()
+  if (!documents || documents.some((d) => workspaceId && d.workspace_id !== workspaceId)) {
+    throw new Error('Espace documentaire inattendu.')
   }
+  const rows = documents.map(fromApi)
+  cache = { key, rows }
+  notifyKnowledgeUpdated()
+  return rows
 }
 
-export function getAllSources(): KnowledgeSource[] {
-  return [...SEED_SOURCES, ...loadIngested()]
+export async function deleteKnowledgeSource(id: string) {
+  if (isApiEnabled()) {
+    const key = storageKey()
+    await deleteDocumentFromApi(id)
+    if (key !== storageKey()) return
+    ++generation
+    cache = { key, rows: getLibrary().filter((s) => s.id !== id) }
+  } else {
+    const items = loadIngested()
+    if (!items.some((item) => item.id === id)) throw new Error('Document local indisponible.')
+    persistIngested(items.filter((item) => item.id !== id))
+  }
+  notifyKnowledgeUpdated()
 }
 
 const STOP = new Set(['the', 'a', 'an', 'of', 'to', 'and', 'for', 'in', 'on', 'is', 'are', 'with', 'my', 'our', 'me', 'how', 'what', 'can', 'you', 'i'])
 
 function tokenize(text: string): string[] {
   return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .split(/\s+/)
     .filter((t) => t.length > 2 && !STOP.has(t))
 }
@@ -182,21 +257,24 @@ export function notifyKnowledgeUpdated() {
 }
 
 export function getUserIngestedCount(): number {
-  return loadIngested().length
+  return getAllSources().filter((s) => s.canDelete).length
 }
 
 export function ingestDocument(title: string, content: string, origin = 'Upload'): KnowledgeSource {
+  if (isApiEnabled()) throw new Error('Importez le document dans votre espace partagé.')
+  if (!title.trim() || !content.trim()) throw new Error('Titre et contenu requis.')
+  if (new Blob([content]).size > MAX_DOCUMENT_BYTES) throw new Error('Le document dépasse la limite de 4 Mo.')
   const doc: KnowledgeSource = {
-    id: `doc-${Date.now()}`,
+    id: crypto.randomUUID(),
     title,
     type: 'note',
     origin,
     content,
-    tags: tokenize(`${title} ${content}`).slice(0, 6),
+    tags: Array.from(new Set(tokenize(`${title} ${content.slice(0, 2000)}`))).slice(0, 6),
     ingestedAt: new Date().toISOString().slice(0, 10),
   }
   const ingested = loadIngested()
-  const next = [doc, ...ingested].slice(0, 25)
+  const next = [doc, ...ingested]
   persistIngested(next)
   notifyKnowledgeUpdated()
   return doc
@@ -204,16 +282,10 @@ export function ingestDocument(title: string, content: string, origin = 'Upload'
 
 /** Read text files client-side for ingest / copilot upload. */
 export async function readFileAsText(file: File): Promise<string> {
-  const allowed = ['.txt', '.md', '.csv', '.json', '.log']
-  const name = file.name.toLowerCase()
-  if (!allowed.some((ext) => name.endsWith(ext))) {
-    throw new Error('Formats supportés : .txt, .md, .csv, .json, .log')
-  }
-  if (file.size > 512_000) throw new Error('Fichier trop volumineux (max 500 Ko)')
+  checkDocument(file, TEXT_FORMATS)
   return file.text()
 }
 
-/** Lightweight extractive summary for document understanding. */
 /** Mock semantic search — returns scored documents + playbooks. */
 export function semanticSearch(query: string, topK = 8): { sources: KnowledgeSource[]; playbooks: Playbook[]; score: number }[] {
   const q = tokenize(query)
@@ -251,7 +323,7 @@ export function recommendKnowledge(recentQuery = 'transformation risk budget'): 
   })
   if (recs.length < 3) {
     recs.push({ label: 'ADKAR Change Model Rollout', href: '#playbooks' })
-    recs.push({ label: 'Cloud Migration Plan — Phase 2', href: '#documents' })
+    if (!isApiEnabled()) recs.push({ label: 'Cloud Migration Plan — Phase 2', href: '#documents' })
   }
   return recs.slice(0, 4)
 }

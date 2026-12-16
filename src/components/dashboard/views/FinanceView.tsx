@@ -1,84 +1,84 @@
 'use client'
 
-import { useMemo } from 'react'
-import { TrendingDown, TrendingUp } from 'lucide-react'
-import InsightFeed from '@/components/dashboard/InsightFeed'
-import MotionCard from '@/components/motion/MotionCard'
-import AreaChartPremium, { type AreaPoint } from '@/components/charts/AreaChartPremium'
-import { useChartColors } from '@/components/charts/useChartColors'
+import Link from 'next/link'
+import { useState } from 'react'
 import { useProjects } from '@/providers/ProjectsProvider'
-import { forecastPortfolio } from '@/lib/insights'
-import { budgetUtilization, formatCurrency } from '@/types/projects'
-
-const COST: AreaPoint[] = [
-  { label: 'Q1', value: 980 }, { label: 'Q2', value: 1120 }, { label: 'Q3', value: 1260 }, { label: 'Q4', value: 1340 },
-]
+import { useIntelligence } from '@/providers/IntelligenceProvider'
+import { forecastMethod, projectCost } from '@/lib/insights'
+import { dollars, projectLink } from '@/lib/portfolioDerived'
 
 export default function FinanceView() {
-  const colors = useChartColors()
   const { initiatives } = useProjects()
-  const f = useMemo(() => forecastPortfolio(initiatives), [initiatives])
-
+  const { forecast } = useIntelligence()
+  const [overOnly, setOverOnly] = useState(false)
+  const { totalSpent, totalPlanned, projectedTotal } = forecast
+  const gap = projectedTotal - totalPlanned
+  const sorted = initiatives
+    .filter((item) => !overOnly || item.budgetSpent > item.budgetPlanned)
+    .sort((a, b) => (b.budgetSpent - b.budgetPlanned) - (a.budgetSpent - a.budgetPlanned))
   const stats = [
-    { label: 'Budget Committed', value: formatCurrency(f.totalSpent) },
-    { label: 'Projected Total', value: formatCurrency(f.projectedTotal), tone: f.overrunPct > 0 ? 'var(--danger)' : 'var(--success)' },
-    { label: 'Forecast Variance', value: `${f.overrunPct >= 0 ? '+' : ''}${f.overrunPct}%`, tone: f.overrunPct > 5 ? 'var(--danger)' : 'var(--warning)' },
-    { label: 'Avg Health', value: f.avgHealth, tone: f.avgHealth > 60 ? 'var(--success)' : 'var(--warning)' },
+    { label: 'Budget prévu', amount: totalPlanned },
+    { label: 'Dépenses enregistrées', amount: totalSpent },
+    { label: 'Coût final estimé', amount: projectedTotal },
+    { label: 'Écart prévisionnel', amount: gap, tone: gap > 0 ? 'var(--danger)' : 'var(--text-primary)' },
   ]
-
-  const sorted = [...initiatives].sort((a, b) => budgetUtilization(b) - budgetUtilization(a)).slice(0, 6)
-
   return (
-    <div className="space-y-5 md:space-y-6">
-      <section className="grid auto-rows-fr grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-        {stats.map((s, i) => (
-          <MotionCard key={s.label} delay={i * 0.05} fill className="glass-panel-strong rounded-3xl p-5">
+    <div className="space-y-5">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="glass-panel-strong rounded-3xl p-5">
             <p className="kpi-label">{s.label}</p>
-            <p className="kpi-value mt-2" style={s.tone ? { color: s.tone } : undefined}>{s.value}</p>
-          </MotionCard>
+            <p className="mt-2 break-words text-xl font-bold tabular-nums" style={{ color: s.tone }}>
+              {initiatives.length ? dollars(s.amount) : '—'}
+            </p>
+          </div>
         ))}
       </section>
-
-      <section className="grid gap-5 md:gap-6 lg:grid-cols-3 lg:items-start">
-        <MotionCard delay={0.2} className="lg:col-span-2">
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <div className="flex items-center justify-between">
-              <p className="section-title">Transformation Spend</p>
-              <span className="flex items-center gap-1 text-xs font-semibold" style={{ color: f.overrunPct > 0 ? 'var(--danger)' : 'var(--success)' }}>
-                {f.overrunPct > 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                {f.overrunPct >= 0 ? '+' : ''}{f.overrunPct}% vs plan
-              </span>
-            </div>
-            <div className="mt-4"><AreaChartPremium data={COST} color={colors.primary} height={250} showAxis showGrid valuePrefix="$" valueSuffix="K" /></div>
-          </div>
-        </MotionCard>
-        <MotionCard delay={0.25} fillChild><InsightFeed title="Financial Signals" /></MotionCard>
-      </section>
-
-      <MotionCard delay={0.3}>
-        <div className="glass-panel-strong rounded-3xl p-6">
-          <p className="section-title">Budget Drift by Initiative</p>
-          <div className="mt-4 space-y-3">
-            {sorted.map((i) => {
-              const util = budgetUtilization(i)
-              const over = util > 100
-              return (
-                <div key={i.id}>
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="truncate text-[var(--text-secondary)]">{i.name}</span>
-                    <span className="font-semibold" style={{ color: over ? 'var(--danger)' : 'var(--text-secondary)' }}>
-                      {formatCurrency(i.budgetSpent)} / {formatCurrency(i.budgetPlanned)} · {util}%
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, util)}%`, background: over ? 'var(--danger)' : 'var(--success)' }} />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+      <section className="glass-panel-strong rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="section-title">Suivi des dépenses · USD</h2>
+          <label className="flex cursor-pointer items-center gap-2 text-xs">
+            <input type="checkbox" checked={overOnly} onChange={(e) => setOverOnly(e.target.checked)} />
+            Dépassements constatés seulement
+          </label>
         </div>
-      </MotionCard>
+        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{forecastMethod}</p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[630px] text-right text-xs tabular-nums">
+            <caption className="sr-only">Dépenses et prévisions par initiative, en dollars américains</caption>
+            <thead className="text-[var(--text-muted)]">
+              <tr>
+                <th scope="col" className="py-3 text-left">Initiative</th>
+                {['Budget', 'Dépensé', 'Solde', 'Coût final estimé'].map((title) => <th scope="col" key={title} className="px-2">{title}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((item) => {
+                const remaining = item.budgetPlanned - item.budgetSpent
+                const ratio = item.budgetPlanned > 0 ? item.budgetSpent / item.budgetPlanned : null
+                return (
+                  <tr key={item.id} className="border-t border-[var(--border-subtle)]">
+                    <th scope="row" className="max-w-[230px] py-4 pr-3 text-left">
+                      <Link href={projectLink(item.id)} className="break-words hover:underline">{item.name} ↗</Link>
+                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
+                        <div className="h-full" style={{
+                          width: `${ratio === null ? (item.budgetSpent ? 100 : 0) : Math.min(100, ratio * 100)}%`,
+                          background: remaining < 0 ? 'var(--danger)' : 'var(--primary)',
+                        }} />
+                      </div>
+                    </th>
+                    <td className="px-2">{dollars(item.budgetPlanned)}</td>
+                    <td className="px-2">{dollars(item.budgetSpent)}</td>
+                    <td className="px-2 font-semibold" style={{ color: remaining < 0 ? 'var(--danger)' : undefined }}>{dollars(remaining)}</td>
+                    <td className="px-2">{dollars(projectCost(item))}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        {!sorted.length && <p className="py-8 text-center text-sm text-[var(--text-muted)]">{initiatives.length ? 'Aucun dépassement constaté.' : 'Aucune initiative enregistrée.'}</p>}
+      </section>
     </div>
   )
 }

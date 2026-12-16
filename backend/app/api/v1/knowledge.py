@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -22,9 +22,12 @@ class KnowledgeHit(BaseModel):
 @router.get("/search", response_model=list[KnowledgeHit])
 def knowledge_search(
     q: str = Query(..., min_length=2),
+    consentAccepted: str = Query(""),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if consentAccepted != "true":
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     _, ws = get_user_org_workspace(db, user)
     hits = hybrid_retrieve(db, ws.id, q, top_k=10)
     return [

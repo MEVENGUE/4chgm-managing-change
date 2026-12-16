@@ -1,37 +1,17 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-const PUBLIC = ['/login', '/register', '/forgot-password', '/reset-password', '/privacy', '/terms', '/cookies', '/about', '/contact']
-const SESSION_COOKIE = '4chgm-session'
-
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  const token = request.cookies.get(SESSION_COOKIE)?.value
-
-  const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  const isProtected = pathname.startsWith('/dashboard') || pathname.startsWith('/onboarding')
-
-  if (isProtected && !token) {
+  const { pathname, search } = request.nextUrl
+  // This is a navigation hint. The protected shell checks /me and every
+  // data operation is authorised independently by FastAPI.
+  if (process.env.NEXT_PUBLIC_API_URL?.trim() &&
+    !request.cookies.has('4chgm-session') && !request.cookies.has('4chgm-refresh')) {
     const login = new URL('/login', request.url)
-    login.searchParams.set('redirect', pathname)
+    login.searchParams.set('redirect', pathname + search)
     return NextResponse.redirect(login)
   }
-
-  if (token && (pathname === '/login' || pathname === '/register')) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
-  }
-
-  if (pathname === '/') {
-    return NextResponse.redirect(new URL(token ? '/dashboard' : '/login', request.url))
-  }
-
-  if (!isPublic && !isProtected && pathname !== '/') {
-    return NextResponse.next()
-  }
-
   return NextResponse.next()
 }
 
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.svg|api).*)'],
-}
+export const config = { matcher: ['/dashboard/:path*', '/onboarding/:path*'] }

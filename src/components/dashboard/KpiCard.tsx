@@ -22,8 +22,8 @@ export default function KpiCard({ title, value, change, suffix, delay = 0, trend
     <MotionCard delay={delay} fill className="glass-panel-strong rounded-3xl p-5 md:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="kpi-label truncate">{title}</p>
-          <p className="kpi-value mt-3">
+          <p className="kpi-label break-words">{title}</p>
+          <p className="kpi-value mt-3 break-words tabular-nums">
             {value}
             {suffix ? <span className="ml-1 text-base font-medium text-[var(--text-muted)]">{suffix}</span> : null}
           </p>

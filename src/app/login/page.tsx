@@ -5,13 +5,14 @@ import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 import AuthLayout from '@/components/auth/AuthLayout'
 import AuthInput from '@/components/auth/AuthInput'
-import OAuthButtons from '@/components/auth/OAuthButtons'
+import Sandbox from '@/components/auth/Sandbox'
+import { isApiEnabled, ApiError } from '@/lib/apiClient'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
 
 export default function LoginPage() {
   const { t } = useTranslation()
-  const { login, loginWithOAuth } = useAuth()
+  const { login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
@@ -24,12 +25,14 @@ export default function LoginPage() {
     setLoading(true)
     try {
       await login({ email, password, remember })
-    } catch {
-      setError(t('auth.invalidCredentials'))
+    } catch (e) {
+      setError(e instanceof ApiError && e.status === 401 ? t('auth.invalidCredentials') : e instanceof Error ? e.message : 'Connexion indisponible.')
     } finally {
       setLoading(false)
     }
   }
+
+  if (!isApiEnabled()) return <Sandbox />
 
   return (
     <AuthLayout title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')}>
@@ -55,11 +58,7 @@ export default function LoginPage() {
           {t('auth.noAccount')}{' '}
           <Link href="/register" className="font-semibold text-[var(--primary)] hover:underline">{t('auth.signUp')}</Link>
         </p>
-        <div className="relative py-2">
-          <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-[var(--border-subtle)]" /></div>
-          <p className="relative mx-auto w-fit bg-[var(--bg-surface)] px-3 text-[10px] text-[var(--text-muted)]">{t('auth.orContinue')}</p>
-        </div>
-        <OAuthButtons disabled={loading} onOAuth={(provider) => loginWithOAuth(provider)} />
+        
       </form>
     </AuthLayout>
   )

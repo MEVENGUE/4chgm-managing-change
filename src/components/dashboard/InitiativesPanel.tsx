@@ -1,35 +1,25 @@
 'use client'
 
-import type { Initiative } from '@/types/dashboard'
+import Link from 'next/link'
+import { STATUS_META, type Initiative } from '@/types/projects'
+import { projectLink, statuses } from '@/lib/portfolioDerived'
 
-const STATUS_MAP = {
-  'on-track': { label: 'On Track', color: 'var(--success)' },
-  'at-risk': { label: 'At Risk', color: 'var(--warning)' },
-  completed: { label: 'Completed', color: 'var(--info)' },
-}
-
-const DEFAULT: Initiative[] = [
-  { id: '1', name: 'Azure Migration Program', progress: 75, status: 'on-track' },
-  { id: '2', name: 'Agile Transformation', progress: 60, status: 'at-risk' },
-  { id: '3', name: 'DevSecOps Implementation', progress: 90, status: 'on-track' },
-  { id: '4', name: 'Data Platform Modernization', progress: 45, status: 'on-track' },
-]
-
-type Props = {
-  initiatives?: Initiative[]
-}
-
-export default function InitiativesPanel({ initiatives = DEFAULT }: Props) {
+export default function InitiativesPanel({ initiatives }: { initiatives: Initiative[] }) {
   return (
-    <div className="glass-panel-strong rounded-3xl p-6">
-      <p className="section-title">Active Initiatives</p>
-      <div className="mt-4 space-y-3">
+    <div className="glass-panel-strong h-full rounded-3xl p-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="section-title">Initiatives</p>
+        <Link href="/dashboard/projects" className="text-xs font-semibold text-[var(--primary)]">Tout voir →</Link>
+      </div>
+      <div className="mt-4 max-h-96 space-y-3 overflow-y-auto">
+        {!initiatives.length && <p className="text-xs text-[var(--text-muted)]">Aucune initiative à afficher.</p>}
         {initiatives.map((item) => {
-          const { label, color } = STATUS_MAP[item.status]
+          const label = statuses[item.status]
+          const { color } = STATUS_META[item.status]
           return (
-            <div key={item.id} className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--border-medium)]">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--secondary)] transition">{item.name}</p>
+            <Link href={projectLink(item.id)} key={item.id} className="group block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--border-medium)]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--secondary)] transition">{item.name} · {item.progress} %</p>
                 <span
                   className="rounded-full px-2.5 py-1 text-[9px] font-bold tracking-wider"
                   style={{ backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`, color, border: `1px solid color-mix(in srgb, ${color} 20%, transparent)` }}
@@ -40,7 +30,7 @@ export default function InitiativesPanel({ initiatives = DEFAULT }: Props) {
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${item.progress}%`, backgroundColor: `color-mix(in srgb, ${color} 60%, transparent)` }} />
               </div>
-            </div>
+            </Link>
           )
         })}
       </div>

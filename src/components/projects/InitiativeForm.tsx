@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useProjects } from '@/providers/ProjectsProvider'
-import { PHASES, STATUS_META, type Initiative, type InitiativeStatus } from '@/types/projects'
+import ProjectDialog from './ProjectDialog'
+import { useProjectText } from './projectText'
+import { validDependencies, PHASES, STATUS_META, type Initiative, type InitiativeStatus } from '@/types/projects'
 
 const STATUSES = Object.keys(STATUS_META) as InitiativeStatus[]
 
@@ -20,165 +21,176 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const inputClass =
   'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]'
 
-export default function InitiativeForm({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { initiatives, addInitiative } = useProjects()
-  const [form, setForm] = useState({
-    name: '',
-    description: '',
-    owner: '',
-    status: 'planning' as InitiativeStatus,
-    phase: PHASES[0],
-    progress: 0,
-    budgetPlanned: 500000,
-    budgetSpent: 0,
-    riskScore: 30,
-    impactScore: 60,
-    startDate: new Date().toISOString().slice(0, 10),
-    dueDate: '',
-    dependencies: [] as string[],
-    tags: '',
-  })
+export default function InitiativeForm({ initial, onClose, onSaved }: {
+  initial?: Initiative
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const { t, saveError, statusLabel } = useProjectText()
+  const { initiatives, addInitiative, updateInitiative, saving, mode } = useProjects()
+  const [error, setError] = useState('')
+  const [dirty, setDirty] = useState(false)
+  const [discard, setDiscard] = useState(false)
+  const [form, setForm] = useState(() => ({
+    name: initial?.name ?? '',
+    description: initial?.description ?? '',
+    owner: initial?.owner ?? '',
+    status: initial?.status ?? 'planning' as InitiativeStatus,
+    phase: initial?.phase ?? PHASES[0],
+    progress: initial?.progress ?? 0,
+    budgetPlanned: String(initial?.budgetPlanned ?? 0),
+    budgetSpent: String(initial?.budgetSpent ?? 0),
+    riskScore: initial?.riskScore ?? 0,
+    impactScore: initial?.impactScore ?? 0,
+    startDate: initial?.startDate ?? new Date().toLocaleDateString('sv-SE'),
+    dueDate: initial?.dueDate ?? '',
+    dependencies: initial?.dependencies ?? [] as string[],
+    tags: initial?.tags.join(', ') ?? '',
+  }))
 
-  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
+  const set = (patch: Partial<typeof form>) => {
+    setDirty(true)
+    setDiscard(false)
+    setError('')
+    setForm((value) => ({ ...value, ...patch }))
+  }
+  const close = () => dirty ? setDiscard(true) : onClose()
+  const title = initial ? t('Modifier l’initiative', 'Edit initiative') : t('Nouvelle initiative', 'New initiative')
+  const candidates = initiatives.filter((item) => item.id !== initial?.id)
+  const missing = form.dependencies.filter((id) => !candidates.some((item) => item.id === id))
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!form.name.trim()) return
-    const initiative: Omit<Initiative, 'id'> = {
+  async function submit(event: React.FormEvent) {
+    event.preventDefault()
+    if (saving) return
+    const tags = Array.from(new Set(form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)))
+    if (!form.name.trim()) return setError(t('Indiquez le nom de l’initiative.', 'Enter an initiative name.'))
+    if (form.startDate && form.dueDate && form.startDate > form.dueDate) {
+      return setError(t('La date de fin précède le début.', 'The due date is earlier than the start date.'))
+    }
+    if (tags.length > 40 || tags.some((tag) => tag.length > 64)) {
+      return setError(t('Limite de 40 étiquettes de 64 caractères chacune.', 'Limit of 40 tags with 64 characters each.'))
+    }
+    if (form.dependencies.length > 200 || !validDependencies(initiatives, initial?.id ?? '', form.dependencies)) {
+      return setError(t('Vérifiez les dépendances. Les cycles, les liens manquants et les listes de plus de 200 projets sont interdits.', 'Check for circular, missing or more than 200 dependencies.'))
+    }
+    const data = {
+      ...form,
       name: form.name.trim(),
-      description: form.description.trim() || 'No description provided.',
-      owner: form.owner.trim() || 'Unassigned',
-      status: form.status,
-      phase: form.phase,
-      progress: Number(form.progress),
+      description: form.description.trim(),
+      owner: form.owner.trim(),
       budgetPlanned: Number(form.budgetPlanned),
       budgetSpent: Number(form.budgetSpent),
-      riskScore: Number(form.riskScore),
-      impactScore: Number(form.impactScore),
-      startDate: form.startDate,
-      dueDate: form.dueDate || form.startDate,
-      dependencies: form.dependencies,
-      tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      tags,
     }
-    addInitiative(initiative)
-    onClose()
-    setForm((f) => ({ ...f, name: '', description: '', owner: '', dependencies: [], tags: '' }))
+    try {
+      if (initial) await updateInitiative(initial.id, { ...data, version: initial.version })
+      else await addInitiative(data)
+      onSaved()
+    } catch (reason) {
+      setError(saveError(reason, mode === 'demo'))
+    }
   }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--bg-overlay)] p-4 backdrop-blur-md"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ duration: 0.2 }}
-            onClick={(e) => e.stopPropagation()}
-            className="dropdown-panel max-h-[88vh] w-full max-w-2xl overflow-y-auto scrollbar-hide rounded-3xl p-6"
-          >
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">New Initiative</h2>
-                <p className="text-xs text-[var(--text-muted)]">Define scope, budget and risk for portfolio tracking</p>
+    <ProjectDialog label={title} busy={saving} onClose={close}>
+      <div className="mb-5 flex items-center justify-between">
+        <h2 className="text-xl font-semibold">{title}</h2>
+        <button type="button" disabled={saving} onClick={close} aria-label={t('Fermer', 'Close')} className="rounded-full p-2 hover:bg-[var(--bg-surface-hover)]">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <form onSubmit={submit}>
+        <fieldset disabled={saving} className="min-w-0 space-y-4">
+          <Field label={t('Nom de l’initiative', 'Initiative name')}>
+            <input required maxLength={255} className={inputClass} value={form.name} onChange={(e) => set({ name: e.target.value })} />
+          </Field>
+          <Field label="Description">
+            <textarea maxLength={10000} className={`${inputClass} h-20`} value={form.description} onChange={(e) => set({ description: e.target.value })} />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('Responsable', 'Owner')}>
+              <input maxLength={128} className={inputClass} value={form.owner} onChange={(e) => set({ owner: e.target.value })} />
+            </Field>
+            <Field label="Phase">
+              <select className={inputClass} value={form.phase} onChange={(e) => set({ phase: e.target.value })}>
+                {Array.from(new Set([form.phase, ...PHASES])).map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </Field>
+            <Field label={t('Statut', 'Status')}>
+              <select className={inputClass} value={form.status} onChange={(e) => set({ status: e.target.value as InitiativeStatus })}>
+                {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+              </select>
+            </Field>
+            <Field label={t('Avancement', 'Progress') + ' · ' + form.progress + ' %'}>
+              <input type="range" min={0} max={100} value={form.progress} onChange={(e) => set({ progress: Number(e.target.value) })} className="w-full accent-[var(--primary)]" />
+            </Field>
+            <Field label={t('Budget prévu (USD)', 'Planned budget (USD)')}>
+              <input type="number" min={0} max={1e12} step="0.01" required className={inputClass} value={form.budgetPlanned} onChange={(e) => set({ budgetPlanned: e.target.value })} />
+            </Field>
+            <Field label={t('Dépenses (USD)', 'Spent budget (USD)')}>
+              <input type="number" min={0} max={1e12} step="0.01" required className={inputClass} value={form.budgetSpent} onChange={(e) => set({ budgetSpent: e.target.value })} />
+            </Field>
+            <Field label={t('Risque', 'Risk') + ' · ' + form.riskScore}>
+              <input type="range" min={0} max={100} value={form.riskScore} onChange={(e) => set({ riskScore: Number(e.target.value) })} className="w-full accent-[var(--danger)]" />
+            </Field>
+            <Field label={'Impact · ' + form.impactScore}>
+              <input type="range" min={0} max={100} value={form.impactScore} onChange={(e) => set({ impactScore: Number(e.target.value) })} className="w-full accent-[var(--success)]" />
+            </Field>
+            <Field label={t('Début', 'Start date')}>
+              <input type="date" className={inputClass} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+            </Field>
+            <Field label={t('Échéance', 'Due date')}>
+              <input type="date" min={form.startDate || undefined} className={inputClass} value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
+            </Field>
+          </div>
+          <Field label={t('Étiquettes séparées par une virgule', 'Comma-separated tags')}>
+            <input className={inputClass} value={form.tags} onChange={(e) => set({ tags: e.target.value })} placeholder="cloud, ERP, RH" />
+          </Field>
+          {(candidates.length > 0 || missing.length > 0) && (
+            <fieldset>
+              <legend className="mb-2 text-xs text-[var(--text-secondary)]">{t('Dépendances', 'Dependencies')}</legend>
+              <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
+                {candidates.map((item) => {
+                  const active = form.dependencies.includes(item.id)
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      aria-pressed={active}
+                      onClick={() => set({ dependencies: active ? form.dependencies.filter((d) => d !== item.id) : [...form.dependencies, item.id] })}
+                      className="max-w-full break-words rounded-full border border-[var(--border-medium)] px-3 py-1.5 text-xs aria-pressed:border-[var(--primary)] aria-pressed:bg-[var(--accent-violet)]"
+                    >
+                      {active && '✓ '}{item.name}
+                    </button>
+                  )
+                })}
+                {missing.length > 0 && (
+                  <button type="button" className="text-xs text-[var(--warning)]" onClick={() => set({ dependencies: form.dependencies.filter((d) => !missing.includes(d)) })}>
+                    {t('Retirer les liens manquants', 'Remove missing dependencies')} ({missing.length})
+                  </button>
+                )}
               </div>
-              <button onClick={onClose} aria-label="Fermer" className="rounded-full p-1.5 transition hover:bg-[var(--bg-surface-hover)]">
-                <X className="h-4 w-4 text-[var(--text-muted)]" />
-              </button>
-            </div>
-
-            <form onSubmit={submit} className="space-y-4">
-              <Field label="Initiative name">
-                <input className={inputClass} value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Cloud Migration Phase 3" />
-              </Field>
-              <Field label="Description">
-                <textarea className={`${inputClass} h-20 resize-none`} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="Goal, scope and expected outcome" />
-              </Field>
-
-              <div className="grid grid-cols-2 gap-4">
-                <Field label="Owner">
-                  <input className={inputClass} value={form.owner} onChange={(e) => set({ owner: e.target.value })} placeholder="Lead name" />
-                </Field>
-                <Field label="Phase">
-                  <select className={inputClass} value={form.phase} onChange={(e) => set({ phase: e.target.value })}>
-                    {PHASES.map((p) => <option key={p} value={p}>{p}</option>)}
-                  </select>
-                </Field>
-                <Field label="Status">
-                  <select className={inputClass} value={form.status} onChange={(e) => set({ status: e.target.value as InitiativeStatus })}>
-                    {STATUSES.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
-                  </select>
-                </Field>
-                <Field label={`Progress — ${form.progress}%`}>
-                  <input type="range" min={0} max={100} value={form.progress} onChange={(e) => set({ progress: Number(e.target.value) })} className="w-full accent-[var(--primary)]" />
-                </Field>
-                <Field label="Planned budget ($)">
-                  <input type="number" className={inputClass} value={form.budgetPlanned} onChange={(e) => set({ budgetPlanned: Number(e.target.value) })} />
-                </Field>
-                <Field label="Spent budget ($)">
-                  <input type="number" className={inputClass} value={form.budgetSpent} onChange={(e) => set({ budgetSpent: Number(e.target.value) })} />
-                </Field>
-                <Field label={`Risk score — ${form.riskScore}`}>
-                  <input type="range" min={0} max={100} value={form.riskScore} onChange={(e) => set({ riskScore: Number(e.target.value) })} className="w-full accent-[var(--danger)]" />
-                </Field>
-                <Field label={`Impact score — ${form.impactScore}`}>
-                  <input type="range" min={0} max={100} value={form.impactScore} onChange={(e) => set({ impactScore: Number(e.target.value) })} className="w-full accent-[var(--success)]" />
-                </Field>
-                <Field label="Start date">
-                  <input type="date" className={inputClass} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
-                </Field>
-                <Field label="Due date">
-                  <input type="date" className={inputClass} value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
-                </Field>
+            </fieldset>
+          )}
+          <div className="sticky bottom-0 space-y-3 border-t border-[var(--border-medium)] bg-[var(--bg-base)] py-3">
+            {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+            {discard ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                <p role="alert">{t('Abandonner les modifications ?', 'Discard changes?')}</p>
+                <button type="button" onClick={() => setDiscard(false)}>{t('Continuer', 'Keep editing')}</button>
+                <button type="button" className="text-[var(--danger)]" onClick={onClose}>{t('Abandonner', 'Discard')}</button>
               </div>
-
-              <Field label="Tags (comma separated)">
-                <input className={inputClass} value={form.tags} onChange={(e) => set({ tags: e.target.value })} placeholder="cloud, cost, infrastructure" />
-              </Field>
-
-              {initiatives.length > 0 && (
-                <Field label="Dependencies">
-                  <div className="flex flex-wrap gap-2">
-                    {initiatives.map((i) => {
-                      const active = form.dependencies.includes(i.id)
-                      return (
-                        <button
-                          type="button"
-                          key={i.id}
-                          onClick={() => set({ dependencies: active ? form.dependencies.filter((d) => d !== i.id) : [...form.dependencies, i.id] })}
-                          className="rounded-full border px-2.5 py-1 text-[11px] font-medium transition"
-                          style={{
-                            borderColor: active ? 'var(--primary)' : 'var(--border-subtle)',
-                            background: active ? 'color-mix(in srgb, var(--primary) 12%, transparent)' : 'var(--bg-surface)',
-                            color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                          }}
-                        >
-                          {i.name}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </Field>
-              )}
-
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]">
-                  Cancel
-                </button>
-                <button type="submit" className="rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] px-5 py-2 text-sm font-semibold text-white shadow-lg transition hover:opacity-90">
-                  Create initiative
+            ) : (
+              <div className="flex items-center justify-end gap-3">
+                <button type="button" onClick={close} className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t('Annuler', 'Cancel')}</button>
+                <button type="submit" className="rounded-full bg-[var(--brand-indigo)] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                  {saving ? t('Enregistrement…', 'Saving…') : initial ? t('Enregistrer', 'Save changes') : t('Créer l’initiative', 'Create initiative')}
                 </button>
               </div>
-            </form>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            )}
+          </div>
+        </fieldset>
+      </form>
+    </ProjectDialog>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { scopedKey } from '@/services/auth/tokenService'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import {
   DEFAULT_WIDGET_LAYOUT,
@@ -24,7 +25,7 @@ const DashboardLayoutContext = createContext<DashboardLayoutContextValue | null>
 function loadLayout(workspaceId: string): WidgetLayout {
   if (typeof window === 'undefined') return DEFAULT_WIDGET_LAYOUT
   try {
-    const raw = localStorage.getItem(layoutStorageKey(workspaceId))
+    const raw = localStorage.getItem(scopedKey(layoutStorageKey(workspaceId)))
     if (!raw) return DEFAULT_WIDGET_LAYOUT
     const parsed = JSON.parse(raw) as WidgetLayout
     return {
@@ -39,7 +40,7 @@ function loadLayout(workspaceId: string): WidgetLayout {
 function persistLayout(workspaceId: string, layout: WidgetLayout) {
   if (typeof window === 'undefined') return
   try {
-    localStorage.setItem(layoutStorageKey(workspaceId), JSON.stringify(layout))
+    localStorage.setItem(scopedKey(layoutStorageKey(workspaceId)), JSON.stringify(layout))
   } catch {
     /* ignore */
   }

@@ -11,12 +11,10 @@ import {
   type EngineContext,
   type EngineResult,
 } from '@/services/ai'
-import { analyzeDocumentWithApi, chatWithApi } from '@/services/aiApi'
-import { chatRagWithApi, streamRagWithApi } from '@/services/copilotApi'
-import { getAccessToken } from '@/services/auth/tokenService'
-import { isApiEnabled } from '@/lib/apiClient'
+import { chatRagWithApi } from '@/services/copilotApi'
+import { scopedKey } from '@/services/auth/tokenService'
+import { isApiEnabled, apiGet, apiDelete } from '@/lib/apiClient'
 import { hasDataConsent } from '@/lib/dataPolicy'
-import { retrieve } from '@/services/knowledge'
 import type { AiThread, AiMessage, ChatAttachment } from '@/types/copilot'
 
 const STORAGE_KEY = '4chgm-copilot'
@@ -44,6 +42,7 @@ function welcomeThread(): AiThread {
 
 type CopilotContextValue = {
   ready: boolean
+  error: string
   threads: AiThread[]
   activeThreadId: string
   activeThread: AiThread
@@ -64,6 +63,7 @@ const CopilotContext = createContext<CopilotContextValue | null>(null)
 export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const { organization, activeWorkspace } = useOrganization()
   const { initiatives } = useProjects()
+  const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
   const [threads, setThreads] = useState<AiThread[]>([])
   const [activeThreadId, setActiveThreadId] = useState('')
@@ -71,9 +71,31 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const persistRef = useRef<AiThread[]>([])
 
   useEffect(() => {
+    if (isApiEnabled()) {
+      let alive = true
+      type ServerThread = Omit<AiThread, 'messages'> & { messages: (AiMessage & {createdAt: string})[] }
+      apiGet<ServerThread[]>('/api/v1/copilot/threads').then(rows => {
+        if (!alive) return
+        const conversations: AiThread[] = rows.map(row => ({
+          ...row, attachments: [], messages: row.messages.map(m => ({ ...m, timestamp: m.createdAt })),
+        }))
+        if (!conversations.length) conversations.push(welcomeThread())
+        setThreads(conversations)
+        setActiveThreadId(conversations[0].id)
+        setReady(true)
+      }).catch(() => {
+        if (!alive) return
+        setError('Historique indisponible. Rechargez la page pour réessayer.')
+        const initial = welcomeThread()
+        setThreads([initial])
+        setActiveThreadId(initial.id)
+        setReady(true)
+      })
+      return () => { alive = false }
+    }
     let loaded: AiThread[] = []
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem('nexora-copilot')
+      const raw = localStorage.getItem(scopedKey(STORAGE_KEY))
       if (raw) loaded = JSON.parse(raw) as AiThread[]
     } catch {
       /* ignore */
@@ -87,9 +109,10 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const persist = useCallback((next: AiThread[]) => {
+    if (isApiEnabled()) return
     persistRef.current = next
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, 30)))
+      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(next.slice(0, 30)))
     } catch {
       /* ignore */
     }
@@ -156,136 +179,35 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     updateThread(activeThreadId, (t) => ({ ...t, attachments: [] }), true)
   }, [activeThreadId, updateThread])
 
-  const appendAssistantStream = useCallback(
-    async (threadId: string, assistantId: string, result: EngineResult) => {
-      let appended = false
-      for await (const partial of streamAnswerText(result.content)) {
-        if (!appended) {
-          appended = true
-          updateThread(threadId, (t) => ({
-            ...t,
-            messages: [...t.messages, { id: assistantId, role: 'assistant', content: partial, timestamp: new Date().toISOString() }],
-          }))
-        } else {
-          updateThread(threadId, (t) => ({
-            ...t,
-            messages: t.messages.map((m) => (m.id === assistantId ? { ...m, content: partial } : m)),
-          }))
-        }
-      }
-      updateThread(
-        threadId,
-        (t) => ({
-          ...t,
-          updatedAt: new Date().toISOString(),
-          messages: t.messages.map((m) =>
-            m.id === assistantId
-              ? { ...m, citations: result.citations, actions: result.actions, artifact: result.artifact, contextUsed: result.contextUsed }
-              : m
-          ),
-        }),
-        true
-      )
-    },
-    [updateThread]
-  )
-
   const runStreamFromApi = useCallback(
-    async (threadId: string, userMsg: AiMessage, prompt: string, threadAttachments: ChatAttachment[]) => {
-      updateThread(threadId, (t) => ({
-        ...t,
-        title: t.messages.filter((m) => m.role === 'user').length === 0 ? userMsg.content.slice(0, 40) : t.title,
-        updatedAt: new Date().toISOString(),
-        messages: [...t.messages, userMsg],
-      }))
-      setStreaming(true)
-      const assistantId = `a-${Date.now()}`
-      let full = ''
-      let citations = retrieve(prompt + threadAttachments.map((a) => a.text).join(' ').slice(0, 300))
-      let doneMeta: { threadId?: string; citations?: typeof citations } = {}
-      let gotStream = false
-
-      const rag = await chatRagWithApi(prompt, ctx, threadId, threadAttachments)
-      if (rag?.content?.trim()) {
-        gotStream = true
-        full = rag.content
-        citations = rag.citations?.length ? rag.citations : citations
-        if (rag.threadId) doneMeta.threadId = rag.threadId
-        updateThread(threadId, (t) => ({
-          ...t,
-          messages: [
-            ...t.messages,
-            {
-              id: assistantId,
-              role: 'assistant' as const,
-              content: full,
-              timestamp: new Date().toISOString(),
-              citations,
-              actions: rag.actions,
-              contextUsed: ['RAG API', 'OpenAI', ...citations.map((c) => c.title)],
-            },
-          ],
-        }))
-      } else {
-        for await (const event of streamRagWithApi(prompt, ctx, threadId, threadAttachments)) {
-          gotStream = true
-          if (event.type === 'token') {
-            full += event.content
-            if (full.trim()) {
-              updateThread(threadId, (t) => {
-                const exists = t.messages.some((m) => m.id === assistantId)
-                return {
-                  ...t,
-                  messages: exists
-                    ? t.messages.map((m) => (m.id === assistantId ? { ...m, content: full } : m))
-                    : [...t.messages, { id: assistantId, role: 'assistant' as const, content: full, timestamp: new Date().toISOString() }],
-                }
-              })
-            }
-          } else if (event.type === 'done') {
-            citations = event.citations?.length ? event.citations : citations
-            doneMeta = event
-          }
-        }
-      }
-
-      if (!full.trim()) {
-        const fallback = threadAttachments.length
-          ? generateAnswerWithAttachments(prompt, threadAttachments, ctx)
-          : generateAnswer(prompt, ctx)
-        await appendAssistantStream(threadId, assistantId, fallback)
-        setStreaming(false)
+    async (threadId: string, userMsg: AiMessage, prompt: string, attachments: ChatAttachment[]) => {
+      if (!hasDataConsent()) {
+        setError('Confirmez le traitement des données avant d’utiliser le copilote.')
         return
       }
-
-      const mock = threadAttachments.length
-        ? generateAnswerWithAttachments(prompt, threadAttachments, ctx)
-        : generateAnswer(prompt, ctx)
-      updateThread(
-        threadId,
-        (t) => ({
-          ...t,
-          updatedAt: new Date().toISOString(),
-          messages: t.messages.map((m) =>
-            m.id === assistantId
-              ? {
-                  ...m,
-                  citations,
-                  actions: mock.actions,
-                  artifact: mock.artifact,
-                  contextUsed: gotStream
-                    ? ['RAG', 'OpenAI', ...threadAttachments.map((a) => a.title), ...citations.map((c) => c.title)]
-                    : mock.contextUsed,
-                }
-              : m
-          ),
-        }),
-        true
-      )
-      if (doneMeta.threadId) setActiveThreadId(doneMeta.threadId)
-      setStreaming(false)
+      setError('')
+      setStreaming(true)
+      updateThread(threadId, t => ({ ...t, messages: [...t.messages, userMsg] }))
+      try {
+        const response = await chatRagWithApi(prompt, ctx, threadId.startsWith('t-') ? undefined : threadId, attachments)
+        if (!response?.content) throw new Error('Aucune réponse du copilote. Réessayez dans quelques instants.')
+        const answer: AiMessage = {
+          id: response.messageId, role: 'assistant', timestamp: new Date().toISOString(),
+          content: (response.mock ? 'Réponse de démonstration · IA non configurée\n\n' : '') + response.content,
+          actions: response.actions, citations: response.citations, contextUsed: response.contextUsed,
+        }
+        updateThread(threadId, t => ({
+          ...t, id: response.threadId, title: threadId.startsWith('t-') ? prompt.slice(0, 64) : t.title,
+          updatedAt: answer.timestamp, messages: [...t.messages, answer],
+        }))
+        setActiveThreadId(old => old === threadId ? response.threadId : old)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Le copilote est indisponible.')
+      } finally {
+        setStreaming(false)
+      }
     },
-    [appendAssistantStream, ctx, updateThread]
+    [ctx, updateThread]
   )
 
   const runStream = useCallback(
@@ -331,51 +253,6 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     [updateThread]
   )
 
-  const resolveAnswer = useCallback(
-    async (prompt: string, threadAttachments: ChatAttachment[]): Promise<EngineResult> => {
-      const citations = retrieve(
-        `${prompt} ${threadAttachments.map((a) => `${a.title} ${a.text}`).join(' ')}`.slice(0, 2000)
-      )
-      const mock = threadAttachments.length
-        ? generateAnswerWithAttachments(prompt, threadAttachments, ctx)
-        : generateAnswer(prompt, ctx)
-
-      if (isApiEnabled() && hasDataConsent()) {
-        if (threadAttachments.length > 0) {
-          const combined = threadAttachments.map((a) => `## ${a.title}\n${a.text}`).join('\n\n')
-          const analyzed = await analyzeDocumentWithApi(
-            threadAttachments.map((a) => a.title).join(', '),
-            combined,
-            ctx,
-            true
-          )
-          if (analyzed?.content) {
-            return {
-              content: analyzed.content + (analyzed.mock ? '\n\n_(Mode mock — OPENAI_API_KEY)_' : ''),
-              citations,
-              contextUsed: ['OpenAI', 'Document analysis', ...threadAttachments.map((a) => a.title), ...citations.map((c) => c.title)],
-              actions: mock.actions,
-              artifact: mock.artifact,
-            }
-          }
-        }
-        const api = await chatWithApi(prompt, ctx)
-        if (api?.content) {
-          return {
-            content: api.content + (api.mock ? '\n\n_(Mode mock — OPENAI_API_KEY)_' : ''),
-            citations,
-            contextUsed: ['OpenAI', 'Organization profile', ...citations.map((c) => c.title)],
-            actions: mock.actions,
-            artifact: mock.artifact,
-          }
-        }
-      }
-
-      return mock
-    },
-    [ctx]
-  )
-
   const sendMessage = useCallback(
     async (text: string) => {
       const value = text.trim()
@@ -394,22 +271,13 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (isApiEnabled()) {
-        const legacyResult = await resolveAnswer(prompt, threadAttachments)
-        const usedLegacyOpenAi =
-          legacyResult.contextUsed?.some((c) => c.includes('OpenAI')) &&
-          !legacyResult.content.includes('initiatives,') // heuristic: skip if still generic mock opener
-
-        if (usedLegacyOpenAi || !getAccessToken()) {
-          await runStream(activeThreadId, userMsg, legacyResult)
-          return
-        }
         await runStreamFromApi(activeThreadId, userMsg, prompt, threadAttachments)
         return
       }
-      const result = await resolveAnswer(prompt, threadAttachments)
+      const result = threadAttachments.length ? generateAnswerWithAttachments(prompt, threadAttachments, ctx) : generateAnswer(prompt, ctx)
       await runStream(activeThreadId, userMsg, result)
     },
-    [streaming, activeThreadId, attachments, resolveAnswer, runStream, runStreamFromApi]
+    [streaming, activeThreadId, attachments, ctx, runStream, runStreamFromApi]
   )
 
   const sendDocument = useCallback(
@@ -441,7 +309,16 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const selectThread = useCallback((id: string) => setActiveThreadId(id), [])
 
   const deleteThread = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      if (streaming || !window.confirm('Supprimer cette conversation et ses messages ?')) return
+      if (isApiEnabled() && !id.startsWith('t-')) {
+        try {
+          await apiDelete('/api/v1/copilot/threads/' + encodeURIComponent(id))
+        } catch {
+          setError('La suppression de la conversation a échoué.')
+          return
+        }
+      }
       setThreads((prev) => {
         const filtered = prev.filter((t) => t.id !== id)
         const next = filtered.length ? filtered : [welcomeThread()]
@@ -450,12 +327,13 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         return next
       })
     },
-    [persist]
+    [persist, streaming]
   )
 
   const value = useMemo(
     () => ({
       ready,
+      error,
       threads,
       activeThreadId,
       activeThread,
@@ -472,6 +350,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       ready,
+      error,
       threads,
       activeThreadId,
       activeThread,

@@ -45,6 +45,7 @@ class Organization(Base):
     name: Mapped[str] = mapped_column(String(255))
     industry: Mapped[str] = mapped_column(String(128), default="")
     size: Mapped[str] = mapped_column(String(64), default="")
+    onboarding: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
     owner: Mapped["User"] = relationship(back_populates="organizations")
@@ -75,6 +76,8 @@ class Project(Base):
     risk_score: Mapped[int] = mapped_column(Integer, default=0)
     impact_score: Mapped[int] = mapped_column(Integer, default=0)
     health_score: Mapped[int] = mapped_column(Integer, default=0)
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
+    __mapper_args__ = {"version_id_col": version}
     budget_planned: Mapped[float] = mapped_column(Float, default=0)
     budget_spent: Mapped[float] = mapped_column(Float, default=0)
     progress: Mapped[int] = mapped_column(Integer, default=0)

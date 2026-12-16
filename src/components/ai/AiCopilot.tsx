@@ -8,9 +8,9 @@ import { useCopilot } from '@/providers/CopilotProvider'
 import { QUICK_PROMPTS } from '@/services/ai'
 import DataProcessingConsent from '@/components/legal/DataProcessingConsent'
 import { hasDataConsent } from '@/lib/dataPolicy'
-import { ingestDocument, readFileAsText } from '@/services/knowledge'
+import { ingestDocument, readFileAsText, refreshKnowledgeSources } from '@/services/knowledge'
 import { isApiEnabled } from '@/lib/apiClient'
-import { getAccessToken } from '@/services/auth/tokenService'
+import { useAuth } from '@/providers/AuthProvider'
 import { uploadDocumentToApi } from '@/services/documentsApi'
 import ArtifactCard from '@/components/ai/ArtifactCard'
 import type { AiMessage, AiAction, ChatAttachment } from '@/types/copilot'
@@ -121,7 +121,9 @@ function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAct
 
 export default function AiCopilot({ compact = false }: { compact?: boolean }) {
   const router = useRouter()
-  const { activeThread, attachments, streaming, sendMessage, attachDocument, removeAttachment, clearAttachments } = useCopilot()
+  const { session } = useAuth()
+  const readOnly = session?.user.accessRole === 'viewer'
+  const { error, ready, activeThread, attachments, streaming, sendMessage, attachDocument, removeAttachment, clearAttachments } = useCopilot()
   const [input, setInput] = useState('')
   const [fileLoading, setFileLoading] = useState(false)
   const [fileError, setFileError] = useState('')
@@ -135,13 +137,20 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
   }, [messages, streaming, attachments])
 
   function handleAction(a: AiAction) {
-    if (a.kind === 'navigate' || a.kind === 'open') router.push(a.payload)
-    else sendMessage(a.payload)
+    if (a.kind === 'navigate' || a.kind === 'open') {
+      if (/^\/dashboard(?:\/|$)/.test(a.payload)) router.push(a.payload)
+    }
+    else if (!readOnly && ready && !streaming) sendMessage(a.payload)
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!input.trim() && attachments.length === 0) return
+    if (!ready || readOnly || (isApiEnabled() && !hasDataConsent())) {
+      setFileError(readOnly ? 'Votre compte est en lecture seule.' : 'Confirmez le traitement des données avant de continuer.')
+      return
+    }
+    setFileError('')
     sendMessage(input)
     setInput('')
   }
@@ -157,12 +166,16 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
       let text = ''
       const fileName = file.name
 
-      if (isApiEnabled() && getAccessToken()) {
+      if (isApiEnabled()) {
         const uploaded = await uploadDocumentToApi(file)
-        if (uploaded?.extracted_text) {
+        if (!uploaded) throw new Error('L’import a échoué. Vérifiez le format et vos droits.')
+        void refreshKnowledgeSources(session?.workspaceId).catch(() => undefined)
+        if (uploaded.status === 'failed') throw new Error('Le traitement du document a échoué. Consultez les traitements.')
+        if (uploaded.extracted_text) {
           text = uploaded.extracted_text
-        } else if (uploaded) {
-          text = `[Document ${fileName} — indexation en cours sur le serveur]`
+        } else {
+          setFileError('Indexation en cours. Consultez la base de connaissances après traitement.')
+          return
         }
       }
 
@@ -183,7 +196,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         wordCount: text.split(/\s+/).filter(Boolean).length,
         fileType: fileName.split('.').pop(),
       })
-      ingestDocument(title, text.slice(0, 50000), 'Copilot upload')
+      if (!isApiEnabled()) ingestDocument(title, text.slice(0, 50000), 'Copilot upload')
     } catch (e) {
       setFileError(e instanceof Error ? e.message : 'Import impossible')
     } finally {
@@ -231,11 +244,12 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
       </div>
 
       <AnimatePresence>
-        {messages.length <= 1 && attachments.length === 0 && (
+        {!readOnly && ready && messages.length <= 1 && attachments.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="mt-3 flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.slice(0, compact ? 2 : 4).map((s) => (
               <button
                 key={s.id}
+                disabled={streaming}
                 onClick={() => sendMessage(s.prompt)}
                 className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-medium)] hover:text-[var(--text-primary)]"
               >
@@ -246,7 +260,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         )}
       </AnimatePresence>
 
-      {docPrompts.length > 0 && !compact && (
+      {!readOnly && ready && docPrompts.length > 0 && !compact && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {docPrompts.map((p) => (
             <button
@@ -282,7 +296,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         </div>
       )}
 
-      {!compact && <DataProcessingConsent compact />}
+      {!readOnly && <DataProcessingConsent compact />}
 
       {attachments.length > 0 && compact && (
         <div className="mt-2 flex flex-wrap gap-1">
@@ -300,7 +314,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
           className="hidden"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f); e.target.value = '' }}
         />
-        <button type="button" onClick={() => fileRef.current?.click()} disabled={fileLoading} className="text-[var(--text-muted)] transition hover:text-[var(--primary)]" aria-label="Joindre un fichier">
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={readOnly || !ready || fileLoading} className="text-[var(--text-muted)] transition hover:text-[var(--primary)]" aria-label="Joindre un fichier">
           {fileLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
         </button>
         <input
@@ -311,13 +325,15 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         />
         <button
           type="submit"
-          disabled={(!input.trim() && attachments.length === 0) || streaming}
+          disabled={readOnly || !ready || (!input.trim() && attachments.length === 0) || streaming}
           className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] text-white transition disabled:opacity-40"
           aria-label="Envoyer"
         >
           <Send className="h-3.5 w-3.5" />
         </button>
       </form>
+      {readOnly && <p className="text-sm">Votre accès est en lecture seule.</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-[var(--danger)]">{error}</p>}
       {fileError && <p className="mt-1 text-[10px] text-[var(--danger)]">{fileError}</p>}
     </div>
   )

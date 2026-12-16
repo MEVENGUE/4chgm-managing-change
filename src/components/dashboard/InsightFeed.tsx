@@ -1,6 +1,8 @@
 'use client'
 
 import { AlertTriangle, TrendingDown, Link2, Activity, Sparkles, Brain } from 'lucide-react'
+import Link from 'next/link'
+import { projectLink } from '@/lib/portfolioDerived'
 import { useIntelligence } from '@/providers/IntelligenceProvider'
 import { kindLabel, type Insight, type InsightKind } from '@/lib/insights'
 
@@ -18,7 +20,7 @@ function InsightRow({ insight }: { insight: Insight }) {
   const Icon = KIND_ICON[insight.kind]
   const color = SEVERITY_COLOR[insight.severity]
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+    <Link href={projectLink(insight.projectId)} className="flex items-start gap-3 rounded-2xl hover:border-[var(--primary)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)` }}>
         <Icon className="h-4 w-4" style={{ color }} />
       </span>
@@ -31,11 +33,11 @@ function InsightRow({ insight }: { insight: Insight }) {
         <p className="mt-1 text-xs font-semibold text-[var(--text-primary)]">{insight.title}</p>
         <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">{insight.detail}</p>
       </div>
-    </div>
+    </Link>
   )
 }
 
-export default function InsightFeed({ title = 'AI Insight Feed', limit = 6 }: { title?: string; limit?: number }) {
+export default function InsightFeed({ title = 'Points à examiner', limit = 6 }: { title?: string; limit?: number }) {
   const { insights: all } = useIntelligence()
   const insights = all.slice(0, limit)
 
@@ -46,12 +48,12 @@ export default function InsightFeed({ title = 'AI Insight Feed', limit = 6 }: { 
           <Brain className="h-3.5 w-3.5 text-white" />
         </span>
         <p className="section-title">{title}</p>
-        <span className="ml-auto text-[10px] font-semibold text-[var(--text-muted)]">{insights.length} signals</span>
+        <span className="ml-auto text-[10px] font-semibold text-[var(--text-muted)]">{insights.length} / {all.length}</span>
       </div>
-      <div className="mt-4 flex-1 space-y-2.5 overflow-y-auto scrollbar-hide">
+      <div className="mt-4 max-h-96 flex-1 space-y-2.5 overflow-y-auto scrollbar-hide">
         {insights.length === 0 ? (
           <div className="flex h-full items-center justify-center text-center text-xs text-[var(--text-muted)]">
-            No critical signals. Portfolio is stable.
+            Aucun signal détecté sur les initiatives disponibles.
           </div>
         ) : (
           insights.map((i) => <InsightRow key={i.id} insight={i} />)

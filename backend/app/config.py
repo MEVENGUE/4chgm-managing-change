@@ -1,9 +1,11 @@
 """Application configuration — loaded from environment variables."""
 
 from functools import lru_cache
+from secrets import token_urlsafe
+from urllib.parse import urlparse
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,10 +22,46 @@ class Settings(BaseSettings):
     database_url: str = Field(default="", validation_alias="DATABASE_URL")
     redis_url: str = "redis://localhost:6379/0"
 
-    jwt_secret: str = "change-me-in-production-use-64-char-secret"
+    jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 60
-    refresh_token_expire_days: int = 30
+    access_token_expire_minutes: int = Field(default=60, gt=0)
+    refresh_token_expire_days: int = Field(default=30, gt=0)
+
+    frontend_url: str = "http://localhost:3000"
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+
+    @property
+    def production(self) -> bool:
+        return self.environment.strip().lower() not in {"development", "dev", "test", "local"}
+
+    @model_validator(mode="after")
+    def validate_auth(self):
+        placeholders = {
+            "generate-a-64-char-random-secret-for-production",
+            "change-me-in-production-use-64-char-secret",
+        }
+        if len(self.jwt_secret.strip()) < 32 or self.jwt_secret.strip() in placeholders:
+            if self.production:
+                raise ValueError("JWT_SECRET doit contenir au moins 32 caractères aléatoires.")
+            self.jwt_secret = token_urlsafe(48)
+        if self.jwt_algorithm not in {"HS256", "HS384", "HS512"}:
+            raise ValueError("Algorithme JWT non pris en charge.")
+        if self.production and "*" in self.cors_origin_list:
+            raise ValueError("CORS_ORIGINS doit énumérer les origines de confiance.")
+        return self
+
+    @property
+    def recovery_enabled(self) -> bool:
+        origin = urlparse(self.frontend_url)
+        protocols = {"https"} if self.production else {"https", "http"}
+        return bool(
+            self.smtp_host and self.smtp_from and origin.scheme in protocols and origin.hostname
+            and not (origin.username or origin.password or origin.query or origin.fragment)
+        )
 
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
@@ -60,7 +98,7 @@ class Settings(BaseSettings):
 
     @property
     def openai_enabled(self) -> bool:
-        return bool(self.openai_api_key)
+        return bool(self.openai_api_key and self.openai_api_key != "sk-...")
 
     @property
     def celery_broker(self) -> str:

@@ -1,6 +1,11 @@
 export type OAuthProvider = 'google' | 'microsoft'
 
+export type AccessRole = 'owner' | 'editor' | 'viewer'
 export type UserProfile = {
+  accessRole?: AccessRole
+  workspaceId?: string
+  organizationId?: string
+  organizationName?: string
   id: string
   email: string
   firstName: string
@@ -19,16 +24,17 @@ export type UserProfile = {
 }
 
 export type AuthSession = {
-  token: string
-  refreshToken?: string
+  mode: 'api' | 'demo'
+  organizationName?: string
   user: UserProfile
-  expiresAt: string
+  expiresAt?: string
   workspaceId?: string
   organizationId?: string
 }
 
 export type LoginCredentials = { email: string; password: string; remember?: boolean }
 export type RegisterPayload = {
+  invitationToken?: string
   firstName: string
   lastName: string
   username: string

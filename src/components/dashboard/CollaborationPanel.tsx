@@ -1,30 +1,29 @@
 'use client'
 
-import type { CollaborationEvent } from '@/types/dashboard'
+import type { Initiative } from '@/types/projects'
+import { overdue } from '@/lib/portfolioDerived'
 
-const DEFAULT: CollaborationEvent[] = [
-  { id: '1', user: 'Alex Johnson', action: 'updated the roadmap', time: '2m ago' },
-  { id: '2', user: 'Sarah Chen', action: 'commented on Sprint 24', time: '8m ago' },
-  { id: '3', user: 'System', action: 'deployment succeeded for main branch', time: '15m ago' },
-  { id: '4', user: 'Mike Ross', action: 'assigned new risk to Azure Migration', time: '32m ago' },
-]
-
-type Props = {
-  events?: CollaborationEvent[]
-}
-
-export default function CollaborationPanel({ events = DEFAULT }: Props) {
+export default function CollaborationPanel({ initiatives }: { initiatives: Initiative[] }) {
+  const owners = new Map<string, { count: number; late: number }>()
+  for (const item of initiatives) {
+    if (item.status === 'completed') continue
+    const name = item.owner.trim() || 'Non attribué'
+    const row = owners.get(name) ?? { count: 0, late: 0 }
+    row.count++
+    if (overdue(item)) row.late++
+    owners.set(name, row)
+  }
+  const rows = Array.from(owners).sort(([, a], [, b]) => b.late - a.late || b.count - a.count)
   return (
-    <div className="glass-panel-strong rounded-3xl p-6">
-      <p className="section-title">Team Collaboration</p>
-      <div className="mt-4 space-y-2.5">
-        {events.map((activity) => (
-          <div key={activity.id} className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition hover:border-[var(--border-medium)]">
-            <p className="text-xs text-[var(--text-secondary)]">
-              <span className="font-bold text-[var(--text-primary)] group-hover:text-[var(--secondary)] transition">{activity.user}</span>{' '}
-              {activity.action}
-            </p>
-            <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">{activity.time}</p>
+    <div className="glass-panel-strong h-full rounded-3xl p-6">
+      <p className="section-title">Initiatives ouvertes par responsable</p>
+      <div className="mt-4 max-h-80 space-y-2 overflow-auto text-xs">
+        {!rows.length && <p className="text-[var(--text-muted)]">Aucune initiative ouverte.</p>}
+        {rows.map(([name, row]) => (
+          <div key={name} className="flex items-center gap-3 rounded-xl bg-[var(--bg-surface)] p-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-strong)] font-bold">{row.count}</span>
+            <span className="flex-1 truncate font-semibold">{name}</span>
+            {!!row.late && <span className="text-[var(--danger)]">{row.late} en retard</span>}
           </div>
         ))}
       </div>

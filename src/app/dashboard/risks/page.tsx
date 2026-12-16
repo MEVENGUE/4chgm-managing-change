@@ -1,48 +1,53 @@
 'use client'
 
+import Link from 'next/link'
+import { useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import MotionCard from '@/components/motion/MotionCard'
-import InsightsPanel from '@/components/dashboard/InsightsPanel'
-import ImpactDistribution from '@/components/dashboard/ImpactDistribution'
 import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
+import { displayDate, projectLink, riskBand, statuses } from '@/lib/portfolioDerived'
+
+const bands = {
+  high: { label: 'Élevé · 70 à 100', color: 'var(--danger)' },
+  medium: { label: 'Modéré · 45 à 69', color: 'var(--warning)' },
+  low: { label: 'Faible · 0 à 44', color: 'var(--success)' },
+}
 
 export default function RisksPage() {
-  const { data, intel, ready } = usePortfolioDashboard()
-
-  const stats = [
-    { label: 'High Risk', value: intel.risks.high, color: 'var(--danger)' },
-    { label: 'Medium Risk', value: intel.risks.medium, color: 'var(--warning)' },
-    { label: 'Low Risk', value: intel.risks.low, color: 'var(--info)' },
-  ]
-
-  if (!ready) {
-    return <div className="h-64 animate-pulse-soft rounded-3xl bg-[var(--bg-surface)]" />
-  }
-
+  const { intel, initiatives } = usePortfolioDashboard()
+  const [filter, setFilter] = useState<keyof typeof bands | null>(null)
+  const rows = initiatives.filter((item) => item.status !== 'completed' && (!filter || riskBand(item.riskScore) === filter))
+    .sort((a, b) => b.riskScore - a.riskScore || b.impactScore - a.impactScore)
   return (
     <div className="space-y-6">
-      <PageHeader icon={ShieldAlert} title="Risks & Impact" subtitle="Portfolio risk register and impact distribution" />
-
-      <section className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
-        {stats.map((s, i) => (
-          <MotionCard key={s.label} delay={i * 0.05} fill className="glass-panel-strong rounded-3xl p-5">
-            <p className="kpi-label">{s.label}</p>
-            <p className="kpi-value mt-3" style={{ color: s.color }}>{s.value}</p>
-          </MotionCard>
+      <PageHeader icon={ShieldAlert} title="Risques et impact" subtitle="Les scores couvrent les initiatives ouvertes. Le statut reste celui déclaré par le responsable." />
+      <section className="grid gap-4 sm:grid-cols-3">
+        {(Object.keys(bands) as Array<keyof typeof bands>).map((key) => (
+          <button key={key} aria-pressed={filter === key} onClick={() => setFilter(filter === key ? null : key)}
+            className="glass-panel-strong rounded-3xl p-5 text-left aria-pressed:ring-2 aria-pressed:ring-[var(--primary)]">
+            <span className="kpi-label">{bands[key].label}</span>
+            <span className="mt-2 block text-2xl font-bold" style={{ color: bands[key].color }}>{intel.risks[key]}</span>
+          </button>
         ))}
       </section>
-
-      <section className="grid gap-6 lg:grid-cols-3 lg:items-start">
-        <MotionCard delay={0.1} className="lg:col-span-2">
-          <InsightsPanel insights={data.insights} />
-        </MotionCard>
-        <MotionCard delay={0.15}>
-          <ImpactDistribution
-            segments={data.overview.impactDistribution}
-            total={data.overview.peopleImpacted.toLocaleString()}
-          />
-        </MotionCard>
+      <section className="glass-panel-strong rounded-3xl p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="section-title" aria-live="polite">Registre · {rows.length}</h2>
+          {filter && <button className="text-xs underline" onClick={() => setFilter(null)}>Tout afficher</button>}
+        </div>
+        {!rows.length && <p className="mt-4 text-sm text-[var(--text-muted)]">Aucune initiative ouverte pour ce niveau.</p>}
+        {rows.map((item) => (
+          <Link href={projectLink(item.id)} key={item.id} className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[var(--bg-surface)] p-4 text-xs hover:bg-[var(--bg-surface-hover)]">
+            <div className="min-w-0">
+              <strong className="break-words text-sm">{item.name} ↗</strong>
+              <p className="mt-1 text-[var(--text-secondary)]">{item.owner} · {statuses[item.status]} · {displayDate(item.dueDate)}</p>
+            </div>
+            <div className="flex gap-4 tabular-nums">
+              <strong style={{ color: bands[riskBand(item.riskScore)].color }}>Risque {item.riskScore}/100</strong>
+              <span>Impact {item.impactScore}/100</span>
+            </div>
+          </Link>
+        ))}
       </section>
     </div>
   )

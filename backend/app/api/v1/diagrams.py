@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, StrictBool
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user
+from app.core.deps import require_editor
 from app.database import get_db
 from app.models import User
 from app.services.ai_copilot import extract_mermaid, openai_chat
@@ -15,6 +15,7 @@ settings = get_settings()
 
 
 class DiagramRequest(BaseModel):
+    consentAccepted: StrictBool = False
     prompt: str
     context: str = ""
 
@@ -27,7 +28,9 @@ class DiagramResponse(BaseModel):
 
 
 @router.post("/mermaid", response_model=DiagramResponse)
-def generate_diagram(req: DiagramRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def generate_diagram(req: DiagramRequest, user: User = Depends(require_editor), db: Session = Depends(get_db)):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Accord requis avant le traitement.")
     org, ws = get_user_org_workspace(db, user)
     if not settings.openai_enabled:
         code = "flowchart LR\n  Data[User Data] --> RAG[RAG Engine]\n  RAG --> AI[4CHGM Copilot]"
@@ -48,4 +51,4 @@ def generate_diagram(req: DiagramRequest, user: User = Depends(get_current_user)
         user.id,
         "text/plain",
     )
-    return DiagramResponse(code=code, note="AI-generated — stored on R2", storageUrl=url, mock=False)
+    return DiagramResponse(code=code, note="Diagramme généré par IA", storageUrl=url, mock=False)

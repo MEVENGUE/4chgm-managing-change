@@ -32,14 +32,14 @@ export default function PrivacyPage() {
       <p className="text-sm text-[var(--text-secondary)]">Tiers : {DATA_POLICY_SUMMARY.thirdParties.join(' · ')}</p>
 
       <h2 className="text-base font-semibold text-[var(--text-primary)]">Your rights</h2>
-      <p>You may request access, correction, export, or deletion of your data. Contact privacy@4chgm.io. Account deletion architecture is prepared in Settings.</p>
+      <p>You may request access, correction, export, or deletion of your data. Contact your workspace administrator to make a request.</p>
       <ul className="list-disc space-y-1 pl-5">
         {DATA_POLICY_SUMMARY.rights.map((r) => (
           <li key={r}>{r}</li>
         ))}
       </ul>
       <h2 className="text-base font-semibold text-[var(--text-primary)]">Security</h2>
-      <p>Enterprise-grade encryption in transit, session management, and audit-ready access controls.</p>
+      <p>In connected workspaces the browser uses HttpOnly session cookies. Workspace owners manage member permissions and can review the activity log.</p>
     </LegalPage>
   )
 }

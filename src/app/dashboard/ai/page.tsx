@@ -1,5 +1,8 @@
 'use client'
 
+import { useEffect } from 'react'
+import { useAuth } from '@/providers/AuthProvider'
+import { refreshKnowledgeSources } from '@/services/knowledge'
 import { Bot } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import AiCopilot from '@/components/ai/AiCopilot'
@@ -7,6 +10,10 @@ import ThreadSidebar from '@/components/ai/ThreadSidebar'
 import KnowledgePanel from '@/components/ai/KnowledgePanel'
 
 export default function AiPage() {
+  const { session } = useAuth()
+  useEffect(() => {
+    if (session?.mode === 'api') void refreshKnowledgeSources(session.workspaceId).catch(() => undefined)
+  }, [session])
   return (
     <div className="space-y-6">
       <PageHeader

@@ -743,3 +743,15 @@
 .animate-pulse-soft { animation: pulse-soft 3.5s ease-in-out infinite; }
 .animate-glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
 .animate-float { animation: float 6s ease-in-out infinite; }
+
+/* Préférences locales du membre connecté */
+html[data-density="compact"] .dashboard-main { padding: 1rem; }
+html[data-density="compact"] .dashboard-main .glass-panel-strong { padding: 1rem; }
+html[data-motion="off"] .dashboard-layout *,
+html[data-motion="off"] .dashboard-layout *::before,
+html[data-motion="off"] .dashboard-layout *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html[data-motion="off"] .cinematic-ambient { display: none; }

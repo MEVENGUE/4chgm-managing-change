@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import os
+import re
 import uuid
 from pathlib import Path
 
@@ -38,6 +38,8 @@ def upload_file(
 ) -> tuple[str, str]:
     """Returns (storage_key, public_url)."""
     ext = Path(file_name).suffix
+    if not re.fullmatch(r"\.[a-zA-Z0-9]{1,16}", ext):
+        ext = ""
     key = f"{organization_id}/{workspace_id}/{user_id}/{uuid.uuid4()}{ext}"
 
     bucket_map = {
@@ -61,7 +63,9 @@ def upload_file(
                 "user_id": user_id,
             },
         )
-        public_url = f"{settings.r2_public_base_url.rstrip('/')}/{key}" if settings.r2_public_base_url else f"r2://{bucket}/{key}"
+        public_url = f"r2://{bucket}/{key}"
+        if bucket_type != "uploads" and settings.r2_public_base_url:
+            public_url = f"{settings.r2_public_base_url.rstrip('/')}/{key}"
         return key, public_url
 
     LOCAL_STORAGE.mkdir(parents=True, exist_ok=True)
@@ -71,8 +75,36 @@ def upload_file(
     return key, f"file://{local_path}"
 
 
-def read_local_file(storage_key: str) -> bytes | None:
-    local_path = LOCAL_STORAGE / storage_key.replace("/", "_")
-    if local_path.exists():
-        return local_path.read_bytes()
-    return None
+def _local_path(key: str) -> Path:
+    if not key or "\\" in key or ":" in key or ".." in key:
+        raise ValueError("Clé de stockage invalide.")
+    path = (LOCAL_STORAGE / key.replace("/", "_")).resolve()
+    if path.parent != LOCAL_STORAGE.resolve() or path.is_symlink():
+        raise ValueError("Chemin de stockage invalide.")
+    return path
+
+
+def read_upload(key: str, url: str) -> bytes | None:
+    if not key:
+        return None
+    if url.startswith("file://"):
+        path = _local_path(key)
+        return path.read_bytes() if path.is_file() else None
+    if not settings.r2_enabled:
+        raise RuntimeError("Stockage R2 indisponible.")
+    response = _r2_client().get_object(Bucket=settings.r2_bucket_uploads, Key=key)
+    with response["Body"] as stream:
+        return stream.read(10 * 1024 * 1024 + 1)
+
+
+def delete_upload(key: str, url: str, organization_id: str, workspace_id: str, user_id: str) -> None:
+    if not key:
+        return
+    if not key.startswith(f"{organization_id}/{workspace_id}/{user_id}/") or key.count("/") != 3:
+        raise ValueError("Le fichier ne correspond pas à cet espace.")
+    if url.startswith("file://"):
+        _local_path(key).unlink(missing_ok=True)
+    elif settings.r2_enabled:
+        _r2_client().delete_object(Bucket=settings.r2_bucket_uploads, Key=key)
+    else:
+        raise RuntimeError("Stockage R2 indisponible.")

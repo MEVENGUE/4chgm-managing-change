@@ -10,8 +10,8 @@ import { useOrganization } from '@/providers/OrganizationProvider'
 import { canAccess } from '@/lib/rbac'
 import { useTranslation } from '@/i18n/I18nProvider'
 import LogoFull from '@/components/brand/LogoFull'
-import { fetchHealthScore } from '@/services/dashboard'
-import { useEffect, useState } from 'react'
+import { useProjects } from '@/providers/ProjectsProvider'
+import { healthScore as initiativeHealth } from '@/types/projects'
 
 function NavLink({
   href,
@@ -72,10 +72,10 @@ function SystemStatusWidget({ collapsed, healthScore }: { collapsed: boolean; he
     <div className="glass-panel-strong rounded-2xl p-4">
       <div className="flex items-center gap-2">
         <span className="h-2 w-2 rounded-full bg-[var(--success)] animate-pulse-soft" />
-        <p className="text-[10px] font-medium tracking-[0.2em] text-[var(--text-muted)]">ALL SYSTEMS OPERATIONAL</p>
+        <p className="text-[10px] font-medium tracking-[0.2em] text-[var(--text-muted)]">PORTEFEUILLE</p>
       </div>
       <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--success)]">{healthScore}%</p>
-      <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">HEALTH SCORE</p>
+      <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">SANTÉ MOYENNE</p>
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
         <motion.div className="h-full rounded-full bg-[var(--success)]" initial={{ width: 0 }} animate={{ width: `${healthScore}%` }} transition={{ duration: 1, ease: 'easeOut' }} />
       </div>
@@ -87,11 +87,10 @@ function SidebarContent({ collapsed, onNavClick }: { collapsed: boolean; onNavCl
   const pathname = usePathname()
   const { activeWorkspace } = useOrganization()
   const { t } = useTranslation()
-  const [healthScore, setHealthScore] = useState(98.6)
-
-  useEffect(() => {
-    fetchHealthScore().then(setHealthScore)
-  }, [])
+  const { initiatives, ready } = useProjects()
+  const healthScore = ready && initiatives.length
+    ? Math.round(initiatives.reduce((sum, i) => sum + initiativeHealth(i), 0) / initiatives.length)
+    : null
 
   return (
     <>
@@ -122,7 +121,7 @@ function SidebarContent({ collapsed, onNavClick }: { collapsed: boolean; onNavCl
       </nav>
 
       <div className="mt-6">
-        <SystemStatusWidget collapsed={collapsed} healthScore={healthScore} />
+        {healthScore !== null && <SystemStatusWidget collapsed={collapsed} healthScore={healthScore} />}
       </div>
     </>
   )

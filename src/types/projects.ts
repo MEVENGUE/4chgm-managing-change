@@ -2,6 +2,7 @@ export type InitiativeStatus = 'planning' | 'on-track' | 'at-risk' | 'completed'
 
 export type Initiative = {
   id: string
+  version?: number
   name: string
   description: string
   owner: string
@@ -44,4 +45,20 @@ export function formatCurrency(value: number): string {
   if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`
   if (value >= 1_000) return `$${(value / 1_000).toFixed(0)}K`
   return `$${value}`
+}
+
+// Walk only prerequisites affected by this edit. Missing or cyclic references
+// must be resolved before saving, including after another tab deletes a project.
+export function validDependencies(items: Initiative[], id: string, dependencies: string[]): boolean {
+  const byId = new Map(items.map((item) => [item.id, item]))
+  const pending = [...dependencies]
+  const seen = new Set<string>()
+  while (pending.length) {
+    const current = pending.pop()!
+    if (current === id || !byId.has(current)) return false
+    if (seen.has(current)) continue
+    seen.add(current)
+    for (const dep of byId.get(current)!.dependencies) pending.push(dep)
+  }
+  return true
 }

@@ -1,6 +1,6 @@
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 
 from app.services.ai_copilot import EngineContext
 
@@ -15,7 +15,7 @@ class CopilotChatRequest(BaseModel):
     prompt: str
     threadId: Optional[str] = None
     context: Optional[EngineContext] = None
-    consentAccepted: bool = True
+    consentAccepted: StrictBool = False
     attachments: List[ChatAttachmentPayload] = []
 
 
@@ -24,7 +24,7 @@ class DocumentChatRequest(BaseModel):
     content: str
     threadId: Optional[str] = None
     context: Optional[EngineContext] = None
-    consentAccepted: bool = False
+    consentAccepted: StrictBool = False
 
 
 class Citation(BaseModel):
