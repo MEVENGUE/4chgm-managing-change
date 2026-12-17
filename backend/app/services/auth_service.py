@@ -135,9 +135,13 @@ def login_user(db: Session, email: str, password: str, remember: bool = False) -
     valid = verify_password(password, user.password_hash if user else _missing_hash())
     if not user or not valid or not resolve_access(db, user):
         raise HTTPException(401, "Identifiants invalides ou compte désactivé.")
+    return issue_session(db, user, remember)
+
+
+def issue_session(db: Session, user: User, remember: bool, identity_id: str | None = None) -> AuthResponse:
     days = settings.refresh_token_expire_days
     deadline = datetime.now(timezone.utc) + timedelta(days=days if remember else min(7, days))
-    return _build_auth_response(db, user, deadline)
+    return _build_auth_response(db, user, deadline, identity_id)
 
 
 def refresh_session(db: Session, refresh_token: str) -> AuthResponse:
@@ -145,7 +149,7 @@ def refresh_session(db: Session, refresh_token: str) -> AuthResponse:
     user = user_for_token(db, payload, "refresh")
     if not user or not payload:
         raise HTTPException(401, "Session expirée.")
-    return _build_auth_response(db, user, datetime.fromtimestamp(payload["exp"], timezone.utc))
+    return _build_auth_response(db, user, datetime.fromtimestamp(payload["exp"], timezone.utc), payload.get("oidc"))
 
 
 def _session_scope(db: Session, user: User) -> tuple[AccessResponse, str]:
@@ -158,12 +162,16 @@ def _session_scope(db: Session, user: User) -> tuple[AccessResponse, str]:
     return scope, session_version(user.password_hash, access.revision)
 
 
-def _build_auth_response(db: Session, user: User, deadline: datetime | None = None) -> AuthResponse:
+def _build_auth_response(
+    db: Session, user: User, deadline: datetime | None = None, identity_id: str | None = None,
+) -> AuthResponse:
     scope, version = _session_scope(db, user)
     now = datetime.now(timezone.utc)
     deadline = deadline or now + timedelta(days=min(7, settings.refresh_token_expire_days))
     expires = min(deadline, now + timedelta(minutes=settings.access_token_expire_minutes))
     claims = {"org": scope.organizationId, "ws": scope.workspaceId, "version": version}
+    if identity_id:
+        claims["oidc"] = identity_id
     return AuthResponse(
         **scope.model_dump(),
         token=create_access_token(user.id, claims, expires_at=expires),

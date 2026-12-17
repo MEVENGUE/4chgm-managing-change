@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = Field(default=30, gt=0)
 
     frontend_url: str = "http://localhost:3000"
+    google_client_id: str = ""
+    google_client_secret: str = Field(default="", repr=False)
+    microsoft_client_id: str = ""
+    microsoft_client_secret: str = Field(default="", repr=False)
+    microsoft_tenant_id: str = ""
     smtp_host: str = ""
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_username: str = ""

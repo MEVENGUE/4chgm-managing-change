@@ -37,4 +37,4 @@ In Vercel, set:
 NEXT_PUBLIC_API_URL=https://your-api.up.railway.app
 ```
 
-Rebuild Next.js. The browser uses `/api/gateway/*` with HttpOnly cookies. The gateway calls `/api/v1/*`. PostgreSQL stores projects, document metadata and extracted text. File bytes require persistent storage shared with any workers.
+Rebuild Next.js. The browser uses `/api/gateway/*` with HttpOnly cookies. The gateway calls `/api/v1/*`. PostgreSQL stores projects, document metadata and extracted text. New uploads use the database by default, or private R2 storage when enabled. Preserve existing file volumes for legacy files.

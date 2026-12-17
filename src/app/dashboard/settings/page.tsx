@@ -1,15 +1,15 @@
 'use client'
 
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Settings, Sun, Moon, Check, User, Shield, Bell } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import MotionCard from '@/components/motion/MotionCard'
 import { useTheme } from '@/providers/ThemeProvider'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
-import { apiPost, ApiError } from '@/lib/apiClient'
+import { apiGet, apiPost, apiResponse, ApiError } from '@/lib/apiClient'
 import { hasDataConsent, revokeDataConsent } from '@/lib/dataPolicy'
-import type { UserProfile } from '@/services/auth/types'
+import type { OAuthProvider, UserProfile } from '@/services/auth/types'
 import { updateProfile } from '@/services/user/userService'
 import { loadPreferences, savePreferences } from '@/services/preferences/preferencesService'
 
@@ -160,7 +160,183 @@ function Profile({ user }: { user: UserProfile }) {
   )
 }
 
-function AccountSecurity() {
+const providers = [
+  { id: 'google', name: 'Google', origin: 'https://accounts.google.com' },
+  { id: 'microsoft', name: 'Microsoft', origin: 'https://login.microsoftonline.com' },
+] as const
+type ProviderFlags = Record<OAuthProvider, boolean>
+type OAuthResult = 'linked' | 'failed' | null
+const oauthBase = '/api/v1/auth/oauth'
+
+async function providerFlags(path: 'providers' | 'links') {
+  const flags = await apiGet<ProviderFlags>(oauthBase + '/' + path)
+  if (!providers.every(({ id }) => typeof flags?.[id] === 'boolean')) throw new Error()
+  return flags
+}
+
+function ConnectedAccounts({ email, result }: { email: string; result: OAuthResult }) {
+  const { t, text } = useText()
+  const [accounts, setAccounts] = useState<{ enabled: ProviderFlags; linked: ProviderFlags } | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const [selected, setSelected] = useState<OAuthProvider | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState<OAuthResult>(result)
+  const [removed, setRemoved] = useState('')
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    mounted.current = true
+    async function load() {
+      try {
+        const enabled = await providerFlags('providers')
+        if (!active) return
+        const linked = await providerFlags('links')
+        if (active) setAccounts({ enabled, linked })
+      } catch {
+        if (active) setLoadError(true)
+      }
+    }
+    void load()
+    return () => { active = false; mounted.current = false }
+  }, [retry])
+
+  function choose(id: OAuthProvider | null) {
+    setSelected(id)
+    setNotice(null)
+    setRemoved('')
+    setError('')
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const provider = providers.find(({ id }) => id === selected)
+    if (!provider || saving || !accounts?.enabled[provider.id]) return
+    const form = event.currentTarget
+    const currentPassword = String(new FormData(form).get('currentPassword') ?? '')
+    if (!currentPassword) return
+    form.reset()
+    setSaving(true)
+    setError('')
+    const path = oauthBase + '/' + provider.id
+    try {
+      if (accounts.linked[provider.id]) {
+        const response = await apiResponse(path + '/link', {
+          method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword }),
+        })
+        if (!mounted.current) return
+        if (response.status !== 204) throw new Error()
+        setAccounts({ ...accounts, linked: { ...accounts.linked, [provider.id]: false } })
+        setSelected(null)
+        setRemoved(provider.name)
+      } else {
+        const { authorizationUrl } = await apiPost<{ authorizationUrl: string }>(path + '/start', { mode: 'link', currentPassword })
+        if (!mounted.current) return
+        const destination = new URL(authorizationUrl)
+        if (destination.origin !== provider.origin || destination.username || destination.password) throw new Error()
+        window.location.assign(destination.href)
+        return
+      }
+    } catch (reason) {
+      if (!mounted.current) return
+      const status = reason instanceof ApiError ? reason.status : 0
+      if (status === 401 || status === 403) {
+        setError(text('Vérifiez votre mot de passe 4CHGM ou reconnectez-vous.', 'Check your 4CHGM password or sign in again.'))
+      } else if (status === 429) {
+        setError(text('Trop de tentatives. Réessayez plus tard.', 'Too many attempts. Try again later.'))
+      } else {
+        setError(text('Action non confirmée. Actualisez la page pour vérifier vos comptes liés.', 'Could not confirm the action. Refresh to check your linked accounts.'))
+      }
+    }
+    setSaving(false)
+  }
+
+  const enabled = providers.some(({ id }) => accounts?.enabled[id])
+  const linkedNames = providers.filter(({ id }) => accounts?.linked[id]).map(({ name }) => name).join(', ')
+  return (
+    <div className={panel + ' lg:col-span-2'} aria-busy={saving || (!accounts && !loadError)}>
+      <h2 className="section-title">{text('Comptes liés', 'Linked accounts')}</h2>
+      {notice === 'failed' && <p role="alert" className="text-sm text-[var(--danger)]">
+        {text('La liaison a échoué ou a été annulée. Vérifiez le compte choisi et réessayez.', 'Linking failed or was cancelled. Check the selected account and try again.')}
+      </p>}
+      {loadError ? (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <p role="alert">{text('Impossible de vérifier les comptes liés.', 'Could not verify linked accounts.')}</p>
+          <button type="button" className="underline" onClick={() => { setLoadError(false); setRetry((n) => n + 1) }}>
+            {text('Réessayer', 'Try again')}
+          </button>
+        </div>
+      ) : !accounts ? <p role="status" className="text-sm">{t('common.loading')}</p> : (
+        <>
+          {notice === 'linked' && <p role="status" className="text-sm">
+            {linkedNames
+              ? text('Comptes liés confirmés par 4CHGM', 'Linked accounts confirmed by 4CHGM') + ' · ' + linkedNames
+              : text('Aucune liaison confirmée par 4CHGM.', 'No linked account confirmed by 4CHGM.')}
+          </p>}
+          {removed && <p role="status" className="text-sm text-[var(--success)]">{text('Compte dissocié', 'Account unlinked')} · {removed}</p>}
+          <p className="text-sm text-[var(--text-secondary)]">
+            {enabled
+              ? text('Associez un compte pour vous connecter à 4CHGM avec ce fournisseur.', 'Link an account to sign in to 4CHGM with that provider.')
+              : text('La connexion via Google ou Microsoft n’est pas configurée sur ce serveur.', 'Google and Microsoft sign-in are not configured on this server.')}
+          </p>
+          <div className="grid items-start gap-3 md:grid-cols-2">
+            {providers.map(({ id, name }) => {
+              const linked = accounts.linked[id]
+              const available = accounts.enabled[id]
+              const action = linked ? text('Dissocier', 'Unlink') : text('Lier', 'Link')
+              const open = selected === id && available
+              return (
+                <div key={id} className="min-w-0 space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold">{name}</h3>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {linked ? text('Compte lié', 'Linked') : text('Non lié', 'Not linked')}
+                        {!available && text(' · Indisponible', ' · Unavailable')}
+                      </p>
+                    </div>
+                    {available && (
+                      <button type="button" aria-expanded={open} aria-label={action + ' ' + name} disabled={saving}
+                        className="rounded-xl border border-[var(--border-medium)] px-4 py-2 text-sm font-semibold hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
+                        onClick={() => choose(open ? null : id)}>{action}</button>
+                    )}
+                  </div>
+                  {open && (
+                    <form onSubmit={submit} className="space-y-3">
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {linked
+                          ? text(`Vous ne pourrez plus vous connecter à 4CHGM avec ${name}. Votre mot de passe 4CHGM restera valide.`, `You will no longer be able to sign in with ${name}. Your 4CHGM password will still work.`)
+                          : text(`Confirmez votre identité avant de choisir votre compte chez ${name}.`, `Confirm your identity before selecting your ${name} account.`)}
+                      </p>
+                      <input type="text" autoComplete="username" value={email} readOnly hidden />
+                      <label className="block text-xs text-[var(--text-secondary)]">
+                        {text('Mot de passe actuel de 4CHGM', 'Current 4CHGM password')}
+                        <input type="password" required name="currentPassword" autoComplete="current-password" maxLength={1024}
+                          className={field} disabled={saving} onChange={() => setError('')} />
+                      </label>
+                      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button type="submit" disabled={saving} className={primary}>
+                          {saving ? t('common.loading') : linked ? text('Confirmer la dissociation', 'Confirm unlinking') : text('Continuer avec ', 'Continue with ') + name}
+                        </button>
+                        <button type="button" className="text-sm underline" disabled={saving} onClick={() => choose(null)}>{t('common.cancel')}</button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function AccountSecurity({ result }: { result: OAuthResult }) {
   const { session, logout } = useAuth()
   const { t, text } = useText()
   const [saving, setSaving] = useState(false)
@@ -223,6 +399,7 @@ function AccountSecurity() {
 
   return (
     <section className="grid items-start gap-5 lg:grid-cols-2">
+      {session?.mode === 'api' && <ConnectedAccounts key={session.user.id} email={session.user.email} result={result} />}
       <div className={panel}>
         <h2 className="section-title">{t('settings.changePassword')}</h2>
         {session?.mode === 'api' ? (
@@ -284,11 +461,23 @@ function AccountSecurity() {
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
-  const { user } = useAuth()
+  const { user, session } = useAuth()
   const { t, text } = useText()
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('profile')
   const [prefs, setPrefs] = useState(() => loadPreferences())
   const [prefError, setPrefError] = useState('')
+  const [oauthResult, setOauthResult] = useState<OAuthResult>(null)
+
+  useEffect(() => {
+    if (session?.mode !== 'api') return
+    const url = new URL(window.location.href)
+    const outcome = url.searchParams.get('oauth')
+    if (outcome !== 'linked' && outcome !== 'failed') return
+    setTab('security')
+    setOauthResult(outcome)
+    url.searchParams.delete('oauth')
+    window.history.replaceState(window.history.state, '', url.href)
+  }, [session?.mode])
 
   function updatePref<K extends keyof typeof prefs>(key: K, value: (typeof prefs)[K]) {
     try {
@@ -310,7 +499,7 @@ export default function SettingsPage() {
           <button
             key={id}
             aria-pressed={tab === id}
-            onClick={() => { setTab(id); setPrefError('') }}
+            onClick={() => { setTab(id); setPrefError(''); setOauthResult(null) }}
             className="flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition"
             style={{
               borderColor: tab === id ? 'var(--primary)' : 'var(--border-subtle)',
@@ -329,7 +518,7 @@ export default function SettingsPage() {
           <Profile key={user.id} user={user} />
         </div>
       )}
-      {tab === 'security' && <AccountSecurity />}
+      {tab === 'security' && <AccountSecurity result={oauthResult} />}
 
       {tab === 'appearance' && (
         <section className="grid gap-6 lg:grid-cols-2">

@@ -4,13 +4,15 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import AuditLog, Document, DocumentChunk
+from app.models import AuditLog, Document, DocumentChunk, DocumentUpload
+from app.services.storage import DATABASE_UPLOAD, delete_upload
+from app.workers.tasks import process_document, process_document_sync
 
 
 class DocumentTests(TestCase):
@@ -34,6 +36,8 @@ class DocumentTests(TestCase):
         self.user_id = self.owner["user"]["id"]
         self.key = f"{self.org}/{self.workspace}/{self.user_id}/doc.txt"
         self.url = f"r2://private/{self.key}"
+        self.storage_settings = self.enterContext(patch("app.services.storage.settings"))
+        self.storage_settings.r2_enabled = True
         self.store = self.enterContext(patch(
             "app.api.v1.documents.storage.upload_file", return_value=(self.key, self.url),
         ))
@@ -89,6 +93,7 @@ class DocumentTests(TestCase):
         self.enqueue.assert_called_once_with(doc_id)
         with self.sessions() as db:
             doc = db.get(Document, doc_id)
+            self.assertIsNone(db.get(DocumentUpload, doc_id))
             self.assertEqual(doc.storage_key, self.key)
             self.assertEqual(doc.workspace_id, self.workspace)
             self.assertEqual(db.query(AuditLog).filter_by(action="document.upload").one().user_id, self.user_id)
@@ -108,6 +113,107 @@ class DocumentTests(TestCase):
         full = self.client.get("documents", headers=self.headers()).json()[0]
         self.assertEqual(full["extracted_text"], "note privée")
         self.assertNotIn(self.key, str(full))
+
+    def test_database_upload_is_durable_across_sessions_and_r2_configuration_changes(self):
+        self.storage_settings.r2_enabled = False
+        editor = self.account("anne", "editor")
+        # Run the actual worker with a separate Session after the route commits.
+        self.enterContext(patch("app.workers.tasks.SessionLocal", self.sessions))
+        self.enterContext(patch("app.workers.tasks.embeddings.generate_embeddings", return_value=[[0.4]]))
+        self.parse.side_effect = process_document_sync
+        self.enqueue.side_effect = process_document.run
+        response = self.upload(actor=editor, body=b"Rapport du projet")
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["status"], "indexed")
+        self.assertEqual(response.json()["storage_url"], "")
+        self.assertNotIn(DATABASE_UPLOAD, response.text)
+        doc_id = response.json()["id"]
+        path = f"documents/{doc_id}"
+        with self.sessions() as db:
+            self.assertEqual(db.get(DocumentUpload, doc_id).content, b"Rapport du projet")
+            doc = db.get(Document, doc_id)
+            self.assertEqual(doc.storage_url, DATABASE_UPLOAD)
+            self.assertEqual(doc.user_id, editor["user"]["id"])
+            self.assertEqual(doc.extracted_text, "Rapport du projet")
+            self.assertEqual(db.query(DocumentChunk).filter_by(document_id=doc_id).count(), 1)
+
+        self.storage_settings.r2_enabled = True
+        foreign = self.headers(self.account("other"))
+        viewer = self.headers(self.account("lisa", "viewer"))
+        self.assertEqual(self.client.delete(path, headers=foreign).status_code, 404)
+        self.assertEqual(self.client.delete(path, headers=viewer).status_code, 403)
+        with patch("app.services.storage.read_upload") as external_read:
+            parsed = self.client.post(path + "/parse", headers=self.headers(), data={"consentAccepted": "true"})
+            self.assertEqual(parsed.json()["status"], "indexed", parsed.text)
+            external_read.assert_not_called()
+        self.assertEqual(self.client.delete(path, headers=self.headers(editor)).status_code, 204)
+        self.store.assert_not_called()
+        self.delete_file.assert_not_called()
+        with self.sessions() as db:
+            self.assertIsNone(db.get(DocumentUpload, doc_id))
+            self.assertIsNone(db.get(Document, doc_id))
+            self.assertEqual(db.query(DocumentChunk).count(), 0)
+            self.assertEqual(db.query(AuditLog).filter_by(action="document.delete").count(), 1)
+
+    def test_upload_limit_applies_before_storage(self):
+        content = b"x" * (4 * 1024 * 1024)
+        for enabled in (True, False):
+            self.storage_settings.r2_enabled = enabled
+            self.assertEqual(self.upload(body=content + b"x").status_code, 413)
+        self.enqueue.assert_not_called()
+        self.store.assert_not_called()
+        self.storage_settings.r2_enabled = False
+        result = self.upload(body=content)
+        self.assertEqual(result.status_code, 201, result.text)
+        with self.sessions() as db:
+            self.assertEqual(db.query(DocumentUpload).one().content, content)
+
+    def test_original_metadata_and_audit_roll_back_together(self):
+        self.storage_settings.r2_enabled = False
+
+        def fail(*args):
+            raise RuntimeError("Simulated database error")
+
+        event.listen(DocumentUpload, "after_insert", fail)
+        try:
+            self.assertEqual(self.upload().status_code, 503)
+        finally:
+            event.remove(DocumentUpload, "after_insert", fail)
+        self.enqueue.assert_not_called()
+        with self.sessions() as db:
+            self.assertEqual(db.query(Document).count(), 0)
+            self.assertEqual(db.query(DocumentUpload).count(), 0)
+            self.assertEqual(db.query(AuditLog).filter_by(action="document.upload").count(), 0)
+
+        doc_id = self.uploaded_id()
+        event.listen(Document, "after_delete", fail)
+        try:
+            self.assertEqual(self.client.delete(f"documents/{doc_id}", headers=self.headers()).status_code, 503)
+        finally:
+            event.remove(Document, "after_delete", fail)
+        with self.sessions() as db:
+            self.assertIsNotNone(db.get(Document, doc_id))
+            self.assertEqual(db.get(DocumentUpload, doc_id).content, b"Projet Atlas")
+            self.assertEqual(db.query(AuditLog).filter_by(action="document.delete").count(), 0)
+
+    def test_existing_local_document_can_still_be_processed_and_deleted(self):
+        self.storage_settings.r2_enabled = False
+        self.parse.side_effect = process_document_sync
+        self.delete_file.side_effect = delete_upload
+        self.enterContext(patch("app.workers.tasks.embeddings.generate_embeddings", return_value=[]))
+        with self.sessions() as db:
+            doc = Document(workspace_id=self.workspace, user_id=self.user_id, file_name="ancien.txt",
+                           file_type="txt", storage_key=self.key, storage_url="file:///old/doc.txt")
+            db.add(doc)
+            db.commit()
+            path = f"documents/{doc.id}"
+        with patch("app.services.storage._local_path") as local_path:
+            local_path.return_value.is_file.return_value = True
+            local_path.return_value.read_bytes.return_value = b"Ancien contenu"
+            result = self.client.post(path + "/parse", headers=self.headers(), data={"consentAccepted": "true"})
+            self.assertEqual(result.json()["extracted_text"], "Ancien contenu")
+            self.assertEqual(self.client.delete(path, headers=self.headers()).status_code, 204)
+            local_path.return_value.unlink.assert_called_once_with(missing_ok=True)
 
     def test_search_and_reprocessing_require_fresh_consent(self):
         doc_id = self.uploaded_id()

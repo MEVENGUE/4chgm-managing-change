@@ -1,16 +1,23 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/apiClient'
 import { STATUS_META, type Initiative } from '@/types/projects'
 
+function validVersion(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 1
+}
+
 function path(workspaceId?: string, id?: string, version?: number) {
   const params = new URLSearchParams()
   if (workspaceId) params.set('workspace_id', workspaceId)
-  if (version !== undefined) params.set('expected_version', String(version))
+  if (id !== undefined) {
+    if (!id || !validVersion(version)) throw new Error('Une version du projet est nécessaire. Actualisez le portefeuille.')
+    params.set('expected_version', String(version))
+  }
   const query = params.toString()
   return '/api/v1/projects' + (id ? '/' + encodeURIComponent(id) : '') + (query ? '?' + query : '')
 }
 
 // A rejected response must never appear as an empty portfolio or a successful write.
-function parseProject(value: unknown, workspaceId?: string): Initiative {
+function parseProject(value: unknown, workspaceId?: string, requireVersion = true): Initiative {
   if (!value || typeof value !== 'object') throw new Error('Invalid project')
   const p = value as Initiative & { workspace_id?: string }
   if (
@@ -20,14 +27,15 @@ function parseProject(value: unknown, workspaceId?: string): Initiative {
     ![p.budgetPlanned, p.budgetSpent].every((v) => Number.isFinite(v) && v >= 0) ||
     ![p.progress, p.riskScore, p.impactScore].every((v) => Number.isInteger(v) && v >= 0 && v <= 100) ||
     ![p.dependencies, p.tags].every((v) => Array.isArray(v) && v.every((item) => typeof item === 'string')) ||
-    (p.version !== undefined && (!Number.isSafeInteger(p.version) || p.version < 1))
+    ((requireVersion || p.version !== undefined) && !validVersion(p.version))
   ) throw new Error('Invalid project data')
   return p
 }
 
-export function parseProjects(value: unknown, workspaceId?: string): Initiative[] {
+// Older browser-only portfolios predate versioning. Remote responses always require it.
+export function parseProjects(value: unknown, workspaceId?: string, requireVersion = workspaceId !== undefined): Initiative[] {
   if (!Array.isArray(value)) throw new Error('Invalid portfolio')
-  const rows = value.map((p) => parseProject(p, workspaceId))
+  const rows = value.map((p) => parseProject(p, workspaceId, requireVersion))
   if (new Set(rows.map((p) => p.id)).size !== rows.length) throw new Error('Duplicate project')
   return rows
 }
@@ -52,7 +60,7 @@ function payload(data: Partial<Initiative>) {
 }
 
 export async function fetchProjectsFromApi(workspaceId?: string) {
-  return parseProjects(await apiGet(path(workspaceId)), workspaceId)
+  return parseProjects(await apiGet(path(workspaceId)), workspaceId, true)
 }
 
 export async function createProjectOnApi(data: Omit<Initiative, 'id'>, workspaceId?: string) {
@@ -65,6 +73,6 @@ export async function updateProjectOnApi(id: string, data: Partial<Initiative>, 
   return updated
 }
 
-export function deleteProjectOnApi(id: string, version?: number, workspaceId?: string) {
+export async function deleteProjectOnApi(id: string, version?: number, workspaceId?: string) {
   return apiDelete(path(workspaceId, id, version))
 }

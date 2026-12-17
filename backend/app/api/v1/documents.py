@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session, load_only
 
 from app.core.deps import get_current_user, require_editor
 from app.database import get_db
-from app.models import AuditLog, Document, DocumentChunk, User
+from app.models import AuditLog, Document, DocumentChunk, DocumentUpload, User
+from app.models.uploads import MAX_UPLOAD_BYTES
 from app.schemas.documents import DocumentResponse, DocumentSearchResult
 from app.services import ingestion, storage
 from app.services.knowledge_engine import hybrid_retrieve
@@ -12,8 +13,6 @@ from app.services.workspace import get_user_org_workspace
 from app.workers.tasks import enqueue_document_processing
 
 router = APIRouter(prefix="/documents", tags=["documents"])
-
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
 def _safe_metadata(doc: Document) -> dict:
@@ -74,39 +73,32 @@ async def upload_document(
     if not content:
         raise HTTPException(422, "Le fichier est vide.")
     if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="File too large (max 10MB)")
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Fichier trop volumineux (4 Mo maximum).")
 
     file_name = (file.filename or "").replace("\\", "/").split("/")[-1]
     file_type = ingestion.detect_file_type(file_name)
     if file_type == "unknown" or len(file_name) > 512:
         raise HTTPException(415, "Format ou nom de fichier non pris en charge.")
-    storage_key, storage_url = storage.upload_file(
-        content,
-        file_name,
-        bucket_type="uploads",
-        organization_id=org.id,
-        workspace_id=ws.id,
-        user_id=user.id,
-        content_type=file.content_type or "application/octet-stream",
-    )
-
     doc = Document(
         workspace_id=ws.id,
         user_id=user.id,
         file_name=file_name,
         file_type=file_type,
         source_type="upload",
-        storage_url=storage_url,
-        storage_key=storage_key,
         status="processing",
         metadata_={"size_bytes": len(content)},
     )
-    db.add(doc)
-    db.flush()
-    db.add(AuditLog(organization_id=org.id, user_id=user.id, action="document.upload",
-                    details={"document_id": doc.id, "file_name": file_name}))
-    document_id = doc.id
-    db.commit()
+    try:
+        db.add(doc)
+        db.flush()
+        document_id = doc.id
+        db.add(AuditLog(organization_id=org.id, user_id=user.id, action="document.upload",
+                        details={"document_id": document_id, "file_name": file_name}))
+        storage.store_document_upload(db, doc, org.id, content, file.content_type or "application/octet-stream")
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(503, "Enregistrement du fichier impossible. Réessayez plus tard.") from None
     enqueue_document_processing(document_id)
     db.refresh(doc)
     return _to_response(doc)
@@ -177,14 +169,19 @@ def delete_document(document_id: str, user: User = Depends(require_editor), db: 
     doc = db.query(Document).filter_by(id=document_id, workspace_id=ws.id).with_for_update().first()
     if not doc:
         raise HTTPException(404, "Document introuvable.")
-    db.query(DocumentChunk).filter_by(document_id=doc.id).delete()
-    db.add(AuditLog(organization_id=org.id, user_id=user.id, action="document.delete",
-                    details={"document_id": doc.id}))
-    db.delete(doc)
-    db.flush()
     try:
-        storage.delete_upload(doc.storage_key, doc.storage_url, org.id, ws.id, doc.user_id)
+        db.query(DocumentChunk).filter_by(document_id=doc.id).delete()
+        in_database = doc.storage_url == storage.DATABASE_UPLOAD
+        if in_database:
+            # Also remove the original on SQLite connections without FK enforcement.
+            db.query(DocumentUpload).filter_by(document_id=doc.id).delete()
+        db.add(AuditLog(organization_id=org.id, user_id=user.id, action="document.delete",
+                        details={"document_id": doc.id}))
+        db.delete(doc)
+        db.flush()
+        if not in_database:
+            storage.delete_upload(doc.storage_key, doc.storage_url, org.id, ws.id, doc.user_id)
+        db.commit()
     except Exception:
         db.rollback()
         raise HTTPException(503, "Suppression du fichier impossible. Réessayez plus tard.") from None
-    db.commit()

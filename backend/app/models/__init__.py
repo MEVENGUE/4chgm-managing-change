@@ -1,4 +1,6 @@
 from app.models.access import Invitation, Membership, PasswordReset, Profile
+from app.models.uploads import DocumentUpload
+from app.models.oidc import OIDCFlow, OIDCIdentity
 from app.models.entities import (
     AuditLog,
     CopilotMessage,
@@ -13,6 +15,8 @@ from app.models.entities import (
 )
 
 __all__ = [
+    "OIDCFlow",
+    "OIDCIdentity",
     "Invitation",
     "Membership",
     "PasswordReset",
@@ -23,6 +27,7 @@ __all__ = [
     "Project",
     "Document",
     "DocumentChunk",
+    "DocumentUpload",
     "CopilotThread",
     "CopilotMessage",
     "Integration",

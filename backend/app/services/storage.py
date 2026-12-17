@@ -1,4 +1,4 @@
-"""Cloudflare R2 (S3-compatible) file storage with local fallback."""
+"""Private imports use R2 or the document database. Legacy files remain readable."""
 
 from __future__ import annotations
 
@@ -8,11 +8,36 @@ from pathlib import Path
 
 import boto3
 from botocore.client import Config
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.models import Document, DocumentUpload
 
 settings = get_settings()
 LOCAL_STORAGE = Path(__file__).resolve().parents[2] / "storage"
+DATABASE_UPLOAD = "db://document_uploads"
+LEGACY_UPLOAD_LIMIT = 10 * 1024 * 1024
+
+
+def store_document_upload(db: Session, doc: Document, organization_id: str, content: bytes, content_type: str) -> None:
+    """The caller commits the original, metadata and audit entry together."""
+    if not settings.r2_enabled:
+        doc.storage_url = DATABASE_UPLOAD
+        db.add(DocumentUpload(document_id=doc.id, content=content))
+        return
+    doc.storage_key, doc.storage_url = upload_file(
+        content, doc.file_name, bucket_type="uploads", organization_id=organization_id,
+        workspace_id=doc.workspace_id, user_id=doc.user_id, content_type=content_type,
+    )
+
+
+def read_document_upload(db: Session, doc: Document) -> bytes | None:
+    # Follow the document's storage mode even when R2 is enabled later. Never
+    # derive the database key from a path, metadata or a user-supplied filename.
+    if doc.storage_url == DATABASE_UPLOAD:
+        original = db.get(DocumentUpload, doc.id)
+        return original.content if original else None
+    return read_upload(doc.storage_key, doc.storage_url)
 
 
 def _r2_client():
@@ -68,6 +93,8 @@ def upload_file(
             public_url = f"{settings.r2_public_base_url.rstrip('/')}/{key}"
         return key, public_url
 
+    if bucket_type == "uploads":
+        raise RuntimeError("Les imports sans R2 nécessitent une transaction en base.")
     LOCAL_STORAGE.mkdir(parents=True, exist_ok=True)
     local_path = LOCAL_STORAGE / key.replace("/", "_")
     local_path.parent.mkdir(parents=True, exist_ok=True)
@@ -94,7 +121,7 @@ def read_upload(key: str, url: str) -> bytes | None:
         raise RuntimeError("Stockage R2 indisponible.")
     response = _r2_client().get_object(Bucket=settings.r2_bucket_uploads, Key=key)
     with response["Body"] as stream:
-        return stream.read(10 * 1024 * 1024 + 1)
+        return stream.read(LEGACY_UPLOAD_LIMIT + 1)
 
 
 def delete_upload(key: str, url: str, organization_id: str, workspace_id: str, user_id: str) -> None:

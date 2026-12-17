@@ -52,6 +52,10 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
   }, [accept])
 
   useEffect(() => {
+    if (isApiEnabled() && window.location.pathname === '/dashboard' && new URLSearchParams(window.location.search).get('oauth') === 'login') {
+      try { localStorage.setItem('4chgm:account', crypto.randomUUID()) } catch { /* optional */ }
+      history.replaceState(history.state, '', '/dashboard')
+    }
     const expired = () => accept(null)
     const changed = (event: StorageEvent) => {
       if (event.key === '4chgm:account' && isApiEnabled()) {

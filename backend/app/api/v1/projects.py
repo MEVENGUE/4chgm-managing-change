@@ -32,13 +32,22 @@ def _record(db, ws, user, action, details):
         raise _conflict()
 
 
-def _get(db, ws, project_id, expected_version):
+def _writable_project(project_id: str, workspace_id: str | None = None,
+                      user: User = Depends(require_editor), db: Session = Depends(get_db)):
+    ws = _write_space(db, user, workspace_id)
     item = db.query(Project).filter_by(id=project_id, workspace_id=ws.id).first()
     if not item:
         raise HTTPException(404, "Projet introuvable.")
-    if expected_version is not None and item.version != expected_version:
+    return ws, item
+
+
+def _versioned_project(target: tuple[Workspace, Project] = Depends(_writable_project),
+                       expected_version: int = Query(..., ge=1)):
+    # Resolve permissions and workspace isolation before FastAPI validates the version.
+    _, item = target
+    if item.version != expected_version:
         raise _conflict()
-    return item
+    return target
 
 
 def _check_graph(db, ws, dependencies, project_id=None):
@@ -141,11 +150,9 @@ def create_project(payload: ProjectCreate, workspace_id: str | None = None,
 
 
 @router.patch("/{project_id}", response_model=ProjectResponse)
-def update_project(project_id: str, payload: ProjectUpdate, workspace_id: str | None = None,
-                   expected_version: int | None = Query(None, ge=1),
+def update_project(payload: ProjectUpdate, target: tuple[Workspace, Project] = Depends(_versioned_project),
                    user: User = Depends(require_editor), db: Session = Depends(get_db)):
-    ws = _write_space(db, user, workspace_id)
-    item = _get(db, ws, project_id, expected_version)
+    ws, item = target
     patch = payload.model_dump(exclude_unset=True)
     if not patch:
         raise HTTPException(422, "Aucune modification.")
@@ -162,11 +169,10 @@ def update_project(project_id: str, payload: ProjectUpdate, workspace_id: str | 
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_project(project_id: str, workspace_id: str | None = None,
-                   expected_version: int | None = Query(None, ge=1),
+def delete_project(target: tuple[Workspace, Project] = Depends(_versioned_project),
                    user: User = Depends(require_editor), db: Session = Depends(get_db)):
-    ws = _write_space(db, user, workspace_id)
-    item = _get(db, ws, project_id, expected_version)
+    ws, item = target
+    project_id = item.id
     related = []
     for other in db.query(Project).filter_by(workspace_id=ws.id):
         if project_id in (other.dependencies or []):

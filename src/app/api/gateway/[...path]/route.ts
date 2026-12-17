@@ -1,28 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { ACCESS, REFRESH, persistent, base, cookies, browserCookie } from '@/lib/serverAuth'
+
 export const dynamic = 'force-dynamic'
-const ACCESS = '4chgm-session'
-const REFRESH = '4chgm-refresh'
-const persistent = '4chgm-persistent'
-const base = process.env.NEXT_PUBLIC_4CHGM_API_BASE?.trim().replace(/\/+$/, '')
 const routes = /^(projects|team|documents|knowledge|analytics|integrations|copilot|exports|diagrams)(\/[a-zA-Z0-9_-]+)*$/
 const accounts = /^(login|register|forgot-password|reset-password|change-password|me|logout)$/
 const privateHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' }
 
 function reply(message: string, status: number) {
   return NextResponse.json({ detail: message }, { status, headers: privateHeaders })
-}
-
-function cookies(response: NextResponse, request: NextRequest, session?: { token: string; refreshToken: string }, remember = false) {
-  const options = {
-    httpOnly: true, secure: request.nextUrl.protocol === 'https:' || process.env.VERCEL === '1',
-    sameSite: 'lax' as const, path: '/',
-    ...(session ? (remember ? { maxAge: 30 * 86400 } : {}) : { maxAge: 0 }),
-  }
-  response.cookies.set(ACCESS, session?.token ?? '', options)
-  response.cookies.set(REFRESH, session?.refreshToken ?? '', options)
-  response.cookies.set(persistent, session && remember ? '1' : '', options)
-  return response
 }
 
 async function gateway(req: NextRequest, { params }: { params: { path: string[] } }) {
@@ -40,13 +26,20 @@ async function gateway(req: NextRequest, { params }: { params: { path: string[] 
   }
   const route = params.path.join('/')
   const auth = route.startsWith('auth/') ? route.slice(5) : ''
-  if (auth ? !accounts.test(auth) || (auth === 'me' ? !['GET','PATCH'].includes(req.method) : req.method !== 'POST') : !routes.test(route)) {
+  // Les jetons des flux OIDC ne sont jamais renvoyés au code client.
+  const oauthStart = /^oauth\/(google|microsoft)\/start$/.exec(auth)?.[1]
+  const oauthRoute = (['oauth/providers', 'oauth/links'].includes(auth) && req.method === 'GET') ||
+    (!!oauthStart && req.method === 'POST') ||
+    (/^oauth\/(google|microsoft)\/link$/.test(auth) && req.method === 'DELETE')
+  if (!oauthRoute && (auth ? !accounts.test(auth) || (auth === 'me' ? !['GET','PATCH'].includes(req.method) : req.method !== 'POST') : !routes.test(route))) {
     return reply('Route inconnue.', 404)
   }
   if (auth === 'logout') return cookies(NextResponse.json({ ok: true }, { headers: privateHeaders }), req)
   if (!base) return reply('API non configurée.', 503)
   const isLogin = auth === 'login' || auth === 'register'
-  const anonymous = isLogin || auth === 'forgot-password' || auth === 'reset-password'
+  const options = oauthStart ? await req.clone().json().catch(() => null) : null
+  if (oauthStart && !['login', 'link'].includes(options?.mode)) return reply('Demande invalide.', 400)
+  const anonymous = auth === 'oauth/providers' || options?.mode === 'login' || isLogin || auth === 'forgot-password' || auth === 'reset-password'
   const access = req.cookies.get(ACCESS)?.value
   const refresh = req.cookies.get(REFRESH)?.value
   const expired = () => cookies(reply('Session expirée.', 401), req)
@@ -80,6 +73,17 @@ async function gateway(req: NextRequest, { params }: { params: { path: string[] 
       const payload = await result.json().catch(() => null)
       const detail = result.status < 500 && typeof payload?.detail === 'string' ? payload.detail.slice(0, 250) : ''
       return reply(detail, result.status)
+    }
+    if (oauthStart) {
+      const { authorizationUrl, browserToken } = await result.json()
+      const host = oauthStart === 'google' ? 'https://accounts.google.com' : 'https://login.microsoftonline.com'
+      if (!/^[\w-]{43}$/.test(browserToken) || new URL(authorizationUrl).origin !== host) {
+        return reply('Fournisseur indisponible.', 502)
+      }
+      const response = NextResponse.json({ authorizationUrl }, { headers: privateHeaders })
+      const marker = [browserToken, options.mode, options.remember === true ? '1' : '0'].join('.')
+      browserCookie(response, req, oauthStart, marker)
+      return renewal ? cookies(response, req, renewal, req.cookies.get(persistent)?.value === '1') : response
     }
     if (isLogin) {
       const { token, refreshToken, user, expiresAt, workspaceId, organizationId, organizationName } = await result.json()

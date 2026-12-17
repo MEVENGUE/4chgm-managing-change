@@ -60,9 +60,22 @@ class ProjectTests(TestCase):
         self.request("POST", expected=404, actor=other, params=params, json={"title": "Hors espace"})
         self.request("PATCH", f"/{foreign_id}", 404, actor=other, json={"progress": 10})
         self.request("DELETE", f"/{foreign_id}", 404, actor=other)
+        self.request("DELETE", f"/{foreign_id}", 404, actor=other, params={"expected_version": "invalid"})
         self.request("POST", expected=422, actor=other, json={"title": "B", "dependencies": [foreign_id]})
         self.assertEqual(self.request("GET"), [item])
         self.assertFalse(any(row["project"] for row in self.request("GET", "/activity", actor=other)))
+
+    def test_missing_or_invalid_version_blocks_changes_and_deletes(self):
+        item = self.create("Version requise")
+        for params in ({}, {"expected_version": 0}, {"expected_version": "invalid"}):
+            for method in ("PATCH", "DELETE"):
+                with self.subTest(method=method, params=params):
+                    options = {"json": {"progress": 90}} if method == "PATCH" else {}
+                    result = self.request(method, "/" + item["id"], 422, params=params, **options)
+                    self.assertEqual(result["detail"][0]["loc"], ["query", "expected_version"])
+        self.assertEqual(self.request("GET"), [item])
+        events = [row["action"] for row in self.request("GET", "/activity") if row["project"] == item["name"]]
+        self.assertEqual(events, ["project.created"])
 
     def test_stale_writes_leave_the_new_version_and_only_one_audit_entry(self):
         item = self.create("Migration", budget_planned=5000, budget_spent=2500, progress=20)
@@ -88,7 +101,8 @@ class ProjectTests(TestCase):
         path = "/" + first["id"]
         for invalid in ([first["id"]], [third["id"]], ["absent"], [second["id"]] * 2):
             with self.subTest(dependencies=invalid):
-                self.request("PATCH", path, 422, json={"dependencies": invalid})
+                self.request("PATCH", path, 422, params={"expected_version": first["version"]},
+                             json={"dependencies": invalid})
         self.request("DELETE", path, 204, params={"expected_version": first["version"]})
         remaining = {row["id"]: row for row in self.request("GET")}
         self.assertEqual(set(remaining), {second["id"], third["id"]})
@@ -125,6 +139,7 @@ class ProjectTests(TestCase):
         self.request("POST", expected=403, actor=member, json={"title": "Interdit"})
         self.request("PATCH", "/" + item["id"], 403, actor=member, json={"progress": 20})
         self.request("DELETE", "/" + item["id"], 403, actor=member)
+        self.request("DELETE", "/" + item["id"], 403, actor=member, params={"expected_version": 0})
         self.request("GET", "/activity", 403, actor=member)
         self.request("PATCH", "/organization", 403, actor=member, json=setup)
         change = self.client.patch("team/members/" + member["user"]["id"], headers=owner_headers,
@@ -147,5 +162,6 @@ class ProjectTests(TestCase):
                         {"due_date": "2026-02-30"}, {"risk_score": -1}, {"budget_planned": -1},
                         {"status": "inconnu"}, {"dependencies": None}, {"workspace_id": "un autre espace"}):
             with self.subTest(payload=payload):
-                self.request("PATCH", "/" + item["id"], 422, json=payload)
+                self.request("PATCH", "/" + item["id"], 422, params={"expected_version": item["version"]},
+                             json=payload)
         self.assertEqual(self.request("GET"), [item])

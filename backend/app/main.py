@@ -76,7 +76,15 @@ def health_ready():
         from app.database import engine
 
         with engine.connect() as conn:
-            conn.execute(text("SELECT 1 FROM memberships LIMIT 1"))
-        return {"status": "ok", "database": "connected"}
+            revision = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+            if revision != "006_uploads":
+                raise RuntimeError("Schéma incomplet.")
+            # This query verifies fields added across all revisions without reading customer rows.
+            conn.execute(text(
+                "SELECT m.revision, p.version, o.onboarding, i.provider, f.browser_digest, u.content "
+                "FROM memberships m, projects p, organizations o, oidc_identities i, "
+                "oidc_flows f, document_uploads u WHERE false"
+            ))
+        return {"status": "ok", "database": "connected", "revision": revision}
     except Exception:
         raise HTTPException(503, detail={"status": "degraded", "database": "unavailable"}) from None

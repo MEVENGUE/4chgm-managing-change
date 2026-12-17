@@ -19,8 +19,8 @@ def process_document_sync(db: Session, document_id: str) -> None:
         index_document_text(db, doc.id)
         return
     try:
-        file_bytes = storage.read_upload(doc.storage_key, doc.storage_url)
-        if not file_bytes or len(file_bytes) > 10 * 1024 * 1024:
+        file_bytes = storage.read_document_upload(db, doc)
+        if not file_bytes or len(file_bytes) > storage.LEGACY_UPLOAD_LIMIT:
             raise ValueError("Fichier absent ou hors limite.")
         text, meta = ingestion.extract_text(file_bytes, doc.file_name)
         if not text.strip():

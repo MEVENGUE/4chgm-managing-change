@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import decode_token, session_version
 from app.database import get_db
-from app.models import User
+from app.models import OIDCIdentity, User
 from app.services.workspace import resolve_access
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -21,6 +21,10 @@ def user_for_token(db: Session, payload: dict | None, kind: str) -> User | None:
     access = resolve_access(db, user) if user else None
     if not access or payload.get("org") != access.organization.id:
         return None
+    if "oidc" in payload:
+        identity = db.get(OIDCIdentity, payload["oidc"])
+        if not identity or identity.user_id != user.id:
+            return None
     expected = session_version(user.password_hash, access.revision)
     value = payload.get("version")
     return user if isinstance(value, str) and compare_digest(value.encode(), expected.encode()) else None
