@@ -1,65 +1,36 @@
-import { BRAND } from '@/lib/brand'
+import type { AuthSession } from './types'
 
-const SESSION_COOKIE = `${BRAND.storagePrefix}-session`
-const SESSION_STORAGE = `${BRAND.storagePrefix}-auth`
+// Only an explicit local sandbox keeps a profile in Web Storage. API credentials
+// live in same-origin HttpOnly cookies and are never exposed to client code.
+let current: AuthSession | null = null
+const DEMO_KEY = '4chgm-sandbox-v2'
 
-export function setSessionCookie(token: string, days = 7) {
-  if (typeof document === 'undefined') return
-  const maxAge = days * 86400
-  document.cookie = `${SESSION_COOKIE}=${token}; path=/; max-age=${maxAge}; SameSite=Lax`
+export function getSession() {
+  return current
 }
 
-export function clearSessionCookie() {
-  if (typeof document === 'undefined') return
-  document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0`
+export function scopedKey(key: string) {
+  return [key, current?.mode, current?.organizationId, current?.workspaceId, current?.user.id ?? 'anonymous'].join(':')
 }
 
-export function persistSession(raw: string) {
+export function setSession(session: AuthSession | null) {
+  current = session
+  if (typeof window === 'undefined') return
   try {
-    localStorage.setItem(SESSION_STORAGE, raw)
-  } catch {
-    /* ignore */
-  }
-}
-
-export function loadSessionRaw(): string | null {
-  try {
-    return localStorage.getItem(SESSION_STORAGE) ?? localStorage.getItem('nexora-auth')
-  } catch {
-    return null
-  }
-}
-
-export function clearSessionStorage() {
-  try {
-    localStorage.removeItem(SESSION_STORAGE)
+    localStorage.removeItem('4chgm-auth')
     localStorage.removeItem('nexora-auth')
+    localStorage.removeItem('4chgm-reset-tokens')
+    if (session?.mode === 'demo') sessionStorage.setItem(DEMO_KEY, JSON.stringify(session))
+    else sessionStorage.removeItem(DEMO_KEY)
   } catch {
-    /* ignore */
+    // The active tab continues without persistence if storage is blocked.
   }
 }
 
-export function generateToken(): string {
-  return `4chgm_${Date.now()}_${Math.random().toString(36).slice(2, 14)}`
-}
-
-export function getAccessToken(): string | null {
+export function readSandbox(): AuthSession | null {
   try {
-    const raw = loadSessionRaw()
-    if (!raw) return null
-    const session = JSON.parse(raw) as { token?: string }
-    return session.token ?? null
-  } catch {
-    return null
-  }
-}
-
-export function getRefreshToken(): string | null {
-  try {
-    const raw = loadSessionRaw()
-    if (!raw) return null
-    const session = JSON.parse(raw) as { refreshToken?: string }
-    return session.refreshToken ?? null
+    const session = JSON.parse(sessionStorage.getItem(DEMO_KEY) || 'null')
+    return session?.mode === 'demo' && session?.user?.id ? session : null
   } catch {
     return null
   }

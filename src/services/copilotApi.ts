@@ -1,9 +1,7 @@
 import type { EngineContext } from '@/services/ai'
 import type { AiAction, ChatAttachment, KnowledgeRef } from '@/types/copilot'
-import { isApiEnabled } from '@/lib/apiClient'
-import { getAccessToken } from '@/services/auth/tokenService'
-
-const BASE = () => process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ?? ''
+import { hasDataConsent } from '@/lib/dataPolicy'
+import { isApiEnabled, apiResponse } from '@/lib/apiClient'
 
 function contextPayload(ctx: EngineContext) {
   return {
@@ -40,13 +38,12 @@ export async function chatRagWithApi(
   threadId?: string,
   attachments: ChatAttachment[] = []
 ): Promise<CopilotApiResult | null> {
-  if (!isApiEnabled() || !getAccessToken()) return null
+  if (!isApiEnabled() || !hasDataConsent()) return null
   try {
-    const res = await fetch(`${BASE()}/api/v1/copilot/chat`, {
+    const res = await apiResponse(`/api/v1/copilot/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${getAccessToken()}`,
       },
       body: JSON.stringify({
         prompt,
@@ -72,12 +69,11 @@ export async function* streamRagWithApi(
   | { type: 'token'; content: string }
   | { type: 'done'; threadId: string; citations: KnowledgeRef[]; messageId: string }
 > {
-  if (!isApiEnabled() || !getAccessToken()) return
-  const res = await fetch(`${BASE()}/api/v1/copilot/chat/stream`, {
+  if (!isApiEnabled() || !hasDataConsent()) return
+  const res = await apiResponse(`/api/v1/copilot/chat/stream`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${getAccessToken()}`,
     },
     body: JSON.stringify({
       prompt,
@@ -115,13 +111,12 @@ export async function analyzeDocumentRagWithApi(
   ctx: EngineContext = {},
   threadId?: string
 ): Promise<CopilotApiResult | null> {
-  if (!isApiEnabled() || !getAccessToken()) return null
+  if (!isApiEnabled() || !hasDataConsent()) return null
   try {
-    const res = await fetch(`${BASE()}/api/v1/copilot/chat/document`, {
+    const res = await apiResponse(`/api/v1/copilot/chat/document`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${getAccessToken()}`,
       },
       body: JSON.stringify({
         title,
@@ -139,15 +134,14 @@ export async function analyzeDocumentRagWithApi(
 }
 
 export async function runAgentWithApi(agent: string, query: string) {
-  if (!isApiEnabled() || !getAccessToken()) return null
+  if (!isApiEnabled() || !hasDataConsent()) return null
   try {
-    const res = await fetch(`${BASE()}/api/v1/exports/agents/run`, {
+    const res = await apiResponse(`/api/v1/exports/agents/run`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${getAccessToken()}`,
       },
-      body: JSON.stringify({ agent, query }),
+      body: JSON.stringify({ agent, query, consentAccepted: true }),
     })
     if (!res.ok) return null
     return res.json()

@@ -1,6 +1,8 @@
 """4CHGM Enterprise AI Backend — FastAPI application."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.legacy import router as legacy_router
@@ -24,7 +26,18 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
-app.include_router(legacy_router)
+if not settings.production:
+    app.include_router(legacy_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    # FastAPI normally echoes invalid input, including credentials and tokens.
+    errors = [
+        {"loc": error["loc"], "type": error["type"], "msg": error["msg"]}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 @app.get("/")
@@ -56,16 +69,22 @@ def health():
 def health_ready():
     """Readiness probe — verifies database connectivity when configured."""
     if not settings.database_url:
-        return {"status": "ok", "database": "not_configured"}
+        raise HTTPException(503, detail={"status": "degraded", "database": "not_configured"})
     try:
         from sqlalchemy import text
 
         from app.database import engine
 
         with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "connected"}
-    except Exception as exc:
-        from fastapi import HTTPException
-
-        raise HTTPException(status_code=503, detail={"status": "degraded", "database": str(exc)})
+            revision = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+            if revision != "006_uploads":
+                raise RuntimeError("Schéma incomplet.")
+            # This query verifies fields added across all revisions without reading customer rows.
+            conn.execute(text(
+                "SELECT m.revision, p.version, o.onboarding, i.provider, f.browser_digest, u.content "
+                "FROM memberships m, projects p, organizations o, oidc_identities i, "
+                "oidc_flows f, document_uploads u WHERE false"
+            ))
+        return {"status": "ok", "database": "connected", "revision": revision}
+    except Exception:
+        raise HTTPException(503, detail={"status": "degraded", "database": "unavailable"}) from None

@@ -25,7 +25,7 @@ import MotionCard from '@/components/motion/MotionCard'
 import { useDashboardLayout } from '@/providers/DashboardLayoutProvider'
 import { useIntelligence } from '@/providers/IntelligenceProvider'
 import type { WidgetId } from '@/lib/dashboardWidgets'
-import type { DashboardData } from '@/types/dashboard'
+import type { PortfolioDashboard as DashboardData } from '@/lib/portfolioDashboard'
 
 const AIGlobe = dynamic(() => import('@/components/three/AIGlobe'), { ssr: false, loading: () => <GlobeFallback /> })
 
@@ -58,10 +58,10 @@ function TransformationGlobe({ overview }: { overview: DashboardData['overview']
         <div className="grid gap-6 md:gap-8 lg:grid-cols-3 lg:items-center">
           <div className="space-y-4">
             {[
-              { label: 'People Impacted', value: overview.peopleImpacted.toLocaleString() },
-              { label: 'Projects on Track', value: `${overview.projectsOnTrack}/${overview.projectsTotal}` },
-              { label: 'At Risk', value: overview.atRisk, danger: true },
-              { label: 'Completed', value: overview.completed, success: true },
+              { label: 'Initiatives', value: overview.projectsTotal },
+              { label: 'En bonne voie', value: overview.projectsOnTrack },
+              { label: 'À risque', value: overview.atRisk, danger: true },
+              { label: 'Terminées', value: overview.completed, success: true },
             ].map((stat) => (
               <div key={stat.label}>
                 <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{stat.label}</p>
@@ -79,10 +79,10 @@ function TransformationGlobe({ overview }: { overview: DashboardData['overview']
             <div className="relative h-full w-full"><AIGlobe /></div>
           </div>
           <div className="flex items-center justify-center">
-            <ImpactDistribution segments={overview.impactDistribution} total={overview.peopleImpacted.toLocaleString()} compact />
+            <ImpactDistribution segments={overview.impactDistribution} total={String(overview.projectsTotal)} compact />
           </div>
         </div>
-        <p className="mt-6 text-center text-xs text-[var(--text-muted)]">Global Transformation Overview</p>
+        <p className="mt-6 text-center text-xs text-[var(--text-muted)]">Répartition des initiatives par niveau d’impact</p>
       </div>
     </MotionCard>
   )
@@ -123,12 +123,12 @@ export default function ExecutiveView({ data }: { data: DashboardData }) {
     ),
     'system-status': (
       <MotionCard delay={0.35} className="h-full">
-        <SystemStatus healthScore={intel.forecast.avgHealth || data.healthScore} atRiskCount={intel.forecast.atRiskCount} />
+        <SystemStatus healthScore={data.healthScore} count={data.overview.projectsTotal} atRiskCount={intel.forecast.atRiskCount} />
       </MotionCard>
     ),
     insights: (
       <MotionCard delay={0.45} fillChild className="h-full">
-        <InsightFeed title="AI Executive Insight Feed" />
+        <InsightFeed title="Points à examiner" />
       </MotionCard>
     ),
     initiatives: (
@@ -143,7 +143,7 @@ export default function ExecutiveView({ data }: { data: DashboardData }) {
     ),
     collaboration: (
       <MotionCard delay={0.6} fillChild className="h-full">
-        <CollaborationPanel events={data.collaboration} />
+        <CollaborationPanel initiatives={data.initiatives} />
       </MotionCard>
     ),
   }
@@ -152,7 +152,7 @@ export default function ExecutiveView({ data }: { data: DashboardData }) {
     <DashboardGrid>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={visibleOrder} strategy={rectSortingStrategy}>
-          <div className="col-span-full grid gap-5 md:gap-6 lg:grid-cols-12 lg:auto-rows-fr">
+          <div className="col-span-full grid gap-5 md:gap-6 lg:grid-cols-12 lg:items-stretch">
             {visibleOrder.map((id) => (
               <SortableWidget key={id} id={id} className={WIDGET_SPAN[id]}>
                 {widgets[id]}

@@ -12,7 +12,7 @@ settings = get_settings()
 _db = settings.database_url or ""
 if _db.startswith("postgres://"):
     _db = _db.replace("postgres://", "postgresql://", 1)
-config.set_main_option("sqlalchemy.url", _db or "postgresql://127.0.0.1:5432/4chgm")
+config.set_main_option("sqlalchemy.url", (_db or "postgresql://127.0.0.1:5432/4chgm").replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -33,7 +33,10 @@ def run_migrations_online() -> None:
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-    with connectable.connect() as connection:
+    with connectable.begin() as connection:
+        if connection.dialect.name == "postgresql":
+            # Serialize schema upgrades when replicas start simultaneously.
+            connection.exec_driver_sql("SELECT pg_advisory_xact_lock(4043673)")
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()

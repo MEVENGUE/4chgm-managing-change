@@ -13,13 +13,7 @@ type Props = {
 export default function ImpactDistribution({ segments, compact = false, total }: Props) {
   const colors = useChartColors()
 
-  const fallback: ImpactSegment[] = [
-    { label: 'High Impact', value: 32, color: colors.danger },
-    { label: 'Medium Impact', value: 45, color: colors.warning },
-    { label: 'Low Impact', value: 23, color: colors.success },
-  ]
-
-  const data = (segments ?? fallback).map((s) => ({
+  const data = (segments ?? []).map((s) => ({
     label: s.label,
     value: s.value,
     color:
@@ -30,13 +24,14 @@ export default function ImpactDistribution({ segments, compact = false, total }:
 
   const content = (
     <>
-      {!compact && <p className="section-title">Impact Distribution</p>}
+      {!compact && <p className="section-title">Impact par initiative</p>}
       <div className={`flex items-center justify-center ${compact ? '' : 'mt-4'}`}>
         <DonutChartPremium
           segments={data}
           size={compact ? 132 : 144}
           thickness={13}
-          centerValue={total ?? '2,847'}
+          centerValue={total ?? String(data.reduce((sum, item) => sum + item.value, 0))}
+          valueSuffix=""
           centerLabel="Total"
         />
       </div>
@@ -50,7 +45,7 @@ export default function ImpactDistribution({ segments, compact = false, total }:
               />
               <p className="text-xs text-[var(--text-secondary)]">{item.label}</p>
             </div>
-            <p className="text-xs font-bold text-[var(--text-primary)]">{item.value}%</p>
+            <p className="text-xs font-bold text-[var(--text-primary)]">{item.value}</p>
           </div>
         ))}
       </div>

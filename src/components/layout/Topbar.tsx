@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, Search, Sun, Moon, Star, Calendar, ChevronDown, ChevronsUpDown, Check, Layers, User, Settings, LogOut } from 'lucide-react'
+import { loadPreferences } from '@/services/preferences/preferencesService'
+import { useProjects } from '@/providers/ProjectsProvider'
 import { useTheme } from '@/providers/ThemeProvider'
 import { useShell } from '@/providers/ShellProvider'
 import { useOrganization } from '@/providers/OrganizationProvider'
@@ -57,14 +59,25 @@ export default function Topbar() {
   const { setCommandPaletteOpen } = useShell()
   const { organization, workspaces, activeWorkspace, setActiveWorkspace } = useOrganization()
   const { user, logout } = useAuth()
+  const { ready } = useProjects()
+  const [prefs, setPrefs] = useState(loadPreferences)
+  useEffect(() => {
+    const apply = () => setPrefs(loadPreferences())
+    window.addEventListener('4chgm:preferences', apply)
+    return () => window.removeEventListener('4chgm:preferences', apply)
+  }, [])
   const { t } = useTranslation()
   const intel = useIntelligence()
   const [notifOpen, setNotifOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [wsOpen, setWsOpen] = useState(false)
-  const notifications = intel.notifications
+  const notifications = ready
+    ? intel.notifications
+        .filter(n => n.source === 'risk' ? prefs.notifications.riskAlerts : prefs.notifications.projectAlerts)
+        .slice(0, 5)
+    : []
   const unreadCount = notifications.filter((n) => n.severity === 'high' || n.severity === 'medium').length
-  const orgName = organization.onboarded ? organization.name : t('common.personalWorkspace')
+  const orgName = organization.name || t('common.personalWorkspace')
   const name = user ? displayName(user) : 'Guest'
   const role = user?.role ?? ''
   const email = user?.email ?? ''
@@ -158,14 +171,14 @@ export default function Topbar() {
               })}
             </div>
             <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
-              <Link
+              {(!user?.accessRole || user.accessRole === 'owner') && <Link
                 href="/onboarding"
                 onClick={() => setWsOpen(false)}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <Settings className="h-4 w-4 shrink-0" />
                 <span className="truncate">{organization.onboarded ? t('common.reconfigureOrg') : t('common.completeSetup')}</span>
-              </Link>
+              </Link>}
             </div>
           </Dropdown>
         </div>
@@ -182,8 +195,8 @@ export default function Topbar() {
         <button onClick={toggleTheme} className="rounded-full p-2 transition hover:bg-[var(--bg-surface-hover)]" aria-label={t('topbar.toggleTheme')}>
           {theme === 'dark' ? <Sun className="h-5 w-5 text-[var(--text-muted)]" /> : <Moon className="h-5 w-5 text-[var(--text-muted)]" />}
         </button>
-        <button className="hidden rounded-full p-2 transition hover:bg-[var(--bg-surface-hover)] sm:block"><Star className="h-5 w-5 text-[var(--text-muted)]" /></button>
-        <button className="hidden rounded-full p-2 transition hover:bg-[var(--bg-surface-hover)] sm:block"><Calendar className="h-5 w-5 text-[var(--text-muted)]" /></button>
+        <Link aria-label="Projets" href="/dashboard/projects" className="hidden rounded-full p-2 transition hover:bg-[var(--bg-surface-hover)] sm:block"><Star className="h-5 w-5 text-[var(--text-muted)]" /></Link>
+        <Link aria-label="Feuille de route" href="/dashboard/roadmap" className="hidden rounded-full p-2 transition hover:bg-[var(--bg-surface-hover)] sm:block"><Calendar className="h-5 w-5 text-[var(--text-muted)]" /></Link>
 
         <div className="relative">
           <button onClick={() => { setNotifOpen(!notifOpen); setProfileOpen(false) }} className="relative rounded-full p-2 transition hover:bg-[var(--bg-surface-hover)]" aria-label={t('common.notifications')}>
@@ -193,7 +206,7 @@ export default function Topbar() {
           <Dropdown open={notifOpen} onClose={() => setNotifOpen(false)} className="w-80 p-2">
             <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{t('common.notifications')}</p>
             {notifications.length === 0 ? (
-              <p className="px-3 py-4 text-center text-xs text-[var(--text-muted)]">Portfolio stable — no alerts.</p>
+              <p className="px-3 py-4 text-center text-xs text-[var(--text-muted)]">{ready ? 'Aucune alerte à afficher.' : 'Portefeuille indisponible.'}</p>
             ) : notifications.map((n) => (
               <div key={n.id} className={`rounded-xl px-3 py-2.5 transition hover:bg-[var(--bg-surface-hover)] ${n.severity === 'high' ? 'bg-[var(--danger-muted)]' : n.severity === 'medium' ? 'bg-[var(--bg-surface)]' : ''}`}>
                 <p className="text-sm text-[var(--text-primary)]">{n.title}</p>
@@ -204,7 +217,7 @@ export default function Topbar() {
         </div>
 
         <div className="relative">
-          <button onClick={() => { setProfileOpen(!profileOpen); setNotifOpen(false) }} className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 transition hover:bg-[var(--bg-surface-hover)]">
+          <button aria-label="Compte et déconnexion" onClick={() => { setProfileOpen(!profileOpen); setNotifOpen(false) }} className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 transition hover:bg-[var(--bg-surface-hover)]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-gradient-to-br from-[var(--primary)]/30 to-[var(--secondary)]/30 text-xs font-bold text-[var(--text-primary)]">
               {user ? user.firstName[0] : 'G'}
             </div>

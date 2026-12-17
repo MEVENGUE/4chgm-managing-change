@@ -53,5 +53,5 @@ export const MODULE_ACCESS: Record<WorkspaceView, string[]> = {
 export function canAccess(view: WorkspaceView, href: string): boolean {
   const allowed = MODULE_ACCESS[view]
   if (allowed.includes('*')) return true
-  return allowed.some((a) => href === a || href.startsWith(`${a}/`))
+  return allowed.some((a) => href === a || (a !== '/dashboard' && href.startsWith(`${a}/`)))
 }

@@ -1,5 +1,5 @@
 import type { Initiative } from '@/types/projects'
-import { formatCurrency } from '@/types/projects'
+import { dollars, localToday, overdue, riskBand } from './portfolioDerived'
 import { generateInsights, forecastPortfolio, type Insight, type Forecast } from '@/lib/insights'
 
 export type IntelNotification = {
@@ -44,73 +44,62 @@ export type PlatformIntelligence = {
   updatedAt: string
 }
 
-/** Unified derived-state engine — recalculates when portfolio changes. */
-export function derivePlatformState(initiatives: Initiative[]): PlatformIntelligence {
-  const insights = generateInsights(initiatives)
+
+export function derivePlatformState(initiatives: Initiative[], today = localToday()): PlatformIntelligence {
+  const insights = generateInsights(initiatives, today)
   const forecast = forecastPortfolio(initiatives)
-  const total = initiatives.length || 1
-  const atRisk = initiatives.filter((i) => i.status === 'at-risk').length
-  const onTrack = initiatives.filter((i) => i.status === 'on-track' || i.status === 'completed').length
-
+  const open = initiatives.filter((item) => item.status !== 'completed')
+  const onTrack = open.filter((item) => item.status === 'on-track').length
+  const late = open.filter((item) => overdue(item, today)).length
+  const total = initiatives.length
+  const updatedAt = new Date()
   const analytics: AnalyticsSnapshot = {
-    velocityTrend: Math.round(initiatives.reduce((s, i) => s + i.progress, 0) / total),
-    adoptionTrend: Math.min(100, Math.round((onTrack / total) * 100)),
+    velocityTrend: total ? Math.round(initiatives.reduce((s, i) => s + i.progress, 0) / total) : 0,
+    adoptionTrend: total ? Math.round((total - open.length) * 100 / total) : 0,
     costVariance: forecast.overrunPct,
-    atRiskPct: Math.round((atRisk / total) * 100),
-    onTrackPct: Math.round((onTrack / total) * 100),
+    atRiskPct: open.length ? Math.round(forecast.atRiskCount * 100 / open.length) : 0,
+    onTrackPct: open.length ? Math.round(onTrack * 100 / open.length) : 0,
   }
-
-  const topRisks = [...initiatives]
-    .filter((i) => i.status !== 'completed')
-    .sort((a, b) => b.riskScore - a.riskScore)
-    .slice(0, 5)
-    .map((i) => ({ name: i.name, score: i.riskScore, owner: i.owner }))
-
   const risks: RiskSummary = {
-    high: initiatives.filter((i) => i.riskScore >= 70).length,
-    medium: initiatives.filter((i) => i.riskScore >= 45 && i.riskScore < 70).length,
-    low: initiatives.filter((i) => i.riskScore < 45).length,
-    topRisks,
+    high: open.filter((i) => riskBand(i.riskScore) === 'high').length,
+    medium: open.filter((i) => riskBand(i.riskScore) === 'medium').length,
+    low: open.filter((i) => riskBand(i.riskScore) === 'low').length,
+    topRisks: open
+      .filter((i) => i.status === 'at-risk' || riskBand(i.riskScore) !== 'low')
+      .sort((a, b) => b.riskScore - a.riskScore)
+      .slice(0, 5)
+      .map((i) => ({ name: i.name, score: i.riskScore, owner: i.owner })),
   }
-
   const phaseMap = new Map<string, Initiative[]>()
   for (const i of initiatives) {
-    const arr = phaseMap.get(i.phase) ?? []
-    arr.push(i)
-    phaseMap.set(i.phase, arr)
+    const group = phaseMap.get(i.phase) ?? []
+    group.push(i)
+    phaseMap.set(i.phase, group)
   }
-  const roadmap: RoadmapSnapshot = Array.from(phaseMap.entries()).map(([phase, items]) => ({
+  const roadmap = Array.from(phaseMap.entries()).map(([phase, items]) => ({
     phase,
     count: items.length,
     avgProgress: Math.round(items.reduce((s, x) => s + x.progress, 0) / items.length),
     initiatives: items.map((x) => x.name),
   }))
-
-  const notifications: IntelNotification[] = insights.slice(0, 5).map((ins, idx) => ({
+  const time = `Évalué à ${updatedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+  const notifications: IntelNotification[] = insights.map((ins) => ({
     id: ins.id,
     title: ins.title,
     severity: ins.severity,
-    time: `${(idx + 1) * 3}m ago`,
+    time,
     source: ins.kind === 'budget' ? 'budget' : ins.kind === 'risk' ? 'risk' : 'project',
   }))
-
   const recommendations: string[] = []
-  if (forecast.overrunPct > 5) recommendations.push(`Address budget drift — projected ${forecast.overrunPct}% overrun across portfolio.`)
-  if (atRisk > 0) recommendations.push(`Prioritize ${atRisk} at-risk initiative${atRisk > 1 ? 's' : ''} in this week's steering committee.`)
-  if (risks.high > 0) recommendations.push(`Mitigate ${risks.high} high-severity risk${risks.high > 1 ? 's' : ''} before next sprint planning.`)
-  if (recommendations.length === 0) recommendations.push('Portfolio is stable — consider accelerating high-impact initiatives.')
+  if (late) recommendations.push(`Revoir les échéances dépassées avec les responsables concernés (${late}).`)
+  if (risks.high || forecast.atRiskCount) recommendations.push('Préparer un plan d’action pour les initiatives à risque ou dont le score atteint 70/100.')
+  if (initiatives.some((i) => i.budgetSpent > i.budgetPlanned)) recommendations.push('Vérifier les dépassements ligne par ligne avant toute réallocation.')
+  if (forecast.projectedTotal > forecast.totalPlanned) recommendations.push(`Examiner un dépassement potentiel de ${dollars(forecast.projectedTotal - forecast.totalPlanned)} à terminaison.`)
+  if (!total) recommendations.push('Ajouter les premières initiatives avec leurs responsables et échéances.')
 
-  const executiveSummary = `Portfolio health ${forecast.avgHealth}/100 with ${initiatives.length} active initiatives. ${onTrack} on track, ${atRisk} at risk. Budget forecast ${forecast.overrunPct >= 0 ? '+' : ''}${forecast.overrunPct}% vs plan (${formatCurrency(forecast.projectedTotal)} projected). ${insights.filter((i) => i.severity === 'high').length} high-priority signals require executive attention.`
+  const executiveSummary = total
+    ? `Sur ${total} initiatives, ${total - open.length} sont terminées. Parmi les ${open.length} encore ouvertes, ${onTrack} sont déclarées en bonne voie et ${forecast.atRiskCount} à risque. Échéances dépassées · ${late}.`
+    : 'Ce portefeuille ne contient aucune initiative.'
 
-  return {
-    insights,
-    forecast,
-    analytics,
-    risks,
-    roadmap,
-    notifications,
-    executiveSummary,
-    recommendations,
-    updatedAt: new Date().toISOString(),
-  }
+  return { insights, forecast, analytics, risks, roadmap, notifications, executiveSummary, recommendations, updatedAt: updatedAt.toISOString() }
 }

@@ -1,103 +1,63 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { BarChart3, Sparkles, TrendingUp, TrendingDown } from 'lucide-react'
+import { useState } from 'react'
+import Link from 'next/link'
+import { BarChart3 } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import MotionCard from '@/components/motion/MotionCard'
 import KpiCard from '@/components/dashboard/KpiCard'
 import ImpactDistribution from '@/components/dashboard/ImpactDistribution'
-import AreaChartPremium, { type AreaPoint } from '@/components/charts/AreaChartPremium'
-import { useChartColors } from '@/components/charts/useChartColors'
-import { useProjects } from '@/providers/ProjectsProvider'
-import { buildDashboardFromPortfolio } from '@/lib/portfolioDashboard'
-import { deriveAnalyticsMetrics, type AnalyticsMetricKey } from '@/lib/analyticsFromPortfolio'
-import { getAllSources, KNOWLEDGE_UPDATED_EVENT } from '@/services/knowledge'
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
+import { metrics, rankPortfolio, type AnalyticsMetricKey } from '@/lib/analyticsFromPortfolio'
+import { projectLink } from '@/lib/portfolioDerived'
 
 export default function AnalyticsPage() {
-  const colors = useChartColors()
-  const { initiatives } = useProjects()
-  const [knowledgeCount, setKnowledgeCount] = useState(() => getAllSources().length)
-  const [metric, setMetric] = useState<AnalyticsMetricKey>('cost')
-
-  useEffect(() => {
-    const refresh = () => setKnowledgeCount(getAllSources().length)
-    window.addEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
-    return () => window.removeEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
-  }, [])
-
-  const data = useMemo(
-    () => buildDashboardFromPortfolio(initiatives, getAllSources()),
-    [initiatives, knowledgeCount]
+  const { data, initiatives } = usePortfolioDashboard()
+  const [metric, setMetric] = useState<AnalyticsMetricKey>('budgetSpent')
+  const [query, setQuery] = useState('')
+  const matching = initiatives.filter((item) =>
+    [item.name, item.owner, item.phase].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   )
-  const metrics = useMemo(
-    () => deriveAnalyticsMetrics(initiatives, knowledgeCount),
-    [initiatives, knowledgeCount]
-  )
-
-  const m = metrics[metric]
-  const series: AreaPoint[] = useMemo(() => m.values.map((v, i) => ({ label: MONTHS[i], value: v })), [m])
-  const first = m.values[0]
-  const last = m.values[m.values.length - 1]
-  const change = Math.round(((last - first) / Math.max(1, first)) * 100)
-  const toneColor = m.tone === 'primary' ? colors.primary : m.tone === 'secondary' ? colors.secondary : colors.success
-
+  const rows = rankPortfolio(matching, metric)
   return (
     <div className="space-y-6">
-      <PageHeader icon={BarChart3} title="Analytics & BI" subtitle="Métriques dérivées de vos projets et documents — mises à jour en temps réel" />
-
-      <section className="grid auto-rows-fr grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-        {data.kpis.map((kpi, i) => (
-          <KpiCard key={kpi.id} {...kpi} delay={i * 0.05} />
-        ))}
+      <PageHeader icon={BarChart3} title="Analyse du portefeuille" subtitle="Les indicateurs globaux incluent toutes les initiatives enregistrées." />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {data.kpis.map((kpi) => <KpiCard key={kpi.id} {...kpi} />)}
       </section>
-
-      <section className="grid gap-6 lg:grid-cols-3 lg:items-start">
-        <MotionCard delay={0.1} className="lg:col-span-2">
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <p className="section-title">{m.label} Trend</p>
-                <span className="flex items-center gap-1 text-xs font-semibold" style={{ color: change >= 0 ? 'var(--success)' : 'var(--danger)' }}>
-                  {change >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                  {change >= 0 ? '+' : ''}{change}%
-                </span>
-                <span className="pill text-[9px]">Live · {initiatives.length} projets</span>
-              </div>
-              <div className="flex gap-1.5">
-                {(Object.keys(metrics) as AnalyticsMetricKey[]).map((k) => (
-                  <button
-                    key={k}
-                    onClick={() => setMetric(k)}
-                    className="rounded-full border px-3 py-1 text-[11px] font-medium transition"
-                    style={{
-                      borderColor: metric === k ? 'var(--primary)' : 'var(--border-subtle)',
-                      color: metric === k ? 'var(--text-primary)' : 'var(--text-muted)',
-                      background: metric === k ? 'var(--bg-surface-strong)' : 'transparent',
-                    }}
-                  >
-                    {metrics[k].label.split(' ')[0]}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="mt-6" style={{ height: 280 }}>
-              <AreaChartPremium data={series} color={toneColor} />
-            </div>
+      <section className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="glass-panel-strong rounded-3xl p-6 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="section-title" aria-live="polite">Classement · {rows.length} / {initiatives.length}</h2>
+            <input type="search" aria-label="Filtrer le classement" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder="Nom, responsable ou phase" className="w-full rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-2 text-xs sm:w-56" />
           </div>
-        </MotionCard>
-
-        <MotionCard delay={0.15}>
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[var(--primary)]" />
-              <p className="section-title">AI Insight</p>
-            </div>
-            <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">{m.insight}</p>
-            <ImpactDistribution segments={data.overview.impactDistribution} total={`${data.overview.peopleImpacted}`} compact />
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Critère du classement">
+            {(Object.keys(metrics) as AnalyticsMetricKey[]).map((key) => (
+              <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}
+                className="rounded-full border border-[var(--border-medium)] px-3 py-1.5 text-xs aria-pressed:bg-[var(--primary)] aria-pressed:text-white">
+                {metrics[key].label}
+              </button>
+            ))}
           </div>
-        </MotionCard>
+          <p className="mt-3 text-xs text-[var(--text-muted)]">
+            {metric === 'budgetSpent' ? 'Barres rapportées à la dépense la plus élevée du classement.' : 'Échelle commune de 0 à 100.'}
+          </p>
+          <div className="mt-5 max-h-[34rem] space-y-4 overflow-auto">
+            {rows.map(({ item, width, value }) => (
+              <Link key={item.id} href={projectLink(item.id)} className="block text-xs hover:underline">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate">{item.name} · {item.owner}</span>
+                  <strong className="shrink-0 tabular-nums">{value}</strong>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
+                  <div className="h-full rounded-full transition-all" style={{ width: `${width}%`, background: metrics[metric].tone }} />
+                </div>
+              </Link>
+            ))}
+            {!rows.length && <p className="py-5 text-sm text-[var(--text-muted)]">Aucune initiative ne correspond à la sélection.</p>}
+          </div>
+        </div>
+        <ImpactDistribution segments={data.overview.impactDistribution} />
       </section>
     </div>
   )

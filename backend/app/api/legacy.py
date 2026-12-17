@@ -2,8 +2,9 @@
 
 from typing import List, Literal, Optional
 
-from fastapi import APIRouter
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from app.core.deps import require_editor
+from pydantic import BaseModel, StrictBool
 
 from app.config import get_settings
 from app.services.ai_copilot import (
@@ -57,20 +58,20 @@ class DashboardData(BaseModel):
 class ChatRequest(BaseModel):
     prompt: str
     context: Optional[EngineContext] = None
-    consentAccepted: bool = False
+    consentAccepted: StrictBool = False
 
 
 class DocumentRequest(BaseModel):
     title: str
     content: str
     context: Optional[EngineContext] = None
-    consentAccepted: bool = False
+    consentAccepted: StrictBool = False
 
 
 class MermaidRequest(BaseModel):
     prompt: str
     context: Optional[str] = None
-    consentAccepted: bool = False
+    consentAccepted: StrictBool = False
 
 
 class ChatResponse(BaseModel):
@@ -125,8 +126,10 @@ def get_health_score():
     return DASHBOARD.healthScore
 
 
-@router.post("/api/ai/chat", response_model=ChatResponse)
+@router.post("/api/ai/chat", response_model=ChatResponse, dependencies=[Depends(require_editor)])
 def ai_chat(req: ChatRequest):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     if not settings.openai_enabled:
         return ChatResponse(content=mock_answer(req.prompt), mock=True)
     try:
@@ -141,7 +144,7 @@ def ai_chat(req: ChatRequest):
         return ChatResponse(content=mock_answer(req.prompt), mock=True)
 
 
-@router.post("/api/ai/analyze-document", response_model=ChatResponse)
+@router.post("/api/ai/analyze-document", response_model=ChatResponse, dependencies=[Depends(require_editor)])
 def analyze_document(req: DocumentRequest):
     if not req.consentAccepted:
         return ChatResponse(
@@ -166,8 +169,10 @@ def analyze_document(req: DocumentRequest):
         return ChatResponse(content=f"Could not analyze «{req.title}». Please retry.", mock=True)
 
 
-@router.post("/api/ai/mermaid", response_model=MermaidResponse)
+@router.post("/api/ai/mermaid", response_model=MermaidResponse, dependencies=[Depends(require_editor)])
 def generate_mermaid(req: MermaidRequest):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     if not settings.openai_enabled:
         return MermaidResponse(
             code="flowchart LR\n  A[User data] --> B[4CHGM AI]\n  B --> C[Diagram]",

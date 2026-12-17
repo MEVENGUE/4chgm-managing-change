@@ -11,37 +11,37 @@ const INQUIRY_TYPES = ['Enterprise Demo', 'Support', 'Partnership', 'Recruitment
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as ContactPayload
-    const { name, email, inquiryType, message } = body
-
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
-      return NextResponse.json({ ok: false, error: 'Missing required fields' }, { status: 400 })
+    const body = await req.json().catch(() => null)
+    const { name, email, inquiryType, message } = body ?? {}
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof message !== 'string' ||
+      !name.trim() || name.length > 120 || /[\r\n]/.test(name) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      !message.trim() || message.length > 5000) {
+      return NextResponse.json({ ok: false, error: 'Invalid contact details' }, { status: 400 })
     }
     if (!INQUIRY_TYPES.includes(inquiryType)) {
       return NextResponse.json({ ok: false, error: 'Invalid inquiry type' }, { status: 400 })
     }
 
-    const resendKey = process.env.RESEND_API_KEY
+    const resendKey = process.env.VERCEL_ENV === 'preview' ? undefined : process.env.RESEND_API_KEY
     const to = process.env.CONTACT_TO_EMAIL ?? 'mevengueengofranck@gmail.com'
 
-    if (resendKey) {
-      // Resend integration — ready for production
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: process.env.CONTACT_FROM_EMAIL ?? '4CHGM <onboarding@resend.dev>',
-          to: [to],
-          subject: `[4CHGM] ${inquiryType} — ${name}`,
-          text: `From: ${name} <${email}>\nType: ${inquiryType}\n\n${message}`,
-        }),
-      })
-    } else {
-      // Mock fallback — log in dev
-      console.info('[4CHGM contact]', { name, email, inquiryType, message: message.slice(0, 200) })
-    }
+    if (!resendKey) return NextResponse.json({ ok: false }, { status: 503 })
 
-    return NextResponse.json({ ok: true, mock: !resendKey })
+    const sent = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: AbortSignal.timeout(10000),
+      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: process.env.CONTACT_FROM_EMAIL ?? '4CHGM <onboarding@resend.dev>',
+        to: [to],
+        reply_to: email,
+        subject: `[4CHGM] ${inquiryType} — ${name}`,
+        text: `From: ${name} <${email}>\nType: ${inquiryType}\n\n${message}`,
+      }),
+    })
+    if (!sent.ok) return NextResponse.json({ ok: false }, { status: 502 })
+    return NextResponse.json({ ok: true })
   } catch {
     return NextResponse.json({ ok: false, error: 'Server error' }, { status: 500 })
   }

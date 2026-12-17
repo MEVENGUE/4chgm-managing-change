@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 from sqlalchemy.orm import Session
 
 from app.agents.base import AgentContext, AgentType, run_agent
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, require_editor
 from app.database import get_db
 from app.models import Project, User
 from app.services.export_engine import export_and_store, generate_pdf_report, generate_ppt_summary
@@ -15,18 +15,22 @@ router = APIRouter(prefix="/exports", tags=["exports"])
 
 
 class ExportRequest(BaseModel):
+    consentAccepted: StrictBool = False
     title: str = "4CHGM Executive Report"
     orgName: str = "Enterprise"
     format: str = "pdf"  # pdf | pptx
 
 
 class AgentRequest(BaseModel):
+    consentAccepted: StrictBool = False
     agent: str
     query: str
 
 
 @router.post("/executive")
-def export_executive(req: ExportRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def export_executive(req: ExportRequest, user: User = Depends(require_editor), db: Session = Depends(get_db)):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     org, ws = get_user_org_workspace(db, user)
     projects = db.query(Project).filter(Project.workspace_id == ws.id).all()
     hits = hybrid_retrieve(db, ws.id, "transformation risk budget", top_k=5)
@@ -63,7 +67,9 @@ def download_executive_pdf(user: User = Depends(get_current_user), db: Session =
 
 
 @router.post("/agents/run")
-def run_specialized_agent(req: AgentRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def run_specialized_agent(req: AgentRequest, user: User = Depends(require_editor), db: Session = Depends(get_db)):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     _, ws = get_user_org_workspace(db, user)
     try:
         agent_type = AgentType(req.agent)

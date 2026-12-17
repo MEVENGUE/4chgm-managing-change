@@ -1,6 +1,9 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useAuth } from '@/providers/AuthProvider'
+import { apiGet, apiPatch } from '@/lib/apiClient'
+import { scopedKey } from '@/services/auth/tokenService'
 import { WORKSPACES, type Workspace } from '@/lib/workspaces'
 
 export type { Workspace, WorkspaceView } from '@/lib/workspaces'
@@ -35,56 +38,62 @@ const EMPTY_ORG: Organization = {
 
 type OrganizationContextValue = {
   ready: boolean
+  error: string
   organization: Organization
   workspaces: Workspace[]
   activeWorkspace: Workspace
   setActiveWorkspace: (id: string) => void
-  completeOnboarding: (org: Omit<Organization, 'onboarded'>) => void
-  resetOnboarding: () => void
+  completeOnboarding: (org: Omit<Organization, 'onboarded'>) => Promise<void>
 }
 
 const OrganizationContext = createContext<OrganizationContextValue | null>(null)
 
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
+  const { session } = useAuth()
+  return <OrganizationState key={session?.user.id ?? 'anonymous'}>{children}</OrganizationState>
+}
+
+function OrganizationState({ children }: { children: React.ReactNode }) {
+  const { session } = useAuth()
+  const [error, setError] = useState('')
+  const remote = session?.mode === 'api'
   const [ready, setReady] = useState(false)
   const [organization, setOrganization] = useState<Organization>(EMPTY_ORG)
   const [activeId, setActiveId] = useState<string>(DEFAULT_WORKSPACES[0].id)
 
   useEffect(() => {
-    try {
-      const storedOrg = localStorage.getItem('4chgm-org') ?? localStorage.getItem('nexora-org')
-      if (storedOrg) setOrganization({ ...EMPTY_ORG, ...JSON.parse(storedOrg) })
-      const storedWs = localStorage.getItem('4chgm-workspace') ?? localStorage.getItem('nexora-workspace')
-      if (storedWs) setActiveId(storedWs)
-    } catch {
-      /* ignore */
+    let alive = true
+    if (!session) return
+    try { setActiveId(localStorage.getItem(scopedKey('4chgm-workspace')) || DEFAULT_WORKSPACES[0].id) } catch {}
+    async function load() {
+      try {
+        const profile = remote
+          ? await apiGet<Organization>('/api/v1/projects/organization')
+          : JSON.parse(localStorage.getItem(scopedKey('4chgm-org')) ?? '{}')
+        if (alive) setOrganization({ ...EMPTY_ORG, ...profile })
+      } catch {
+        if (alive) setError('Impossible de charger la configuration de l’organisation.')
+      } finally {
+        if (alive) setReady(true)
+      }
     }
-    setReady(true)
-  }, [])
+    void load()
+    return () => { alive = false }
+  }, [session, remote])
 
-  const completeOnboarding = useCallback((org: Omit<Organization, 'onboarded'>) => {
-    const next: Organization = { ...org, onboarded: true }
+  const completeOnboarding = useCallback(async (org: Omit<Organization, 'onboarded'>) => {
+    const next = remote
+      ? await apiPatch<Organization>('/api/v1/projects/organization', org)
+      : { ...org, onboarded: true }
+    if (!remote) localStorage.setItem(scopedKey('4chgm-org'), JSON.stringify(next))
+    setError('')
     setOrganization(next)
-    try {
-      localStorage.setItem('4chgm-org', JSON.stringify(next))
-    } catch {
-      /* ignore */
-    }
-  }, [])
-
-  const resetOnboarding = useCallback(() => {
-    setOrganization(EMPTY_ORG)
-    try {
-      localStorage.removeItem('4chgm-org')
-    } catch {
-      /* ignore */
-    }
-  }, [])
+  }, [remote])
 
   const setActiveWorkspace = useCallback((id: string) => {
     setActiveId(id)
     try {
-      localStorage.setItem('4chgm-workspace', id)
+      localStorage.setItem(scopedKey('4chgm-workspace'), id)
     } catch {
       /* ignore */
     }
@@ -103,9 +112,9 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
       activeWorkspace,
       setActiveWorkspace,
       completeOnboarding,
-      resetOnboarding,
+      error,
     }),
-    [ready, organization, activeWorkspace, setActiveWorkspace, completeOnboarding, resetOnboarding]
+    [ready, organization, activeWorkspace, setActiveWorkspace, completeOnboarding, error]
   )
 
   return <OrganizationContext.Provider value={value}>{children}</OrganizationContext.Provider>

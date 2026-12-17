@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import SessionLocal
 from app.models import Document, DocumentChunk
 from app.services import embeddings, ingestion, storage
@@ -11,43 +12,27 @@ from app.workers.celery_app import celery_app
 
 
 def process_document_sync(db: Session, document_id: str) -> None:
-    doc = db.get(Document, document_id)
+    doc = db.query(Document).filter_by(id=document_id).with_for_update().first()
     if not doc:
         return
-
-    file_bytes = storage.read_local_file(doc.storage_key)
-    if not file_bytes and doc.storage_url.startswith("file://"):
-        from pathlib import Path
-
-        file_bytes = Path(doc.storage_url.replace("file://", "")).read_bytes()
-
-    if not file_bytes:
+    if doc.source_type != "upload":
+        index_document_text(db, doc.id)
+        return
+    try:
+        file_bytes = storage.read_document_upload(db, doc)
+        if not file_bytes or len(file_bytes) > storage.LEGACY_UPLOAD_LIMIT:
+            raise ValueError("Fichier absent ou hors limite.")
+        text, meta = ingestion.extract_text(file_bytes, doc.file_name)
+        if not text.strip():
+            raise ValueError("Aucun texte extrait.")
+    except Exception:
         doc.status = "failed"
-        doc.metadata_ = {**(doc.metadata_ or {}), "error": "file_not_found"}
+        doc.metadata_ = {**(doc.metadata_ or {}), "error": "parse_failed"}
         db.commit()
         return
-
-    text, meta = ingestion.extract_text(file_bytes, doc.file_name)
     doc.extracted_text = text
-    doc.metadata_ = {**(doc.metadata_ or {}), **meta}
-    doc.status = "parsed" if text else "failed"
-
-    db.query(DocumentChunk).filter(DocumentChunk.document_id == doc.id).delete()
-    chunks = ingestion.chunk_text(text)
-    texts = [c["text"] for c in chunks]
-    vectors = embeddings.generate_embeddings(texts) if texts else []
-
-    for i, chunk in enumerate(chunks):
-        dc = DocumentChunk(
-            document_id=doc.id,
-            chunk_text=chunk["text"],
-            embedding=vectors[i] if i < len(vectors) else None,
-            metadata_={"section": chunk.get("section", i)},
-        )
-        db.add(dc)
-
-    doc.status = "indexed" if vectors else ("parsed" if text else "failed")
-    db.commit()
+    doc.metadata_ = {**{k: v for k, v in (doc.metadata_ or {}).items() if k != "error"}, **meta}
+    index_document_text(db, doc.id)
 
 
 @celery_app.task(name="app.workers.tasks.process_document")
@@ -61,14 +46,14 @@ def process_document(document_id: str) -> str:
 
 
 def enqueue_document_processing(document_id: str) -> None:
-    try:
-        process_document.delay(document_id)
-    except Exception:
-        db = SessionLocal()
+    if get_settings().celery_broker_url:
         try:
-            process_document_sync(db, document_id)
-        finally:
-            db.close()
+            process_document.delay(document_id)
+            return
+        except Exception:
+            pass
+    with SessionLocal() as db:
+        process_document_sync(db, document_id)
 
 
 def index_document_text(db: Session, document_id: str) -> None:
@@ -78,7 +63,12 @@ def index_document_text(db: Session, document_id: str) -> None:
     db.query(DocumentChunk).filter(DocumentChunk.document_id == doc.id).delete()
     chunks = ingestion.chunk_text(doc.extracted_text)
     texts = [c["text"] for c in chunks]
-    vectors = embeddings.generate_embeddings(texts) if texts else []
+    try:
+        vectors = embeddings.generate_embeddings(texts) if texts else []
+    except Exception:
+        # Keep keyword search available while the embedding provider is down.
+        vectors = []
+        doc.metadata_ = {**(doc.metadata_ or {}), "error": "embeddings_unavailable"}
     for i, chunk in enumerate(chunks):
         db.add(
             DocumentChunk(
@@ -96,32 +86,28 @@ def index_document_text(db: Session, document_id: str) -> None:
 def sync_connector(integration_id: str) -> dict:
     db = SessionLocal()
     try:
-        from app.models import Integration
+        from app.models import Integration, Workspace
         from app.services.connectors import get_connector
 
         row = db.get(Integration, integration_id)
         if not row:
             return {"error": "not_found"}
+        if get_settings().production:
+            return {"error": "demo_disabled"}
+        ws = db.get(Workspace, row.workspace_id)
+        if not ws:
+            return {"error": "workspace_missing"}
         conn = get_connector(row.provider)
-        return conn.sync(db, row, row.workspace_id, row.workspace_id)
+        return conn.sync(db, row, row.workspace_id, ws.organization.owner_id)
     finally:
         db.close()
 
 
 def enqueue_connector_sync(provider: str, integration_id: str) -> dict:
-    try:
-        sync_connector.delay(integration_id)
-        return {"provider": provider, "status": "syncing", "queued": True}
-    except Exception:
-        db = SessionLocal()
+    if get_settings().celery_broker_url:
         try:
-            from app.models import Integration
-            from app.services.connectors import get_connector
-
-            row = db.get(Integration, integration_id)
-            if not row:
-                return {"error": "not_found"}
-            conn = get_connector(provider)
-            return conn.sync(db, row, row.workspace_id, row.workspace_id)
-        finally:
-            db.close()
+            sync_connector.delay(integration_id)
+            return {"provider": provider, "status": "syncing", "queued": True}
+        except Exception:
+            pass
+    return sync_connector(integration_id)

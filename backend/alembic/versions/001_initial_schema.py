@@ -28,7 +28,7 @@ def upgrade() -> None:
         sa.Column("locale", sa.String(16), server_default="en"),
         sa.Column("company", sa.String(255), server_default=""),
         sa.Column("username", sa.String(64), server_default=""),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
     op.create_index("ix_users_email", "users", ["email"], if_not_exists=True)
@@ -40,7 +40,7 @@ def upgrade() -> None:
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("industry", sa.String(128), server_default=""),
         sa.Column("size", sa.String(64), server_default=""),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 
@@ -72,7 +72,7 @@ def upgrade() -> None:
         sa.Column("due_date", sa.String(16), server_default=""),
         sa.Column("tags", sa.JSON(), server_default="[]"),
         sa.Column("dependencies", sa.JSON(), server_default="[]"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 
@@ -89,7 +89,7 @@ def upgrade() -> None:
         sa.Column("extracted_text", sa.Text(), server_default=""),
         sa.Column("status", sa.String(32), server_default="pending"),
         sa.Column("metadata", sa.JSON(), server_default="{}"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 
@@ -109,7 +109,7 @@ def upgrade() -> None:
         sa.Column("workspace_id", sa.String(36), sa.ForeignKey("workspaces.id"), nullable=False),
         sa.Column("user_id", sa.String(36), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("title", sa.String(255), server_default="New thread"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 
@@ -120,7 +120,7 @@ def upgrade() -> None:
         sa.Column("role", sa.String(16), nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
         sa.Column("citations", sa.JSON(), server_default="[]"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 
@@ -133,7 +133,7 @@ def upgrade() -> None:
         sa.Column("access_token", sa.Text(), nullable=True),
         sa.Column("refresh_token", sa.Text(), nullable=True),
         sa.Column("metadata", sa.JSON(), server_default="{}"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 
@@ -144,7 +144,7 @@ def upgrade() -> None:
         sa.Column("user_id", sa.String(36), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("action", sa.String(128), nullable=False),
         sa.Column("details", sa.JSON(), server_default="{}"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         if_not_exists=True,
     )
 

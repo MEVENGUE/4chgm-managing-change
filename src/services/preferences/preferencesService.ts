@@ -1,3 +1,4 @@
+import { scopedKey } from '@/services/auth/tokenService'
 import { BRAND } from '@/lib/brand'
 import type { Locale } from '@/i18n/config'
 
@@ -37,7 +38,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 
 export function loadPreferences(): UserPreferences {
   try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem('nexora-preferences')
+    const raw = localStorage.getItem(scopedKey(KEY))
     if (raw) return { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) }
   } catch {
     /* ignore */
@@ -48,7 +49,8 @@ export function loadPreferences(): UserPreferences {
 export function savePreferences(prefs: Partial<UserPreferences>) {
   const next = { ...loadPreferences(), ...prefs }
   try {
-    localStorage.setItem(KEY, JSON.stringify(next))
+    localStorage.setItem(scopedKey(KEY), JSON.stringify(next))
+    window.dispatchEvent(new Event('4chgm:preferences'))
   } catch {
     /* ignore */
   }

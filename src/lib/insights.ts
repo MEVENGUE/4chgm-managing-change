@@ -1,9 +1,11 @@
-import { budgetUtilization, healthScore, type Initiative } from '@/types/projects'
+import { healthScore, type Initiative } from '@/types/projects'
+import { displayDate, dollars, localToday, overdue, riskBand } from './portfolioDerived'
 
 export type InsightKind = 'risk' | 'budget' | 'bottleneck' | 'anomaly' | 'positive'
 
 export type Insight = {
   id: string
+  projectId: string
   kind: InsightKind
   severity: 'high' | 'medium' | 'low'
   title: string
@@ -11,80 +13,54 @@ export type Insight = {
 }
 
 const KIND_LABEL: Record<InsightKind, string> = {
-  risk: 'Risk',
-  budget: 'Budget drift',
-  bottleneck: 'Bottleneck',
-  anomaly: 'Anomaly',
-  positive: 'Positive signal',
+  risk: 'Risque',
+  budget: 'Budget',
+  bottleneck: 'Dépendance',
+  anomaly: 'Échéance',
+  positive: 'Point fort',
 }
 
 export function kindLabel(kind: InsightKind): string {
   return KIND_LABEL[kind]
 }
 
-/** Derives an executive insight feed from the live portfolio. */
-export function generateInsights(initiatives: Initiative[]): Insight[] {
+export function generateInsights(initiatives: Initiative[], today = localToday()): Insight[] {
   const insights: Insight[] = []
-
-  for (const i of initiatives) {
-    const util = budgetUtilization(i)
-    if (util > 95) {
-      insights.push({
-        id: `budget-${i.id}`,
-        kind: 'budget',
-        severity: util > 105 ? 'high' : 'medium',
-        title: `${i.name} is approaching budget ceiling`,
-        detail: `${util}% of the ${i.phase} budget is consumed at ${i.progress}% progress — projected overrun if unmanaged.`,
-      })
-    }
-    if (i.riskScore >= 65 && i.status !== 'completed') {
-      insights.push({
-        id: `risk-${i.id}`,
-        kind: 'risk',
-        severity: i.riskScore >= 75 ? 'high' : 'medium',
-        title: `${i.name} carries elevated risk (${i.riskScore})`,
-        detail: `Owner ${i.owner}. Recommend a mitigation review this week to protect the ${i.impactScore} impact score.`,
-      })
-    }
-    // Schedule anomaly: low progress but high budget burn
-    if (i.progress < 40 && util > 55) {
-      insights.push({
-        id: `anomaly-${i.id}`,
-        kind: 'anomaly',
-        severity: 'medium',
-        title: `${i.name} burn rate outpaces progress`,
-        detail: `${util}% budget used vs ${i.progress}% delivered — a leading indicator of schedule slip.`,
-      })
-    }
-    if (healthScore(i) >= 80) {
-      insights.push({
-        id: `positive-${i.id}`,
-        kind: 'positive',
-        severity: 'low',
-        title: `${i.name} is a portfolio bright spot`,
-        detail: `Health ${healthScore(i)} with strong delivery and contained risk. Consider it a template for other initiatives.`,
-      })
-    }
+  const dependents = new Map<string, number>()
+  for (const item of initiatives) {
+    if (item.status === 'completed') continue
+    for (const id of new Set(item.dependencies)) dependents.set(id, (dependents.get(id) ?? 0) + 1)
   }
 
-  // Dependency bottlenecks: an at-risk initiative that others depend on
-  const dependedOn = new Map<string, number>()
-  for (const i of initiatives) for (const d of i.dependencies) dependedOn.set(d, (dependedOn.get(d) ?? 0) + 1)
-  for (const [id, count] of dependedOn) {
-    const dep = initiatives.find((i) => i.id === id)
-    if (dep && (dep.status === 'at-risk' || dep.riskScore >= 60) && count >= 1) {
-      insights.push({
-        id: `bottleneck-${id}`,
-        kind: 'bottleneck',
-        severity: 'high',
-        title: `${dep.name} is blocking ${count} initiative${count > 1 ? 's' : ''}`,
-        detail: `It is at risk while ${count} dependent initiative${count > 1 ? 's rely' : ' relies'} on it. Unblocking it has cascading upside.`,
-      })
+  for (const item of initiatives) {
+    const { id, name, budgetSpent, budgetPlanned, riskScore, status, owner, progress } = item
+    const add = (kind: InsightKind, severity: Insight['severity'], detail: string) => {
+      insights.push({ id: `${kind}-${id}`, projectId: id, kind, severity, title: `${name} · ${kindLabel(kind)}`, detail })
+    }
+    const overBudget = budgetSpent > budgetPlanned
+    if (overBudget) {
+      add('budget', 'high', budgetPlanned
+        ? `Dépassement de ${dollars(budgetSpent - budgetPlanned)} sur ${dollars(budgetPlanned)} prévus.`
+        : `${dollars(budgetSpent)} dépensés sans budget prévu.`)
+    }
+    if (status === 'completed') continue
+    if (!overBudget && budgetPlanned > 0 && budgetSpent >= budgetPlanned * 0.95 && progress < 100) {
+      add('budget', 'medium', `Au moins 95 % du budget consommé pour ${progress} % d’avancement.`)
+    }
+    const late = overdue(item, today)
+    const flagged = status === 'at-risk' || riskBand(riskScore) === 'high'
+    if (late) add('anomaly', 'high', `Échéance du ${displayDate(item.dueDate)} dépassée. Confirmer le planning avec ${owner}.`)
+    if (flagged) add('risk', riskBand(riskScore) === 'high' ? 'high' : 'medium', `Risque déclaré de ${riskScore}/100. Examiner le plan d’action avec ${owner}.`)
+    const count = dependents.get(id)
+    if (count && (flagged || late || status === 'on-hold')) {
+      add('bottleneck', 'high', `Initiatives ouvertes dépendantes · ${count}. Vérifier les dates avec ${owner}.`)
+    }
+    if (!late && !flagged && !overBudget && status === 'on-track' && healthScore(item) >= 80) {
+      add('positive', 'low', `Indice de santé de ${healthScore(item)}/100 pour ${progress} % d’avancement.`)
     }
   }
-
   const order = { high: 0, medium: 1, low: 2 }
-  return insights.sort((a, b) => order[a.severity] - order[b.severity]).slice(0, 8)
+  return insights.sort((a, b) => order[a.severity] - order[b.severity])
 }
 
 export type Forecast = {
@@ -96,15 +72,19 @@ export type Forecast = {
   avgHealth: number
 }
 
+export const forecastMethod = 'La projection retient les dépenses finales pour les initiatives terminées. Pour les autres, elle extrapole les dépenses au prorata de l’avancement. Jusqu’à 5 % d’avancement ou sans dépense, elle retient le plus élevé du budget et des dépenses.'
+
+export function projectCost(item: Initiative) {
+  if (item.status === 'completed') return item.budgetSpent
+  if (item.progress <= 5 || !item.budgetSpent) return Math.max(item.budgetSpent, item.budgetPlanned)
+  return Math.max(item.budgetSpent, item.budgetSpent * 100 / item.progress)
+}
+
 export function forecastPortfolio(initiatives: Initiative[]): Forecast {
   const totalPlanned = initiatives.reduce((s, i) => s + i.budgetPlanned, 0)
   const totalSpent = initiatives.reduce((s, i) => s + i.budgetSpent, 0)
-  // Project final spend by extrapolating burn rate against progress
-  const projectedTotal = initiatives.reduce((s, i) => {
-    const ratio = i.progress > 5 ? i.budgetSpent / (i.progress / 100) : i.budgetPlanned
-    return s + Math.max(i.budgetPlanned, ratio)
-  }, 0)
-  const overrunPct = totalPlanned > 0 ? Math.round(((projectedTotal - totalPlanned) / totalPlanned) * 100) : 0
+  const projectedTotal = initiatives.reduce((s, i) => s + projectCost(i), 0)
+  const overrunPct = totalPlanned > 0 ? Math.round((projectedTotal - totalPlanned) * 100 / totalPlanned) : 0
   const atRiskCount = initiatives.filter((i) => i.status === 'at-risk').length
   const avgHealth = initiatives.length ? Math.round(initiatives.reduce((s, i) => s + healthScore(i), 0) / initiatives.length) : 0
   return { totalPlanned, totalSpent, projectedTotal, overrunPct, atRiskCount, avgHealth }

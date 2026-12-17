@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useProjects } from '@/providers/ProjectsProvider'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, ArrowRight, Sun, Moon, Sparkles, FolderPlus, Layers } from 'lucide-react'
@@ -17,6 +18,7 @@ export default function CommandPalette() {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const router = useRouter()
+  const { canEdit } = useProjects()
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -45,7 +47,7 @@ export default function CommandPalette() {
       { id: 'theme', label: theme === 'dark' ? t('commandPalette.switchLight') : t('commandPalette.switchDark'), icon: theme === 'dark' ? Sun : Moon, run: toggleTheme },
       { id: 'copilot', label: t('commandPalette.openCopilot'), icon: Sparkles, run: () => navigate('/dashboard/ai') },
       { id: 'diagram', label: t('commandPalette.generateDiagram'), icon: Sparkles, run: () => navigate('/dashboard/mermaid') },
-      { id: 'initiative', label: t('commandPalette.newInitiative'), icon: FolderPlus, run: () => navigate('/dashboard/projects') },
+      { id: 'initiative', label: t('commandPalette.newInitiative'), icon: FolderPlus, run: () => navigate('/dashboard/projects?new=1') },
       { id: 'about', label: 'About 4CHGM', icon: Sparkles, run: () => navigate('/about') },
       { id: 'contact', label: 'Contact', icon: Sparkles, run: () => navigate('/contact') },
       ...workspaces
@@ -64,7 +66,7 @@ export default function CommandPalette() {
 
   const q = query.toLowerCase()
   const filtered = navWithLabels.filter((item) => item.label.toLowerCase().includes(q))
-  const filteredActions = actions.filter((a) => a.label.toLowerCase().includes(q))
+  const filteredActions = actions.filter((a) => (a.id !== 'initiative' || canEdit) && a.label.toLowerCase().includes(q))
   const empty = filtered.length === 0 && filteredActions.length === 0
 
   return (

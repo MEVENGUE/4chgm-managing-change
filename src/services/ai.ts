@@ -35,10 +35,10 @@ export type EngineResult = {
 }
 
 export const QUICK_PROMPTS: AiSuggestion[] = [
-  { id: '1', prompt: 'Optimize cloud migration to reduce costs', category: 'Cost' },
-  { id: '2', prompt: 'Explain our current portfolio risks', category: 'Risk' },
-  { id: '3', prompt: 'Summarize Sprint 24 performance', category: 'Agile' },
-  { id: '4', prompt: 'Generate a transformation roadmap', category: 'Strategy' },
+  { id: '1', prompt: 'Quels projets dépassent leur budget ?', category: 'Cost' },
+  { id: '2', prompt: 'Quels sont les risques du portefeuille ?', category: 'Risk' },
+  { id: '3', prompt: 'Résume les priorités de cette semaine', category: 'Agile' },
+  { id: '4', prompt: 'Propose une feuille de route', category: 'Strategy' },
 ]
 
 export const RECOMMENDATIONS: AiRecommendation[] = [

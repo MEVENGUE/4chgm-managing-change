@@ -1,86 +1,51 @@
-export type StageStatus = 'done' | 'active' | 'pending' | 'error'
+import { apiGet, apiPost, isApiEnabled } from '@/lib/apiClient'
+import { hasDataConsent } from '@/lib/dataPolicy'
+import type { ApiDocument } from '@/services/documentsApi'
 
-export type PipelineStage = { name: string; status: StageStatus }
-
-export type Pipeline = {
-  id: string
-  source: string
-  accent: string
-  status: 'healthy' | 'running' | 'attention'
-  schedule: string
-  lastRun: string
-  records: number
-  stages: PipelineStage[]
+type DocumentSummary = Pick<ApiDocument, 'id' | 'file_name' | 'source_type' | 'status' | 'created_at' | 'metadata'>
+export type Job = Omit<DocumentSummary, 'metadata'> & {
+  issue?: 'parse_failed' | 'embeddings_unavailable'
 }
 
-export const PIPELINE_STAGE_ORDER = ['Extract', 'Map', 'Validate', 'Transform', 'Load'] as const
+const route = '/api/v1/documents'
 
-export const PIPELINES: Pipeline[] = [
-  {
-    id: 'jira',
-    source: 'Jira',
-    accent: '#2684ff',
-    status: 'healthy',
-    schedule: 'Every 15 min',
-    lastRun: '2m ago',
-    records: 12840,
-    stages: [
-      { name: 'Extract', status: 'done' },
-      { name: 'Map', status: 'done' },
-      { name: 'Validate', status: 'done' },
-      { name: 'Transform', status: 'done' },
-      { name: 'Load', status: 'done' },
-    ],
-  },
-  {
-    id: 'github',
-    source: 'GitHub',
-    accent: '#8b5cf6',
-    status: 'running',
-    schedule: 'Real-time',
-    lastRun: 'now',
-    records: 5310,
-    stages: [
-      { name: 'Extract', status: 'done' },
-      { name: 'Map', status: 'done' },
-      { name: 'Validate', status: 'active' },
-      { name: 'Transform', status: 'pending' },
-      { name: 'Load', status: 'pending' },
-    ],
-  },
-  {
-    id: 'sap',
-    source: 'SAP',
-    accent: '#0faaff',
-    status: 'healthy',
-    schedule: 'Daily 02:00',
-    lastRun: '6h ago',
-    records: 48210,
-    stages: [
-      { name: 'Extract', status: 'done' },
-      { name: 'Map', status: 'done' },
-      { name: 'Validate', status: 'done' },
-      { name: 'Transform', status: 'done' },
-      { name: 'Load', status: 'done' },
-    ],
-  },
-  {
-    id: 'notion',
-    source: 'Notion',
-    accent: '#9ca3af',
-    status: 'attention',
-    schedule: 'Hourly',
-    lastRun: 'failed 1h ago',
-    records: 0,
-    stages: [
-      { name: 'Extract', status: 'error' },
-      { name: 'Map', status: 'pending' },
-      { name: 'Validate', status: 'pending' },
-      { name: 'Transform', status: 'pending' },
-      { name: 'Load', status: 'pending' },
-    ],
-  },
-]
+function jobOf(doc: DocumentSummary): Job {
+  const { id, file_name, source_type, status, created_at } = doc
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id) || typeof file_name !== 'string' ||
+    typeof source_type !== 'string' || typeof created_at !== 'string' || typeof status !== 'string') {
+    throw new Error('Traitement invalide.')
+  }
+  const code = doc.metadata?.error
+  const issue = code === 'parse_failed' || code === 'embeddings_unavailable' ? code : undefined
+  return { id, file_name, source_type, status, created_at, issue }
+}
+
+export async function fetchJobs() {
+  if (!isApiEnabled()) throw new Error('API non configurée.')
+  const docs = await apiGet<DocumentSummary[]>(route + '?summary=true')
+  if (!Array.isArray(docs)) throw new Error('Liste des traitements invalide.')
+  return docs.map(jobOf)
+}
+
+export function canRetry(job: Job) {
+  return job.source_type === 'upload' && (job.status === 'failed' || job.status === 'parsed')
+}
+
+export async function retryJob(job: Job) {
+  if (!isApiEnabled() || !hasDataConsent() || !canRetry(job) || !/^[a-zA-Z0-9_-]+$/.test(job.id)) {
+    throw new Error('Relance non autorisée.')
+  }
+  const doc = await apiPost<ApiDocument>(`${route}/${encodeURIComponent(job.id)}/parse`)
+  if (doc.id !== job.id) throw new Error('Réponse incohérente.')
+  return jobOf(doc)
+}
+
+export function formatTimestamp(value: string | null) {
+  if (!value) return '—'
+  const timestamp = Date.parse(value)
+  if (!Number.isFinite(timestamp)) return '—'
+  return new Date(timestamp).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+}
 
 export type FieldMapping = { id: string; source: string; sample: string; target: string }
 

@@ -1,40 +1,90 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { BookOpen, FileText, Search, Sparkles, Tag, Upload, Brain, Layers } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { BookOpen, FileText, Search, Upload, Brain, Layers, RefreshCw, Trash2 } from 'lucide-react'
 import {
-  getAllSources,
-  getAllTags,
-  semanticSearch,
-  recommendKnowledge,
-  summarizeDocument,
-  PLAYBOOKS,
-  KNOWLEDGE_UPDATED_EVENT,
-  getUserIngestedCount,
-  type KnowledgeSource,
-  type Playbook,
+  deleteKnowledgeSource, getLibrary, refreshKnowledgeSources,
+  PLAYBOOKS, KNOWLEDGE_UPDATED_EVENT, type KnowledgeSource, type Playbook,
 } from '@/services/knowledge'
+import { isApiEnabled } from '@/lib/apiClient'
+import { useAuth } from '@/providers/AuthProvider'
+import PageHeader from '@/components/layout/PageHeader'
 import IngestDocumentModal from '@/components/knowledge/IngestDocumentModal'
 
-function DocCard({ doc }: { doc: KnowledgeSource }) {
+const secondary = 'flex items-center justify-center gap-2 rounded-full border border-[var(--border-medium)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-50'
+const statuses = {
+  pending: 'En attente',
+  processing: 'Traitement',
+  parsed: 'Texte extrait',
+  indexed: 'Indexé',
+  failed: 'Échec',
+}
+
+function DocCard({ doc, canEdit }: { doc: KnowledgeSource; canEdit: boolean }) {
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function remove() {
+    setBusy(true)
+    setError('')
+    try {
+      await deleteKnowledgeSource(doc.id)
+    } catch (reason) {
+      setError((reason as { status?: number })?.status === 403
+        ? 'Votre rôle ne permet pas cette suppression.'
+        : 'Suppression non confirmée. Actualisez la liste avant de réessayer.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass-panel-strong hover-lift rounded-2xl p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-[var(--primary)]" />
-          <p className="text-sm font-semibold text-[var(--text-primary)]">{doc.title}</p>
-        </div>
-        <span className="pill text-[9px]">{doc.type}</span>
+    <article className="glass-panel-strong flex min-w-0 flex-col gap-3 rounded-2xl p-5">
+      <div className="flex items-start gap-2">
+        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+        <h3 className="min-w-0 flex-1 break-words text-sm font-semibold">{doc.title}</h3>
+        <span className="pill shrink-0 text-[10px]" style={{ color: doc.status === 'failed' ? 'var(--danger)' : undefined }}>
+          {doc.status ? statuses[doc.status] : doc.canDelete ? 'Local' : 'Exemple'}
+        </span>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">{summarizeDocument(doc.content).slice(0, 140)}…</p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {doc.tags.slice(0, 4).map((t) => (
-          <span key={t} className="rounded-full bg-[var(--accent-violet)] px-2 py-0.5 text-[9px] font-medium text-[var(--text-secondary)]">{t}</span>
+      {doc.content ? (
+        <details className="text-xs leading-relaxed text-[var(--text-secondary)]">
+          <summary className="cursor-pointer break-words">{doc.content.slice(0, 130)}{doc.content.length > 130 ? '…' : ''}</summary>
+          <p className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--bg-surface)] p-3">
+            {doc.status ? 'Extrait fourni par le serveur' : 'Aperçu'}{'\n'}{doc.content.slice(0, 4000)}{doc.content.length > 4000 ? '…' : ''}
+          </p>
+        </details>
+      ) : (
+        <p className="text-xs text-[var(--text-secondary)]">
+          {doc.status === 'failed' ? 'Le traitement a échoué. Vérifiez le format et le contenu du fichier.' :
+            doc.status === 'processing' || doc.status === 'pending' ? 'Actualisez la liste pour suivre le traitement.' : 'Aucun extrait disponible.'}
+        </p>
+      )}
+      <div className="mt-auto flex flex-wrap gap-1">
+        {doc.tags.slice(0, 4).map((tag) => (
+          <span key={tag} className="max-w-full truncate rounded-full bg-[var(--accent-violet)] px-2 py-1 text-[10px] text-[var(--text-secondary)]">{tag}</span>
         ))}
       </div>
-      <p className="mt-3 text-[10px] text-[var(--text-muted)]">{doc.origin} · {doc.ingestedAt}</p>
-    </motion.div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+        <span>{doc.origin} · {doc.ingestedAt}</span>
+        {canEdit && doc.canDelete && !confirm && (
+          <button onClick={() => setConfirm(true)} className="flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--danger)]">
+            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+          </button>
+        )}
+      </div>
+      {canEdit && confirm && (
+        <div className="space-y-2 border-t border-[var(--border-medium)] pt-3 text-xs">
+          <p role="alert">{doc.status ? 'Supprimer ce document pour tout l’espace ?' : 'Supprimer cette copie locale ?'}</p>
+          {error && <p role="alert" className="text-[var(--danger)]">{error}</p>}
+          <div className="flex gap-2">
+            <button disabled={busy} className={secondary} onClick={() => { setConfirm(false); setError('') }}>Annuler</button>
+            <button disabled={busy} onClick={remove} className="rounded-full bg-red-700 px-3 py-2 font-semibold text-white">{busy ? 'Suppression…' : 'Confirmer'}</button>
+          </div>
+        </div>
+      )}
+    </article>
   )
 }
 
@@ -58,144 +108,162 @@ function PlaybookCard({ pb }: { pb: Playbook }) {
   )
 }
 
+const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
 export default function KnowledgeCenterPage() {
+  const api = isApiEnabled()
+  const { session } = useAuth()
+  const role = session?.user.accessRole
+  const canEdit = !api || role === 'owner' || role === 'editor'
+  const workspaceId = session?.workspaceId
   const [query, setQuery] = useState('')
-  const [activeTag, setActiveTag] = useState<string | null>(null)
-  const [sources, setSources] = useState<KnowledgeSource[]>(() => getAllSources())
+  const [activeTag, setActiveTag] = useState('')
+  const [sources, setSources] = useState<KnowledgeSource[]>([])
   const [ingestOpen, setIngestOpen] = useState(false)
-  const userIngested = useMemo(() => getUserIngestedCount(), [sources])
-  const tags = useMemo(() => getAllTags(), [sources])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [notice, setNotice] = useState('')
+  const generation = useRef(0)
+
+  const load = useCallback(async () => {
+    const id = ++generation.current
+    setLoading(true)
+    setError(false)
+    try {
+      const rows = await refreshKnowledgeSources(workspaceId)
+      if (id === generation.current) setSources(rows)
+    } catch {
+      if (id === generation.current) setError(true)
+    } finally {
+      if (id === generation.current) setLoading(false)
+    }
+  }, [workspaceId])
 
   useEffect(() => {
-    const refresh = () => setSources(getAllSources())
+    const refresh = () => {
+      try {
+        setSources(getLibrary())
+        setError(false)
+      } catch {
+        setError(true)
+      }
+    }
+    void load()
     window.addEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
-    return () => window.removeEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
-  }, [])
-  const recommendations = useMemo(() => recommendKnowledge(query || 'transformation'), [query])
-
-  const searchResults = useMemo(() => {
-    if (!query.trim() && !activeTag) return null
-    const q = activeTag ? `${query} ${activeTag}` : query
-    return semanticSearch(q, 12)
-  }, [query, activeTag])
-
-  const filteredDocs = useMemo(() => {
-    if (searchResults) {
-      const docs = searchResults.flatMap((r) => r.sources)
-      return docs.length ? docs : sources.filter((s) => !activeTag || s.tags.includes(activeTag))
+    return () => {
+      generation.current++
+      window.removeEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
     }
-    return sources.filter((s) => !activeTag || s.tags.includes(activeTag))
-  }, [searchResults, sources, activeTag])
+  }, [load])
 
-  const filteredPlaybooks = useMemo(() => {
-    if (searchResults) {
-      const pbs = searchResults.flatMap((r) => r.playbooks)
-      return pbs.length ? pbs : PLAYBOOKS.filter((p) => !activeTag || p.tags.includes(activeTag))
+  const tags = useMemo(() => Array.from(new Set([
+    ...sources.flatMap((s) => s.tags), ...PLAYBOOKS.flatMap((pb) => pb.tags),
+  ])).sort(), [sources])
+  const tag = tags.includes(activeTag) ? activeTag : ''
+  const { filteredDocs, filteredPlaybooks } = useMemo(() => {
+    const terms = normalize(query).trim().split(/\s+/).filter(Boolean)
+    function match(text: string, labels: string[]) {
+      if (tag && !labels.includes(tag)) return false
+      if (!terms.length) return true
+      const hay = normalize(text + ' ' + labels.join(' '))
+      return terms.every((term) => hay.includes(term))
     }
-    return PLAYBOOKS.filter((p) => !activeTag || p.tags.includes(activeTag))
-  }, [searchResults, activeTag])
+    return {
+      filteredDocs: sources.filter((s) => match(s.title + ' ' + s.content, s.tags)),
+      filteredPlaybooks: PLAYBOOKS.filter((p) => match(p.title + ' ' + p.category + ' ' + p.steps.join(' '), p.tags)),
+    }
+  }, [query, tag, sources])
 
   return (
-    <div className="space-y-6">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)]">
-              <Brain className="h-5 w-5 text-white" />
-            </span>
-            <div>
-              <h1 className="text-xl font-bold text-[var(--text-primary)]">Knowledge Center</h1>
-              <p className="text-xs text-[var(--text-muted)]">Enterprise documents · playbooks · AI retrieval</p>
-            </div>
-          </div>
-        </div>
-        <button onClick={() => setIngestOpen(true)} className="flex items-center gap-2 rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--primary)]">
-          <Upload className="h-3.5 w-3.5" /> Ingérer un document
-        </button>
-      </motion.div>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          { label: 'Documents indexés', value: sources.length },
-          { label: 'Vos imports', value: userIngested },
-          { label: 'Playbooks', value: PLAYBOOKS.length },
-        ].map((s) => (
-          <div key={s.label} className="glass-panel rounded-2xl p-4 text-center">
-            <p className="text-2xl font-bold text-[var(--text-primary)]">{s.value}</p>
-            <p className="mt-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">{s.label}</p>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-[var(--text-muted)]">
-        Chaque document ingéré alimente la recherche sémantique, les citations du Copilot IA et recalcule les statistiques Analytics.
-      </p>
-
-      <div className="glass-panel-strong glass-elevated rounded-3xl p-6">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Semantic search across documents and playbooks…"
-            className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3 pl-11 pr-4 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]"
-          />
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Tag className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <button
-            onClick={() => setActiveTag(null)}
-            className={`rounded-full px-2.5 py-1 text-[10px] font-medium transition ${!activeTag ? 'bg-[var(--primary)] text-white' : 'border border-[var(--border-subtle)] text-[var(--text-muted)]'}`}
-          >
-            All
-          </button>
-          {tags.map((t) => (
-            <button
-              key={t}
-              onClick={() => setActiveTag(t === activeTag ? null : t)}
-              className={`rounded-full px-2.5 py-1 text-[10px] font-medium transition ${activeTag === t ? 'bg-[var(--primary)] text-white' : 'border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}`}
-            >
-              {t}
+    <div className="space-y-5">
+      <PageHeader
+        icon={Brain}
+        title="Centre de connaissances"
+        subtitle={(api ? 'Documents de l’espace partagé' : 'Démo · Données locales sur cet appareil') + (canEdit ? '' : ' · Lecture seule')}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <button disabled={loading} onClick={() => { setNotice(''); void load() }} className={secondary}>
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Actualiser
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="glass-panel rounded-2xl p-4">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[var(--primary)]" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">AI Recommendations</p>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {recommendations.map((r) => (
-            <a key={r.label} href={r.href} className="pill hover-lift transition hover:border-[var(--primary)]">{r.label}</a>
-          ))}
-        </div>
-      </div>
-
-      <section id="documents">
-        <div className="mb-4 flex items-center gap-2">
-          <Layers className="h-4 w-4 text-[var(--text-muted)]" />
-          <h2 className="section-title">Enterprise Documents</h2>
-          <span className="text-[10px] text-[var(--text-muted)]">{filteredDocs.length} indexed</span>
-        </div>
-        <AnimatePresence mode="popLayout">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredDocs.map((d) => <DocCard key={d.id} doc={d} />)}
+            {canEdit && (
+              <button disabled={loading || error} onClick={() => setIngestOpen(true)} className="flex items-center gap-2 rounded-full bg-[var(--brand-indigo)] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">
+                <Upload className="h-4 w-4" /> Importer un document
+              </button>
+            )}
           </div>
-        </AnimatePresence>
-      </section>
-
-      <section id="playbooks">
-        <div className="mb-4 flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-[var(--text-muted)]" />
-          <h2 className="section-title">Transformation Playbooks</h2>
+        }
+      />
+      {notice && <p role="status" className="text-sm text-[var(--success)]">{notice}</p>}
+      {loading && <p role="status" className="text-sm">Chargement des documents…</p>}
+      {error && (
+        <div role="alert" className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 text-sm">
+          {api ? 'Impossible de charger les documents de cet espace.' : 'Impossible de lire les documents enregistrés sur cet appareil.'}
+          <button className={secondary} onClick={() => void load()}>Réessayer</button>
         </div>
+      )}
+      {!loading && !error && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { label: 'Documents', value: sources.length },
+              { label: api ? 'Indexés' : 'Vos imports', value: sources.filter((s) => api ? s.status === 'indexed' : s.canDelete).length },
+              { label: 'Guides pratiques', value: PLAYBOOKS.length },
+            ].map((s) => (
+              <div key={s.label} className="glass-panel rounded-2xl p-4">
+                <p className="kpi-label">{s.label}</p>
+                <p className="mt-2 text-xl font-semibold">{s.value}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 py-2.5 focus-within:border-[var(--primary)] max-sm:basis-full">
+              <Search className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Recherche dans les documents et guides"
+                placeholder={api ? 'Titre, extrait, étiquette…' : 'Titre, contenu, étiquette…'}
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+              />
+            </label>
+            <select aria-label="Étiquette" className={secondary + ' max-w-full bg-[var(--bg-base)]'} value={tag} onChange={(e) => setActiveTag(e.target.value)}>
+              <option value="">Toutes les étiquettes</option>
+              {tags.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <section id="documents">
+            <h2 className="section-title mb-4 flex items-center gap-2">
+              <Layers className="h-4 w-4" /> Documents ({filteredDocs.length})
+            </h2>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {filteredDocs.map((doc) => <DocCard key={doc.id} doc={doc} canEdit={canEdit} />)}
+            </div>
+            {!filteredDocs.length && (
+              <p className="rounded-xl border border-dashed border-[var(--border-medium)] p-6 text-sm text-[var(--text-secondary)]">
+                {sources.length ? 'Aucun document ne correspond à ces critères.' : 'Aucun document dans cet espace.'}
+              </p>
+            )}
+          </section>
+        </>
+      )}
+      <section id="playbooks">
+        <h2 className="section-title mb-4 flex items-center gap-2"><BookOpen className="h-4 w-4" /> Guides pratiques</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {filteredPlaybooks.map((pb) => <PlaybookCard key={pb.id} pb={pb} />)}
         </div>
+        {!filteredPlaybooks.length && <p className="text-sm text-[var(--text-secondary)]">Aucun guide ne correspond à ces critères.</p>}
       </section>
-
-      <IngestDocumentModal open={ingestOpen} onClose={() => setIngestOpen(false)} onIngested={() => setSources(getAllSources())} />
+      <IngestDocumentModal
+        open={ingestOpen}
+        onClose={() => setIngestOpen(false)}
+        onIngested={() => {
+          setQuery('')
+          setActiveTag('')
+          setNotice(api ? 'Document reçu. Son état de traitement figure dans la liste.' : 'Document enregistré sur cet appareil.')
+          if (api) void load()
+        }}
+      />
     </div>
   )
 }

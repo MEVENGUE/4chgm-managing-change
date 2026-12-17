@@ -17,11 +17,11 @@ export default function RoadmapTimeline({ roadmap = [] }: Props) {
           count: r.count,
           color: PHASE_COLORS[index % PHASE_COLORS.length],
         }))
-      : [{ name: 'No phases yet', progress: 0, count: 0, color: '#64748b' }]
+      : [{ name: 'Aucune phase', progress: 0, count: 0, color: '#64748b' }]
 
   return (
     <div className="glass-panel-strong rounded-3xl p-6">
-      <p className="section-title">Roadmap Timeline</p>
+      <p className="section-title">Avancement par phase</p>
       <div className="mt-5 space-y-3">
         {phases.map((phase, index) => (
           <div key={`${phase.name}-${index}`} className="flex items-center gap-3">
@@ -37,13 +37,13 @@ export default function RoadmapTimeline({ roadmap = [] }: Props) {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium text-[var(--text-primary)]">{phase.name}</p>
                 <span className="text-[10px] text-[var(--text-muted)]">
-                  {phase.count} initiative{phase.count !== 1 ? 's' : ''}
+                  {phase.count} initiative{phase.count !== 1 ? 's' : ''} · {phase.progress} %
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
                 <div
                   className="h-full rounded-full transition-all duration-700"
-                  style={{ width: `${Math.max(phase.progress, 4)}%`, backgroundColor: phase.color + '90' }}
+                  style={{ width: `${phase.progress}%`, backgroundColor: phase.color + '90' }}
                 />
               </div>
             </div>

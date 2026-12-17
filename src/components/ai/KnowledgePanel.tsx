@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Database, FileText, Boxes, BarChart3, StickyNote, BookOpen } from 'lucide-react'
+import { ArrowUpRight, Database, FileText, Boxes, BarChart3, StickyNote, BookOpen } from 'lucide-react'
 import { getAllSources, KNOWLEDGE_UPDATED_EVENT, type KnowledgeSource } from '@/services/knowledge'
-import { RECOMMENDATIONS } from '@/services/ai'
+import { useAuth } from '@/providers/AuthProvider'
 import { useCopilot } from '@/providers/CopilotProvider'
 
 const TYPE_ICON = {
@@ -14,10 +14,15 @@ const TYPE_ICON = {
   playbook: BookOpen,
 }
 
-const IMPACT_COLOR = { high: 'var(--danger)', medium: 'var(--warning)', low: 'var(--info)' }
+const QUESTIONS = [
+  'Quelles décisions les documents mentionnent-ils ? Cite les sources disponibles.',
+  'Quels risques sont documentés et lesquels restent à confirmer ?',
+  'Quelles actions ont un responsable et une échéance explicites ?',
+]
 
 export default function KnowledgePanel() {
-  const { sendMessage } = useCopilot()
+  const { session } = useAuth()
+  const { sendMessage, ready, streaming } = useCopilot()
   const [sources, setSources] = useState<KnowledgeSource[]>([])
 
   useEffect(() => {
@@ -32,10 +37,11 @@ export default function KnowledgePanel() {
       <div className="glass-panel-strong rounded-3xl p-5">
         <div className="flex items-center gap-2">
           <Database className="h-4 w-4 text-[var(--primary)]" />
-          <p className="section-title">Knowledge Engine</p>
-          <span className="ml-auto text-[10px] font-semibold text-[var(--text-muted)]">{sources.length} sources</span>
+          <p className="section-title">Sources disponibles</p>
+          <span className="ml-auto text-xs font-semibold text-[var(--text-muted)]">{sources.length}</span>
         </div>
         <div className="mt-4 space-y-2">
+          {!sources.length && <p className="text-xs text-[var(--text-muted)]">Aucune source à afficher.</p>}
           {sources.slice(0, 6).map((s) => {
             const Icon = TYPE_ICON[s.type]
             return (
@@ -45,7 +51,7 @@ export default function KnowledgePanel() {
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium text-[var(--text-primary)]">{s.title}</p>
-                  <p className="text-[10px] text-[var(--text-muted)]">{s.origin} · indexed</p>
+                  <p className="text-[10px] text-[var(--text-muted)]">{s.origin} · {s.status === 'indexed' ? 'Indexé' : s.canDelete ? 'Local' : 'Exemple'}</p>
                 </div>
               </div>
             )
@@ -54,24 +60,18 @@ export default function KnowledgePanel() {
       </div>
 
       <div className="glass-panel-strong rounded-3xl p-5">
-        <p className="section-title">Suggested actions</p>
+        <p className="section-title">Questions à poser</p>
         <div className="mt-4 space-y-2.5">
-          {RECOMMENDATIONS.map((r) => (
+          {QUESTIONS.map((question) => (
             <button
-              key={r.id}
-              onClick={() => sendMessage(r.title)}
-              className="block w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left transition hover:border-[var(--border-medium)]"
+              type="button"
+              key={question}
+              disabled={!ready || streaming || session?.user.accessRole === 'viewer'}
+              onClick={() => void sendMessage(question)}
+              className="flex w-full items-start justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)] transition hover:border-[var(--border-medium)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-semibold text-[var(--text-primary)]">{r.title}</p>
-                <span
-                  className="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase"
-                  style={{ color: IMPACT_COLOR[r.impact], background: `color-mix(in srgb, ${IMPACT_COLOR[r.impact]} 14%, transparent)` }}
-                >
-                  {r.impact}
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">{r.detail}</p>
+              {question}
+              <ArrowUpRight aria-hidden="true" size={15} className="shrink-0 text-[var(--primary)]" />
             </button>
           ))}
         </div>

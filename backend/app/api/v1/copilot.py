@@ -2,11 +2,11 @@ import json
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, require_editor
 from app.database import get_db
 from app.models import CopilotMessage, CopilotThread, User
 from app.schemas.copilot import (
@@ -38,9 +38,11 @@ def _get_or_create_thread(db: Session, user: User, workspace_id: str, thread_id:
         thread = db.query(CopilotThread).filter(
             CopilotThread.id == thread_id,
             CopilotThread.user_id == user.id,
+            CopilotThread.workspace_id == workspace_id,
         ).first()
-        if thread:
-            return thread
+        if not thread:
+            raise HTTPException(status_code=404, detail="Conversation introuvable.")
+        return thread
     thread = CopilotThread(workspace_id=workspace_id, user_id=user.id, title=title[:80])
     db.add(thread)
     db.commit()
@@ -98,7 +100,9 @@ def list_threads(user: User = Depends(get_current_user), db: Session = Depends(g
 
 
 @router.post("/chat", response_model=CopilotChatResponse)
-def copilot_chat(req: CopilotChatRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def copilot_chat(req: CopilotChatRequest, user: User = Depends(require_editor), db: Session = Depends(get_db)):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     _, ws = get_user_org_workspace(db, user)
     thread = _get_or_create_thread(db, user, ws.id, req.threadId, req.prompt)
     attach_payload = [{"title": a.title, "content": a.content, "fileName": a.fileName} for a in req.attachments]
@@ -118,14 +122,9 @@ def copilot_chat(req: CopilotChatRequest, user: User = Depends(get_current_user)
 
 
 @router.post("/chat/document", response_model=CopilotChatResponse)
-def copilot_document(req: DocumentChatRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def copilot_document(req: DocumentChatRequest, user: User = Depends(require_editor), db: Session = Depends(get_db)):
     if not req.consentAccepted:
-        return CopilotChatResponse(
-            content="Document analysis requires consent under the 4CHGM data policy.",
-            threadId=req.threadId or str(uuid.uuid4()),
-            messageId=str(uuid.uuid4()),
-            mock=True,
-        )
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     _, ws = get_user_org_workspace(db, user)
     thread = _get_or_create_thread(db, user, ws.id, req.threadId, req.title)
     result = rag_answer(db, ws.id, f"Analyze document: {req.title}", req.context, req.content[:50000])
@@ -143,7 +142,9 @@ def copilot_document(req: DocumentChatRequest, user: User = Depends(get_current_
 
 
 @router.post("/chat/stream")
-def copilot_stream(req: CopilotChatRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def copilot_stream(req: CopilotChatRequest, user: User = Depends(require_editor), db: Session = Depends(get_db)):
+    if not req.consentAccepted:
+        raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     _, ws = get_user_org_workspace(db, user)
     thread = _get_or_create_thread(db, user, ws.id, req.threadId, req.prompt)
     hits = hybrid_retrieve(db, ws.id, req.prompt, top_k=8)
@@ -173,3 +174,16 @@ def copilot_stream(req: CopilotChatRequest, user: User = Depends(get_current_use
         yield f"data: {json.dumps({'type': 'done', 'threadId': thread_id, 'citations': citations, 'messageId': msg_id})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+@router.delete("/threads/{thread_id}", status_code=204)
+def delete_thread(thread_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _, ws = get_user_org_workspace(db, user)
+    thread = db.query(CopilotThread).filter_by(
+        id=thread_id, user_id=user.id, workspace_id=ws.id
+    ).first()
+    if not thread:
+        raise HTTPException(404, "Conversation introuvable.")
+    db.query(CopilotMessage).filter_by(thread_id=thread.id).delete(synchronize_session=False)
+    db.delete(thread)
+    db.commit()

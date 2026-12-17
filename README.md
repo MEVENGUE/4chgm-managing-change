@@ -12,7 +12,7 @@
 
 *Cinematic enterprise UX · Role-based workspaces · Live portfolio intelligence · AI copilot*
 
-[Live Demo](https://4chgm-managing-change.vercel.app/) · [Documentation](#-déploiement-vercel) · [Report Bug](https://github.com/MEVENGUE/4chgm-enterprise-os/issues)
+[Live Demo](https://4chgm-managing-change.vercel.app/) · [Guide de mise en service](docs/exploitation.md) · [Report Bug](https://github.com/MEVENGUE/4chgm-managing-change/issues)
 
 </div>
 
@@ -20,9 +20,9 @@
 
 ## Vision
 
-**4CHGM** is a believable premium SaaS platform for **change management at scale** — the kind of product a funded startup would ship on day one.
+4CHGM centralise les initiatives d’une organisation, leurs budgets, leurs dépendances et leurs risques. Les responsables disposent de vues par métier et d’un rapport exportable. Les droits d’accès sont attribués séparément des vues métier.
 
-It unifies transformation strategy, agile delivery, risk governance, cost forecasting, and AI-assisted decision-making into a single cinematic interface. Dark and light themes, six languages, and role-based dashboards make it feel like opening a **futuristic enterprise AI operating system**.
+**[Guide de mise en service et de vérification](docs/exploitation.md)** · La démonstration fonctionne dans le navigateur. Les comptes partagés nécessitent FastAPI et une base de données.
 
 > Built by [Franck Mevengue](https://www.linkedin.com/in/franck-mevengue-839028207/) — Cloud Architecture & DevOps student at SUPINFO Paris.
 
@@ -35,10 +35,10 @@ It unifies transformation strategy, agile delivery, risk governance, cost foreca
 | **Cinematic login** | Neural globe (R3F), floating AI insight cards, ambient engine, glassmorphism |
 | **Role workspaces** | Executive · Engineering · Transformation · Finance — RBAC-aware navigation |
 | **Live intelligence** | Portfolio changes propagate to analytics, risks, roadmap, notifications |
-| **AI Copilot** | Chat OpenAI, upload de documents (.txt/.md/.csv/.json), consentement RGPD, citations Knowledge |
+| **AI Copilot** | Chat OpenAI, upload de documents (.txt/.md/.csv/.json), accord explicite, citations Knowledge |
 | **Knowledge Center** | Ingestion de documents, recherche sémantique, alimente Copilot + Analytics en temps réel |
 | **Mermaid Studio** | Édition live, génération IA OpenAI, export PNG haute résolution |
-| **Executive reports** | AI-generated summaries + export architecture |
+| **Executive reports** | Portfolio summaries, text export and print to PDF |
 | **Dashboard personalization** | Drag-and-drop widgets per workspace (`dnd-kit`) |
 | **i18n** | EN · FR · DE · ZH · JA · RU |
 | **Product pages** | About · Contact · Privacy · Terms · Cookies |
@@ -51,7 +51,7 @@ It unifies transformation strategy, agile delivery, risk governance, cost foreca
 flowchart TB
   subgraph Client["Browser (Next.js 14 App Router)"]
     UI[Dashboard & Marketing UI]
-    LS[(localStorage — projects, layout, prefs)]
+    LS[(Préférences et projets de démo)]
     UI --> LS
   end
 
@@ -71,10 +71,12 @@ flowchart TB
   UI --> MW
   UI --> API
   API --> RESEND
-  UI -.->|NEXT_PUBLIC_API_URL| FAST
+  UI --> GW["Next.js /api/gateway"]
+  GW --> FAST
+  FAST --> DB[(PostgreSQL)]
 ```
 
-**Default mode on Vercel:** frontend + mock services in the browser. No external database required. The FastAPI scaffold in `backend/` is optional and deploys separately (Railway, Render, Fly.io…).
+**Vercel previews** use a browser sandbox unless a dedicated `NEXT_PUBLIC_PREVIEW_API_URL` is configured. No external database required. The FastAPI scaffold in `backend/` is optional and deploys separately (Railway, Render, Fly.io…).
 
 ---
 
@@ -105,16 +107,16 @@ flowchart TB
 ### Local development
 
 ```bash
-git clone https://github.com/MEVENGUE/4chgm-enterprise-os.git
-cd 4chgm-enterprise-os
-npm install
+git clone https://github.com/MEVENGUE/4chgm-managing-change.git
+cd 4chgm-managing-change
+npm ci
 cp .env.example .env.local   # optional
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) → redirects to `/login`.
 
-**Demo auth:** any email + password ≥ 4 characters.
+**Demo:** use the dedicated sandbox button. It never asks for an email or password. See [the operating guide](docs/exploitation.md) before connecting a shared backend.
 
 ### Production build
 
@@ -130,13 +132,13 @@ npm run start
 ### Option A — Dashboard (recommandé)
 
 1. Va sur [vercel.com/new](https://vercel.com/new)
-2. **Import Git Repository** → sélectionne [`MEVENGUE/4chgm-enterprise-os`](https://github.com/MEVENGUE/4chgm-enterprise-os)
+2. **Import Git Repository** → sélectionne [`MEVENGUE/4chgm-managing-change`](https://github.com/MEVENGUE/4chgm-managing-change)
 3. Vercel détecte **Next.js** automatiquement — ne change rien :
    - **Framework Preset:** Next.js
    - **Build Command:** `npm run build`
    - **Output Directory:** *(laisser vide — auto)*
    - **Install Command:** `npm install`
-   - **Node.js Version:** 18.x ou 20.x
+   - **Node.js Version:** 22.x
 4. Ajoute les variables d'environnement (voir tableau ci-dessous)
 5. Clique **Deploy**
 
@@ -152,7 +154,7 @@ vercel --prod
 
 ### Option C — One-click
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/MEVENGUE/4chgm-enterprise-os&env=CONTACT_TO_EMAIL&envDescription=Email%20de%20r%C3%A9ception%20du%20formulaire%20contact&project-name=4chgm-enterprise-os)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/MEVENGUE/4chgm-managing-change&env=CONTACT_TO_EMAIL&envDescription=Email%20de%20r%C3%A9ception%20du%20formulaire%20contact&project-name=4chgm-managing-change)
 
 ---
 
@@ -163,7 +165,7 @@ Configure dans **Vercel → Project → Settings → Environment Variables** (Pr
 | Variable | Requis | Description |
 |---|---|---|
 | `CONTACT_TO_EMAIL` | Recommandé | Email qui reçoit les messages du formulaire contact |
-| `RESEND_API_KEY` | Optionnel | Clé API [Resend](https://resend.com) — sans elle, le contact fonctionne en mode mock (log serveur) |
+| `RESEND_API_KEY` | Optionnel | Clé API [Resend](https://resend.com) — sans clé, le formulaire signale son indisponibilité |
 | `CONTACT_FROM_EMAIL` | Optionnel | Expéditeur Resend (ex. `4CHGM <noreply@ton-domaine.com>`) — domaine vérifié requis en prod |
 | `NEXT_PUBLIC_API_URL` | Optionnel | URL du backend FastAPI — vide = mock data côté client |
 | `NEXT_PUBLIC_APP_URL` | Optionnel | URL publique de l'app (ex. `https://4chgm.vercel.app`) |
@@ -179,47 +181,14 @@ Copie locale : `.env.example` → `.env.local`
 
 ---
 
-## Déploiement Railway (backend)
+## Déploiement Railway
 
-Le frontend fonctionne **sans backend** (mock data). Railway sert l'API FastAPI optionnelle.
-
-### Étapes
-
-1. [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub**
-2. Repo : `MEVENGUE/4chgm-enterprise-os`
-3. **Settings → Root Directory** → `backend` *(obligatoire)*
-4. **Variables** :
-
-| Variable | Valeur |
-|---|---|
-| `CORS_ORIGINS` | URL Vercel + localhost, ex. `https://4chgm.vercel.app,http://localhost:3000` |
-| `OPENAI_API_KEY` | Clé OpenAI — active chat, analyse document, génération Mermaid |
-| `OPENAI_MODEL` | Modèle (défaut `gpt-4o-mini`) |
-
-5. **Settings → Networking** → **Generate Domain** → copie l'URL publique
-6. Dans **Vercel**, ajoute `NEXT_PUBLIC_API_URL` = URL Railway (sans `/` final)
-7. Redéploie Vercel
-
-Vérification : `https://ton-api.up.railway.app/health` → `{"status":"ok"}`
-
-Fichiers Railway inclus : `backend/railway.toml`, `backend/Procfile`, `backend/requirements.txt`
-
-### Endpoints IA (Railway)
-
-| Route | Description |
-|---|---|
-| `POST /api/ai/chat` | Copilot — contexte organisation + portfolio |
-| `POST /api/ai/analyze-document` | Analyse OpenAI d'un document uploadé (`consentAccepted: true` requis) |
-| `POST /api/ai/mermaid` | Génération de diagramme Mermaid depuis un prompt |
-
-Sans `OPENAI_API_KEY`, ces routes répondent en mode mock. Le frontend exige le consentement utilisateur (`/privacy`) avant tout upload IA.
-
----
+Consulter le [guide de mise en service](docs/exploitation.md) et le [README du serveur](backend/README.md). Déployer le serveur et vérifier `/health/ready` avant de reconstruire le frontend avec `NEXT_PUBLIC_API_URL`.
 
 ## Structure du projet
 
 ```
-4chgm-enterprise-os/
+4chgm-managing-change/
 ├── src/
 │   ├── app/                  # Routes App Router (dashboard, auth, marketing, api)
 │   ├── components/
@@ -250,7 +219,9 @@ Sans `OPENAI_API_KEY`, ces routes répondent en mode mock. Le frontend exige le 
 | `/login` | Public | Cinematic auth + neural globe |
 | `/dashboard` | Auth | Role-based executive dashboard |
 | `/dashboard/ai` | Auth | AI Copilot |
-| `/dashboard/projects` | Auth | Initiative CRUD (localStorage) |
+| `/dashboard/projects` | Auth | Initiatives partagées ou démonstration locale |
+| `/dashboard/team` | Auth | Invitations, droits et journal |
+| `/dashboard/settings` | Auth | Profil et préférences |
 | `/dashboard/knowledge` | Auth | Knowledge center |
 | `/about` | Public | Product & founder story |
 | `/contact` | Public | Enterprise contact form |
@@ -271,33 +242,7 @@ Sans `OPENAI_API_KEY`, ces routes répondent en mode mock. Le frontend exige le 
 
 ## Troubleshooting
 
-### Cache `.next` corrompu (Windows)
-
-```powershell
-taskkill /F /IM node.exe
-Remove-Item -Recurse -Force .next
-npm run dev
-```
-
-### Build Vercel échoue sur Three.js
-
-Le globe 3D est chargé en `dynamic(..., { ssr: false })`. Si erreur persistante, vérifie Node 18+ dans les settings Vercel.
-
-### Contact form ne envoie pas d'email
-
-Vérifie `RESEND_API_KEY` et que le domaine expéditeur est vérifié sur Resend. Sans clé, la route répond `{ ok: true, mock: true }`.
-
----
-
-## Roadmap
-
-- [ ] Supabase auth + Postgres persistence
-- [ ] Real OAuth (Google / Microsoft)
-- [ ] Vector embeddings for knowledge base
-- [ ] PDF export (executive reports)
-- [ ] Webhook integrations (Jira, SAP, GitHub)
-
----
+Le [guide de mise en service](docs/exploitation.md) détaille les erreurs de déploiement, les tests et les fonctionnalités qui nécessitent un fournisseur externe.
 
 ## Author
 

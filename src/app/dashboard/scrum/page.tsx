@@ -1,55 +1,42 @@
 'use client'
 
+import Link from 'next/link'
 import { Kanban } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import MotionCard from '@/components/motion/MotionCard'
-import SprintProgress from '@/components/dashboard/SprintProgress'
-import AreaChartPremium from '@/components/charts/AreaChartPremium'
-import { useChartColors } from '@/components/charts/useChartColors'
-import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
-import { deriveScrumBoard, deriveVelocitySeries } from '@/lib/portfolioDerived'
+import { useProjects } from '@/providers/ProjectsProvider'
+import { deriveScrumBoard, projectLink, displayDate } from '@/lib/portfolioDerived'
 
 export default function ScrumPage() {
-  const colors = useChartColors()
-  const { data, initiatives, ready } = usePortfolioDashboard()
+  const { initiatives, canEdit } = useProjects()
   const board = deriveScrumBoard(initiatives)
-  const velocity = deriveVelocitySeries(initiatives)
-
-  if (!ready) {
-    return <div className="h-64 animate-pulse-soft rounded-3xl bg-[var(--bg-surface)]" />
-  }
-
   return (
     <div className="space-y-6">
-      <PageHeader icon={Kanban} title="Scrum Hub" subtitle="Sprint delivery, board and velocity" />
-
-      <section className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <MotionCard delay={0.05} fillChild><SprintProgress sprint={data.sprint} /></MotionCard>
-        <MotionCard delay={0.1}>
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <p className="section-title">Velocity Trend</p>
-            <div className="mt-4">
-              <AreaChartPremium data={velocity} color={colors.secondary} height={200} showAxis showGrid />
+      <PageHeader icon={Kanban} title="Tableau des initiatives"
+        subtitle="Chaque carte suit le statut enregistré dans le portefeuille. Sélectionnez une carte pour ouvrir sa fiche."
+        actions={canEdit ? <Link className="rounded-full bg-[var(--primary)] px-4 py-2 text-sm text-white" href="/dashboard/projects?new=1">Créer une initiative</Link> : undefined} />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {board.map(({ status, title, items }) => (
+          <section key={status} className="glass-panel-strong min-w-0 rounded-3xl p-4">
+            <div className="flex items-center justify-between gap-1">
+              <h2 className="text-sm font-bold">{title}</h2>
+              <span className="rounded-full bg-[var(--bg-surface-strong)] px-2 py-1 text-xs">{items.length}</span>
             </div>
-          </div>
-        </MotionCard>
-      </section>
-
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Object.entries(board).map(([col, items], i) => (
-          <MotionCard key={col} delay={0.1 + i * 0.05} className="glass-panel-strong rounded-3xl p-5">
-            <div className="flex items-center justify-between">
-              <p className="section-title">{col}</p>
-              <span className="text-[10px] font-bold text-[var(--text-muted)]">{items.length}</span>
-            </div>
-            <div className="mt-3 space-y-2">
+            <div className="mt-4 space-y-3">
               {items.map((item) => (
-                <div key={item} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-xs text-[var(--text-secondary)]">
-                  {item}
-                </div>
+                <Link key={item.id} href={projectLink(item.id)} className="block break-words rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs hover:border-[var(--primary)]">
+                  <strong>{item.name}</strong>
+                  <p className="mt-2 text-[var(--text-secondary)]">{item.owner}</p>
+                  <p className="mt-2 text-[var(--text-muted)]">{displayDate(item.dueDate)}</p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
+                      <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${item.progress}%` }} />
+                    </div>
+                    <span>{item.progress} %</span>
+                  </div>
+                </Link>
               ))}
             </div>
-          </MotionCard>
+          </section>
         ))}
       </section>
     </div>

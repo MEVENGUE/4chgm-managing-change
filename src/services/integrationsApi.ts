@@ -1,5 +1,4 @@
-import { apiDelete, apiGet, apiPost, isApiEnabled } from '@/lib/apiClient'
-import { getAccessToken } from '@/services/auth/tokenService'
+import { apiDelete, apiGet, isApiEnabled } from '@/lib/apiClient'
 
 export type ApiIntegration = {
   id: string
@@ -9,40 +8,23 @@ export type ApiIntegration = {
   lastSync: string | null
 }
 
-export async function fetchIntegrationsFromApi(): Promise<ApiIntegration[] | null> {
-  if (!isApiEnabled() || !getAccessToken()) return null
-  try {
-    return await apiGet<ApiIntegration[]>('/api/v1/integrations')
-  } catch {
-    return null
-  }
+const route = '/api/v1/integrations'
+
+// Le serveur actuel ne propose qu’un catalogue en production et des
+// connecteurs simulés en développement. Aucun OAuth n’est lancé depuis cette vue.
+export async function fetchIntegrationsFromApi(): Promise<ApiIntegration[]> {
+  if (!isApiEnabled()) throw new Error('API non configurée.')
+  const list = await apiGet<ApiIntegration[]>(route)
+  if (!Array.isArray(list) || list.some((row) =>
+    !row || !row.id || typeof row.id !== 'string' || typeof row.provider !== 'string' ||
+    !/^[a-zA-Z0-9_-]+$/.test(row.provider) || typeof row.status !== 'string' ||
+    !Number.isSafeInteger(row.records) || row.records < 0 ||
+    (row.lastSync !== null && typeof row.lastSync !== 'string')
+  )) throw new Error('Catalogue invalide.')
+  return list
 }
 
-export async function connectIntegration(provider: string): Promise<{ ok: boolean } | null> {
-  if (!isApiEnabled() || !getAccessToken()) return null
-  try {
-    await apiPost(`/api/v1/integrations/${provider}/demo-connect`)
-    return { ok: true }
-  } catch {
-    return null
-  }
-}
-
-export async function syncIntegration(provider: string) {
-  if (!isApiEnabled() || !getAccessToken()) return null
-  try {
-    return await apiPost(`/api/v1/integrations/${provider}/sync`)
-  } catch {
-    return null
-  }
-}
-
-export async function disconnectIntegration(provider: string) {
-  if (!isApiEnabled() || !getAccessToken()) return false
-  try {
-    await apiDelete(`/api/v1/integrations/${provider}`)
-    return true
-  } catch {
-    return false
-  }
+export function disconnectIntegration(provider: string) {
+  if (!isApiEnabled() || !/^[a-zA-Z0-9_-]+$/.test(provider)) throw new Error('Connecteur non disponible.')
+  return apiDelete(`${route}/${encodeURIComponent(provider)}`)
 }

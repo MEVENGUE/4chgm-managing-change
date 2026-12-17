@@ -1,5 +1,6 @@
 'use client'
 
+import { useAuth } from '@/providers/AuthProvider'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { Sparkles, ArrowRight } from 'lucide-react'
@@ -7,9 +8,10 @@ import { useOrganization } from '@/providers/OrganizationProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
 
 export default function OnboardingBanner() {
-  const { ready, organization } = useOrganization()
+  const { session } = useAuth()
+  const { ready, organization, error } = useOrganization()
   const { t } = useTranslation()
-  if (!ready || organization.onboarded) return null
+  if (!ready || error || (session?.mode === 'api' && session.user.accessRole !== 'owner') || organization.onboarded) return null
 
   return (
     <motion.div

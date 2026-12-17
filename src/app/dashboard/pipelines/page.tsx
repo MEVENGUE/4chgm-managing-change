@@ -1,148 +1,228 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Workflow, Check, Loader2, Circle, AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { RefreshCw, Workflow } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import { useTranslation } from '@/i18n/I18nProvider'
-import { PIPELINES, SAMPLE_MAPPING, CANONICAL_FIELDS, type StageStatus, type FieldMapping } from '@/services/pipelines'
+import DataProcessingConsent from '@/components/legal/DataProcessingConsent'
+import { useAuth } from '@/providers/AuthProvider'
+import { isApiEnabled } from '@/lib/apiClient'
+import { hasDataConsent } from '@/lib/dataPolicy'
+import { CONNECTORS } from '@/services/connectors'
+import { listDemoIntegrations } from '@/services/integrationsStore'
+import type { ApiIntegration } from '@/services/integrationsApi'
+import {
+  CANONICAL_FIELDS, SAMPLE_MAPPING, canRetry, fetchJobs, formatTimestamp, retryJob, type Job,
+} from '@/services/pipelines'
 
-const STAGE_ICON: Record<StageStatus, typeof Check> = {
-  done: Check,
-  active: Loader2,
-  pending: Circle,
-  error: AlertTriangle,
-}
-const STAGE_COLOR: Record<StageStatus, string> = {
-  done: 'var(--success)',
-  active: 'var(--info)',
-  pending: 'var(--text-muted)',
-  error: 'var(--danger)',
-}
+const pill = 'rounded-full border border-[var(--border-medium)] px-3 py-1.5 text-xs font-medium hover:border-[var(--primary)] disabled:opacity-50'
 
-function StageStrip({ stages }: { stages: { name: string; status: StageStatus }[] }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {stages.map((s, i) => {
-        const Icon = STAGE_ICON[s.status]
-        const color = STAGE_COLOR[s.status]
-        return (
-          <div key={s.name} className="flex flex-1 items-center gap-1.5">
-            <div className="flex flex-1 flex-col items-center gap-1">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border" style={{ borderColor: color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
-                <Icon className={`h-3.5 w-3.5 ${s.status === 'active' ? 'animate-spin' : ''}`} style={{ color }} />
-              </span>
-              <span className="text-[9px] text-[var(--text-muted)]">{s.name}</span>
-            </div>
-            {i < stages.length - 1 && <div className="mb-4 h-px flex-1" style={{ background: 'var(--border-subtle)' }} />}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-export default function PipelinesPage() {
-  const { t } = useTranslation()
-  const [mapping, setMapping] = useState<FieldMapping[]>(SAMPLE_MAPPING)
-
-  const updateTarget = (id: string, target: string) =>
-    setMapping((m) => m.map((row) => (row.id === id ? { ...row, target } : row)))
-
-  const totalRecords = PIPELINES.reduce((s, p) => s + p.records, 0)
-  const running = PIPELINES.filter((p) => p.status === 'running').length
-
-  const stats = [
-    { label: 'Active Pipelines', value: PIPELINES.length },
-    { label: 'Running Now', value: running },
-    { label: 'Records / day', value: totalRecords.toLocaleString() },
-  ]
+function DemoPipelines() {
+  const [rows, setRows] = useState<ApiIntegration[] | null>(null)
+  const [error, setError] = useState(false)
+  const [mapping, setMapping] = useState(SAMPLE_MAPPING)
+  useEffect(() => {
+    try {
+      setRows(listDemoIntegrations().filter((row) => row.status === 'connected'))
+    } catch {
+      setError(true)
+    }
+  }, [])
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={Workflow} title={t('nav.pipelines')} subtitle={t('pipelines.subtitle')} />
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.label} className="glass-panel-strong rounded-3xl p-5">
-            <p className="kpi-label">{s.label}</p>
-            <p className="kpi-value mt-2">{s.value}</p>
+      <PageHeader icon={Workflow} title="Simulations locales"
+        subtitle="Démonstration · aucun import ni traitement serveur."
+        actions={<Link href="/dashboard/integrations" className={pill}>Choisir un connecteur →</Link>} />
+      <section className="glass-panel-strong space-y-3 rounded-3xl p-5">
+        <h2 className="section-title">Connecteurs de démonstration</h2>
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">Stockage local inaccessible.</p>}
+        {rows?.length === 0 && <p className="text-sm text-[var(--text-secondary)]">Activez une simulation dans les intégrations pour suivre les essais ici.</p>}
+        {rows?.map((row) => (
+          <div className="flex flex-wrap justify-between gap-3 rounded-xl bg-[var(--bg-surface)] p-3 text-xs" key={row.id}>
+            <strong>{CONNECTORS.find((c) => c.id === row.provider)?.name}</strong>
+            <span>Essais · {row.records}</span>
+            <span>Dernier essai · {formatTimestamp(row.lastSync)}</span>
           </div>
         ))}
       </section>
-
-      <section className="space-y-4">
-        {PIPELINES.map((p, i) => (
-          <motion.div
-            key={p.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-            className="glass-panel-strong rounded-3xl p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl text-xs font-bold text-white" style={{ background: `linear-gradient(135deg, ${p.accent}, color-mix(in srgb, ${p.accent} 55%, #000))` }}>
-                  {p.source.slice(0, 2)}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">{p.source}</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">{p.schedule} · last run {p.lastRun}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] text-[var(--text-muted)]">{p.records.toLocaleString()} records</span>
-                <span
-                  className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold"
-                  style={{
-                    color: p.status === 'attention' ? 'var(--danger)' : p.status === 'running' ? 'var(--info)' : 'var(--success)',
-                    background: `color-mix(in srgb, ${p.status === 'attention' ? 'var(--danger)' : p.status === 'running' ? 'var(--info)' : 'var(--success)'} 12%, transparent)`,
-                  }}
-                >
-                  <RefreshCw className={`h-3 w-3 ${p.status === 'running' ? 'animate-spin' : ''}`} />
-                  {p.status}
-                </span>
-              </div>
-            </div>
-            <div className="mt-5">
-              <StageStrip stages={p.stages} />
-            </div>
-          </motion.div>
-        ))}
-      </section>
-
-      <section className="glass-panel-strong rounded-3xl p-6">
-        <div className="flex items-center gap-2">
-          <p className="section-title">Field Mapping</p>
-          <span className="pill ml-1">Jira → 4CHGM</span>
+      <section className="glass-panel-strong rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="section-title">Exemple de correspondance · Jira</h2>
+          <button className={pill} onClick={() => setMapping(SAMPLE_MAPPING)}>Réinitialiser</button>
         </div>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">Map source fields to the canonical 4CHGM data model. Changes apply on next sync.</p>
-
-        <div className="mt-4 space-y-2">
-          <div className="grid grid-cols-[1fr_1fr_auto_1fr] items-center gap-3 px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            <span>Source field</span>
-            <span>Sample value</span>
-            <span />
-            <span>{t('pipelines.canonicalField')}</span>
-          </div>
+        <p className="mt-2 text-xs text-[var(--text-muted)]">Cet aperçu est temporaire. Aucun changement ne sera appliqué à vos données.</p>
+        <div className="mt-4 space-y-3">
           {mapping.map((row) => (
-            <div key={row.id} className="grid grid-cols-[1fr_1fr_auto_1fr] items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
-              <code className="truncate text-xs text-[var(--text-secondary)]">{row.source}</code>
-              <span className="truncate text-xs text-[var(--text-muted)]">{row.sample}</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <select
-                value={row.target}
-                onChange={(e) => updateTarget(row.id, e.target.value)}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-strong)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]"
-              >
-                {CANONICAL_FIELDS.map((f) => (
-                  <option key={f} value={f}>{f}</option>
-                ))}
+            <label key={row.id} className="grid gap-2 rounded-xl bg-[var(--bg-surface)] p-3 text-xs sm:grid-cols-3 sm:items-center">
+              <code>{row.source}</code><span>{row.sample}</span>
+              <select className="rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface-strong)] p-2"
+                value={row.target} onChange={(event) => {
+                  const target = event.target.value
+                  setMapping((prev) => prev.map((value) => value.id === row.id ? { ...value, target } : value))
+                }}>
+                {CANONICAL_FIELDS.map((field) => <option key={field} value={field}>{field}</option>)}
               </select>
-            </div>
+            </label>
           ))}
         </div>
       </section>
     </div>
   )
+}
+
+const labels = {
+  pending: 'En attente',
+  processing: 'En traitement',
+  parsed: 'Texte extrait',
+  indexed: 'Indexé',
+  failed: 'Échec',
+}
+
+function running(job: Job) {
+  return job.status === 'pending' || job.status === 'processing'
+}
+
+function DocumentJobs({ canEdit }: { canEdit: boolean }) {
+  const [jobs, setJobs] = useState<Job[] | null>(null)
+  const [revision, setRevision] = useState(0)
+  const [polls, setPolls] = useState(0)
+  const [busy, setBusy] = useState(true)
+  const [retrying, setRetrying] = useState<string | null>(null)
+  const [approval, setApproval] = useState<Job | null>(null)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('')
+  const [query, setQuery] = useState('')
+  const active = jobs?.some(running)
+  const locked = busy || !!retrying
+
+  useEffect(() => {
+    let current = true
+    setBusy(true)
+    setError('')
+    fetchJobs().then((items) => {
+      if (current) setJobs(items)
+    }).catch(() => {
+      if (current) {
+        setJobs(null)
+        setError('Impossible de charger les traitements de cet espace. Réessayez.')
+      }
+    }).finally(() => {
+      if (current) setBusy(false)
+    })
+    return () => { current = false }
+  }, [revision, polls])
+
+  useEffect(() => {
+    if (!active || locked || approval || error || polls >= 6) return
+    const handle = window.setTimeout(() => setPolls((n) => n + 1), 10_000)
+    return () => window.clearTimeout(handle)
+  }, [active, locked, approval, error, polls])
+
+  async function retry(job: Job) {
+    if (locked || !canEdit || !canRetry(job)) return
+    if (!hasDataConsent()) {
+      setApproval(job)
+      return
+    }
+    setApproval(null)
+    setError('')
+    setRetrying(job.id)
+    try {
+      const updated = await retryJob(job)
+      setJobs((items) => items?.map((item) => item.id === job.id ? updated : item) ?? null)
+      if (updated.status === 'failed') setError('Nouvel échec. Vérifiez le contenu et le format du document avant de réessayer.')
+    } catch {
+      setError('Relance non confirmée. Actualisez la liste pour connaître le dernier état.')
+    } finally {
+      setRetrying(null)
+    }
+  }
+
+  const visible = jobs?.filter((item) => (!filter || item.status === filter)
+    && item.file_name.toLowerCase().includes(query.trim().toLowerCase()))
+  return (
+    <div className="space-y-6">
+      <PageHeader icon={Workflow} title="Traitements documentaires"
+        subtitle="Import, extraction du texte et indexation des documents de votre espace."
+        actions={<button disabled={locked} onClick={() => { setApproval(null); setPolls(0); setRevision((n) => n + 1) }}
+          className={pill + ' flex items-center gap-2'}>
+          <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} /> Actualiser
+        </button>} />
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+      {busy && <p role="status" className="text-xs text-[var(--text-secondary)]">Actualisation des traitements…</p>}
+      {jobs && (
+        <>
+          <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              ['En attente ou en cours', jobs.filter(running).length],
+              ['Texte extrait seul', jobs.filter((j) => j.status === 'parsed').length],
+              ['Indexés', jobs.filter((j) => j.status === 'indexed').length],
+              ['En échec', jobs.filter((j) => j.status === 'failed').length],
+            ].map(([label, count]) => (
+              <div key={label} className="glass-panel-strong rounded-3xl p-5">
+                <p className="kpi-label">{label}</p>
+                <p className="kpi-value mt-2">{count}</p>
+              </div>
+            ))}
+          </section>
+
+          {active && <p className="text-xs text-[var(--text-secondary)]">{polls >= 6
+            ? 'Suivi automatique suspendu. Actualisez pour suivre les traitements plus longs.'
+            : 'Suivi automatique toutes les 10 secondes pendant une minute.'}</p>}
+
+          {approval && canEdit && (
+            <section className="glass-panel-strong space-y-3 rounded-3xl p-5">
+              <h2 className="section-title">Relancer le traitement de {approval.file_name} ?</h2>
+              <p className="text-xs">Une fois le consentement enregistré, le traitement sera relancé sur ce document.</p>
+              <DataProcessingConsent onAccepted={() => { void retry(approval) }} />
+              <button onClick={() => setApproval(null)} className={pill}>Annuler</button>
+            </section>
+          )}
+
+          <section aria-busy={locked} className="glass-panel-strong space-y-4 rounded-3xl p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="section-title mr-auto">Fichiers · {visible?.length} / {jobs.length}</h2>
+              <input aria-label="Rechercher un fichier" className="max-w-full rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-2 text-xs"
+                type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom du fichier" />
+              <select aria-label="État du traitement" value={filter} onChange={(e) => setFilter(e.target.value)}
+                className="rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-2 text-xs">
+                <option value="">Tous les états</option>
+                {Object.entries(labels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+              <Link className={pill} href="/dashboard/knowledge">Documents →</Link>
+            </div>
+
+            {!visible?.length && <p className="py-6 text-center text-sm text-[var(--text-muted)]">
+              {jobs.length ? 'Aucun résultat pour cette sélection.' : 'Aucun document enregistré dans cet espace.'}
+            </p>}
+            {visible?.map((job) => (
+              <article key={job.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                <div className="min-w-0 flex-1 basis-52">
+                  <h3 className="break-words font-bold">{job.file_name}</h3>
+                  <p className="mt-1 text-[var(--text-muted)]">{job.source_type} · {formatTimestamp(job.created_at)}</p>
+                  {job.status === 'parsed' && <p className="mt-1 text-[var(--text-secondary)]">Recherche par mots-clés disponible. Indexation vectorielle indisponible.</p>}
+                  {job.issue === 'parse_failed' && <p className="mt-1 text-[var(--danger)]">Aucun texte exploitable. Vérifiez le fichier.</p>}
+                </div>
+                <span style={{ color: job.status === 'failed' ? 'var(--danger)' : job.status === 'indexed' ? 'var(--success)' : 'var(--text-secondary)' }}>
+                  {Object.prototype.hasOwnProperty.call(labels, job.status) ? labels[job.status] : 'État inconnu'}
+                </span>
+                {canEdit && canRetry(job) && <button className={pill} disabled={locked || !!approval} onClick={() => retry(job)}>
+                  {retrying === job.id ? 'Relance en cours…' : 'Relancer le traitement'}
+                </button>}
+              </article>
+            ))}
+          </section>
+        </>
+      )}
+    </div>
+  )
+}
+
+export default function PipelinesPage() {
+  const { user } = useAuth()
+  if (!user) return null
+  return isApiEnabled()
+    ? <DocumentJobs key={user.id} canEdit={user.accessRole === 'owner' || user.accessRole === 'editor'} />
+    : <DemoPipelines key={user.id} />
 }

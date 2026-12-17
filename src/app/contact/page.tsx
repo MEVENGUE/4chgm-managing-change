@@ -28,6 +28,10 @@ export default function ContactPage() {
         body: JSON.stringify({ name, email, inquiryType, message }),
       })
       const data = await res.json()
+      if (res.status === 503) {
+        setError('The contact form is unavailable. Please use the email link on this page.')
+        return
+      }
       if (!data.ok) throw new Error(data.error ?? 'Failed')
       setSuccess(true)
     } catch {
@@ -46,11 +50,10 @@ export default function ContactPage() {
           </span>
           <h1 className="mt-6 text-3xl font-bold tracking-tight">Contact 4CHGM</h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-            Enterprise demos, partnerships, recruitment, or technical questions — we respond within 48 hours.
+            Enterprise demos, partnerships, recruitment, or technical questions.
           </p>
           <div className="mt-8 space-y-3 text-xs text-[var(--text-secondary)]">
-            <p>📧 mevengueengofranck@gmail.com</p>
-            <p>Available for alternance, stage, and technical collaborations.</p>
+            <a className="underline" href="mailto:mevengueengofranck@gmail.com">mevengueengofranck@gmail.com</a>
           </div>
         </motion.div>
 
@@ -64,7 +67,7 @@ export default function ContactPage() {
               </motion.div>
             ) : (
               <motion.form key="form" onSubmit={handleSubmit} className="space-y-4">
-                <AuthInput label="Name" value={name} onChange={setName} />
+                <AuthInput required label="Name" value={name} onChange={setName} />
                 <AuthInput label="Email" type="email" value={email} onChange={setEmail} />
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-[var(--text-secondary)]">Inquiry type</label>
@@ -78,7 +81,7 @@ export default function ContactPage() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-[var(--text-secondary)]">Message</label>
-                  <textarea
+                  <textarea maxLength={5000} required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     rows={5}

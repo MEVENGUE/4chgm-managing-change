@@ -1,81 +1,62 @@
 'use client'
 
-import SprintProgress from '@/components/dashboard/SprintProgress'
-import DevOpsPipeline from '@/components/dashboard/DevOpsPipeline'
+import Link from 'next/link'
+import type { PortfolioDashboard } from '@/lib/portfolioDashboard'
+import { displayDate, openDependencies, overdue, projectLink, statuses } from '@/lib/portfolioDerived'
+import KpiCard from '@/components/dashboard/KpiCard'
 import InsightFeed from '@/components/dashboard/InsightFeed'
-import MotionCard from '@/components/motion/MotionCard'
-import AreaChartPremium from '@/components/charts/AreaChartPremium'
-import { useChartColors } from '@/components/charts/useChartColors'
-import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
-import { deriveDeploySeries, deriveDevOpsMetrics, deriveVelocitySeries } from '@/lib/portfolioDerived'
-import type { DashboardData } from '@/types/dashboard'
 
-const SEV = { high: 'var(--danger)', medium: 'var(--warning)', low: 'var(--info)' }
-
-export default function EngineeringView({ data }: { data: DashboardData }) {
-  const colors = useChartColors()
-  const { initiatives, intel } = usePortfolioDashboard()
-  const metrics = deriveDevOpsMetrics(initiatives).map((m, i) => ({
-    ...m,
-    tone: ['var(--success)', 'var(--secondary)', 'var(--warning)', 'var(--primary)'][i],
-  }))
-  const deploys = deriveDeploySeries(initiatives)
-  const velocity = deriveVelocitySeries(initiatives)
-  const incidents = intel.risks.topRisks.slice(0, 3).map((r, i) => ({
-    id: String(i),
-    title: `${r.name} · risk ${r.score}`,
-    sev: r.score >= 70 ? 'high' : r.score >= 50 ? 'medium' : 'low',
-    time: `${(i + 1) * 20}m ago`,
-  }))
-
+export default function EngineeringView({ data }: { data: PortfolioDashboard }) {
+  const { initiatives, overview } = data
+  const dependencies = openDependencies(initiatives)
+  const open = initiatives
+    .filter((item) => item.status !== 'completed')
+    .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
   return (
-    <div className="space-y-5 md:space-y-6">
-      <section className="grid auto-rows-fr grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-        {metrics.map((m, i) => (
-          <MotionCard key={m.label} delay={i * 0.05} fill className="glass-panel-strong rounded-3xl p-5">
-            <p className="kpi-label">{m.label}</p>
-            <p className="kpi-value mt-2" style={{ color: m.tone }}>{m.value}</p>
-          </MotionCard>
-        ))}
+    <div className="space-y-5">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard title="Ouvertes" value={open.length} />
+        <KpiCard title="En pause" value={overview.paused} />
+        <KpiCard title="Échéances dépassées" value={overview.late} />
+        <KpiCard title="Avec prérequis ouverts" value={dependencies.length} />
       </section>
-
-      <section className="grid gap-5 md:gap-6 lg:grid-cols-12 lg:items-start">
-        <MotionCard delay={0.2} fillChild className="lg:col-span-7"><DevOpsPipeline stages={data.pipeline} /></MotionCard>
-        <MotionCard delay={0.25} fillChild className="lg:col-span-5"><SprintProgress sprint={data.sprint} /></MotionCard>
-      </section>
-
-      <section className="grid gap-5 md:gap-6 lg:grid-cols-2">
-        <MotionCard delay={0.3}>
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <p className="section-title">Deployments (7d)</p>
-            <div className="mt-4"><AreaChartPremium data={deploys} color={colors.success} height={220} showAxis showGrid /></div>
-          </div>
-        </MotionCard>
-        <MotionCard delay={0.35}>
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <p className="section-title">Velocity Trend</p>
-            <div className="mt-4"><AreaChartPremium data={velocity} color={colors.secondary} height={220} showAxis showGrid /></div>
-          </div>
-        </MotionCard>
-      </section>
-
-      <section className="grid gap-5 md:gap-6 lg:grid-cols-2">
-        <MotionCard delay={0.4} fillChild><InsightFeed title="Engineering Signals" /></MotionCard>
-        <MotionCard delay={0.45}>
-          <div className="glass-panel-strong rounded-3xl p-6">
-            <p className="section-title">Active Incidents</p>
-            <div className="mt-4 space-y-2.5">
-              {(incidents.length ? incidents : [{ id: '0', title: 'No critical incidents', sev: 'low', time: 'now' }]).map((inc) => (
-                <div key={inc.id} className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
-                  <span className="h-2 w-2 rounded-full" style={{ background: SEV[inc.sev as keyof typeof SEV] }} />
-                  <span className="flex-1 text-xs text-[var(--text-secondary)]">{inc.title}</span>
-                  <span className="text-[10px] text-[var(--text-muted)]">{inc.time}</span>
+      <section className="grid gap-5 lg:grid-cols-2">
+        <div className="glass-panel-strong rounded-3xl p-6">
+          <h2 className="section-title">Échéances de livraison</h2>
+          <div className="mt-4 max-h-96 space-y-3 overflow-auto">
+            {!open.length && <p className="text-sm text-[var(--text-muted)]">Aucune livraison en attente.</p>}
+            {open.map((item) => (
+              <Link key={item.id} href={projectLink(item.id)} className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-surface)] p-3 text-xs hover:bg-[var(--bg-surface-hover)]">
+                <div className="min-w-0">
+                  <p className="break-words font-bold">{item.name}</p>
+                  <span className="text-[var(--text-muted)]">{item.owner} · {statuses[item.status]}</span>
                 </div>
-              ))}
-            </div>
+                <span className="shrink-0 text-right" style={{ color: overdue(item) ? 'var(--danger)' : undefined }}>
+                  {overdue(item) && <>En retard<br /></>}{displayDate(item.dueDate)}
+                </span>
+              </Link>
+            ))}
           </div>
-        </MotionCard>
+        </div>
+        <div className="glass-panel-strong rounded-3xl p-6">
+          <h2 className="section-title">Dépendances à vérifier</h2>
+          <div className="mt-4 max-h-96 space-y-4 overflow-auto text-xs">
+            {!dependencies.length && <p className="text-[var(--text-muted)]">Aucun prérequis ouvert enregistré.</p>}
+            {dependencies.map(({ item, pending }) => (
+              <div key={item.id}>
+                <Link href={projectLink(item.id)} className="font-bold hover:underline">{item.name}</Link>
+                <ul className="mt-1 space-y-2 border-l border-[var(--border-medium)] pl-3 text-[var(--text-secondary)]">
+                  {pending.map((dep, i) => <li key={dep?.id ?? i}>{dep
+                    ? <Link href={projectLink(dep.id)} className="hover:underline">{dep.name} · {statuses[dep.status]} · {dep.progress} %</Link>
+                    : 'Référence introuvable'}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
+      <p className="text-xs text-[var(--text-secondary)]">Les dates proviennent des initiatives. Les événements de déploiement et les incidents de production ne sont pas collectés ici.</p>
+      <InsightFeed title="Alertes du portefeuille" limit={4} />
     </div>
   )
 }

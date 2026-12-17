@@ -1,25 +1,61 @@
-from pydantic import BaseModel, Field
+from datetime import date
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Score = Annotated[int, Field(ge=0, le=100, strict=True)]
+Amount = Annotated[float, Field(ge=0, le=1e12, allow_inf_nan=False, strict=True)]
+Label = Annotated[str, Field(min_length=1, max_length=64)]
+Labels = Annotated[list[Label], Field(max_length=40)]
 
 
 class ProjectCreate(BaseModel):
-    title: str
-    description: str = ""
-    status: str = "planning"
-    risk_score: int = 0
-    impact_score: int = 0
-    health_score: int = 0
-    budget_planned: float = 0
-    budget_spent: float = 0
-    progress: int = 0
-    owner: str = ""
-    phase: str = "Discovery"
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=255)
+    description: str = Field(default="", max_length=10000)
+    status: Literal["planning", "on-track", "at-risk", "completed", "on-hold"] = "planning"
+    risk_score: Score = 0
+    impact_score: Score = 0
+    health_score: Score = 0
+    budget_planned: Amount = 0
+    budget_spent: Amount = 0
+    progress: Score = 0
+    owner: str = Field(default="", max_length=128)
+    phase: Label = "Discovery"
     start_date: str = ""
     due_date: str = ""
-    tags: list[str] = Field(default_factory=list)
-    dependencies: list[str] = Field(default_factory=list)
+    tags: Labels = Field(default_factory=list)
+    dependencies: list[Label] = Field(default_factory=list, max_length=200)
+
+    @model_validator(mode="after")
+    def check_fields(self):
+        for day in (self.start_date, self.due_date):
+            if day and date.fromisoformat(day).isoformat() != day:
+                raise ValueError("Format de date invalide")
+        if self.start_date and self.due_date and self.due_date < self.start_date:
+            raise ValueError("Échéance antérieure à la date de début")
+        if len(set(self.dependencies)) != len(self.dependencies):
+            raise ValueError("Dépendance dupliquée")
+        return self
+
+
+class OrganizationSetup(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=2, max_length=255)
+    industry: str = Field(min_length=1, max_length=128)
+    size: Label
+    departments: Labels
+    tools: Labels
+    cloud: Labels
+    methodology: Label
+    goals: Labels
+    maturityScore: Score
 
 
 class ProjectUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     title: str | None = None
     description: str | None = None
     status: str | None = None
@@ -38,6 +74,7 @@ class ProjectUpdate(BaseModel):
 
 
 class ProjectResponse(BaseModel):
+    version: int
     id: str
     workspace_id: str
     name: str

@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import type { WorkspaceView } from '@/lib/workspaces'
@@ -16,10 +15,9 @@ import ExecutiveView from '@/components/dashboard/views/ExecutiveView'
 import EngineeringView from '@/components/dashboard/views/EngineeringView'
 import TransformationView from '@/components/dashboard/views/TransformationView'
 import FinanceView from '@/components/dashboard/views/FinanceView'
+import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
 import { useProjects } from '@/providers/ProjectsProvider'
-import { buildDashboardFromPortfolio } from '@/lib/portfolioDashboard'
-import { getAllSources, KNOWLEDGE_UPDATED_EVENT } from '@/services/knowledge'
-import type { DashboardData } from '@/types/dashboard'
+import Link from 'next/link'
 import { GenerateReportButton } from '@/components/reports/ExecutiveReportModal'
 import DashboardCustomizeBar from '@/components/dashboard/DashboardCustomizeBar'
 
@@ -70,25 +68,21 @@ function ViewHeader() {
 
 export default function DashboardPage() {
   const { activeWorkspace } = useOrganization()
-  const { initiatives, ready: projectsReady } = useProjects()
-  const [knowledgeTick, setKnowledgeTick] = useState(0)
-
-  useEffect(() => {
-    const refresh = () => setKnowledgeTick((n) => n + 1)
-    window.addEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
-    return () => window.removeEventListener(KNOWLEDGE_UPDATED_EVENT, refresh)
-  }, [])
-
-  const data: DashboardData | null = useMemo(() => {
-    if (!projectsReady) return null
-    return buildDashboardFromPortfolio(initiatives, getAllSources())
-  }, [initiatives, projectsReady, knowledgeTick])
-
-  if (!data) return <DashboardSkeleton />
-
+  const { data, ready } = usePortfolioDashboard()
+  const { canEdit } = useProjects()
+  if (!ready) return <DashboardSkeleton />
   return (
     <div className="space-y-6">
       <ViewHeader />
+      {!data.initiatives.length && (
+        <div className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+          <div>
+            <h2 className="section-title">Aucune initiative dans ce portefeuille</h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">Les indicateurs apparaîtront dès la première initiative enregistrée.</p>
+          </div>
+          {canEdit && <Link href="/dashboard/projects?new=1" className="rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Créer une initiative</Link>}
+        </div>
+      )}
       {activeWorkspace.view === 'executive' && <ExecutiveView data={data} />}
       {activeWorkspace.view === 'engineering' && <EngineeringView data={data} />}
       {activeWorkspace.view === 'transformation' && <TransformationView data={data} />}

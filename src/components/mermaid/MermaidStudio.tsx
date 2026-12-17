@@ -7,6 +7,8 @@ import { useProjects } from '@/providers/ProjectsProvider'
 import { MERMAID_TEMPLATES } from '@/lib/mermaidTemplates'
 import { generateMermaid, explainMermaid, mermaidFromInitiatives, AI_PROMPT_SUGGESTIONS } from '@/lib/mermaidAI'
 import { generateMermaidWithApi } from '@/services/aiApi'
+import DataProcessingConsent from '@/components/legal/DataProcessingConsent'
+import { hasDataConsent } from '@/lib/dataPolicy'
 import { isApiEnabled } from '@/lib/apiClient'
 
 let renderSeq = 0
@@ -40,7 +42,7 @@ export default function MermaidStudio() {
         const mermaid = (await import('mermaid')).default
         mermaid.initialize({
           startOnLoad: false,
-          securityLevel: 'loose',
+          securityLevel: 'strict',
           theme: theme === 'light' ? 'default' : 'dark',
           themeVariables: {
             fontFamily: 'Inter, system-ui, sans-serif',
@@ -99,13 +101,24 @@ export default function MermaidStudio() {
     setExplanation(null)
     const ctx = initiatives.map((i) => `${i.name} (${i.status}, ${i.progress}%)`).join('; ')
     if (isApiEnabled()) {
-      const api = await generateMermaidWithApi(text, ctx)
-      if (api?.code) {
+      try {
+        if (!hasDataConsent()) {
+          setNote('Confirmez le traitement des données avant de générer un diagramme.')
+          return
+        }
+        const api = await generateMermaidWithApi(text, ctx)
+        if (!api?.code || api.mock) {
+          setNote('Service IA non configuré. Vous pouvez utiliser les modèles locaux.')
+          return
+        }
         setCode(api.code)
-        setNote(api.note + (api.mock ? ' (mode mock)' : ''))
+        setNote(api.note)
+      } catch (e) {
+        setNote(e instanceof Error ? e.message : 'Génération impossible.')
+      } finally {
         setGenerating(false)
-        return
       }
+      return
     }
     const { code: out, note: n } = generateMermaid(text, { initiatives })
     setCode(out)
@@ -257,7 +270,7 @@ export default function MermaidStudio() {
         <p className="section-title">Mermaid Studio</p>
         {toolbar}
       </div>
-      <div className="mt-4">{aiBar}</div>
+      <div className="mt-4 space-y-3">{isApiEnabled() && <DataProcessingConsent compact />}{aiBar}</div>
       {explanation && (
         <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs text-[var(--text-secondary)]">
           <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warning)]" /> <span>{explanation}</span>

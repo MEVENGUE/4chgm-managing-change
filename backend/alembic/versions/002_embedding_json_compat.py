@@ -18,6 +18,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     conn = op.get_bind()
+    if conn.dialect.name != "postgresql":
+        return
     row = conn.execute(
         sa.text(
             """
@@ -34,8 +36,10 @@ def upgrade() -> None:
         return
 
     if row[0] == "vector":
-        op.execute("ALTER TABLE document_chunks DROP COLUMN embedding")
-        op.add_column("document_chunks", sa.Column("embedding", sa.JSON(), nullable=True))
+        op.execute(
+            "ALTER TABLE document_chunks ALTER COLUMN embedding TYPE JSON "
+            "USING embedding::text::json"
+        )
 
 
 def downgrade() -> None:

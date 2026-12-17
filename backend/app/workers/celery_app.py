@@ -8,6 +8,7 @@ settings = get_settings()
 
 celery_app = Celery(
     "4chgm",
+    include=["app.workers.tasks"],
     broker=settings.celery_broker,
     backend=settings.celery_result_backend or settings.celery_broker,
 )
