@@ -24,6 +24,7 @@ export default function RisksPage() {
       <section className="grid gap-4 sm:grid-cols-3">
         {(Object.keys(bands) as Array<keyof typeof bands>).map((key) => (
           <button key={key} aria-pressed={filter === key} onClick={() => setFilter(filter === key ? null : key)}
+            style={{ borderTop: '3px solid ' + bands[key].color }}
             className="glass-panel-strong rounded-3xl p-5 text-left aria-pressed:ring-2 aria-pressed:ring-[var(--primary)]">
             <span className="kpi-label">{bands[key].label}</span>
             <span className="mt-2 block text-2xl font-bold" style={{ color: bands[key].color }}>{intel.risks[key]}</span>
@@ -37,12 +38,12 @@ export default function RisksPage() {
         </div>
         {!rows.length && <p className="mt-4 text-sm text-[var(--text-muted)]">Aucune initiative ouverte pour ce niveau.</p>}
         {rows.map((item) => (
-          <Link href={projectLink(item.id)} key={item.id} className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[var(--bg-surface)] p-4 text-xs hover:bg-[var(--bg-surface-hover)]">
+          <Link href={projectLink(item.id)} key={item.id} className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm hover:bg-[var(--bg-surface-hover)]">
             <div className="min-w-0">
               <strong className="break-words text-sm">{item.name} ↗</strong>
               <p className="mt-1 text-[var(--text-secondary)]">{item.owner} · {statuses[item.status]} · {displayDate(item.dueDate)}</p>
             </div>
-            <div className="flex gap-4 tabular-nums">
+            <div className="flex flex-wrap gap-3 text-xs tabular-nums">
               <strong style={{ color: bands[riskBand(item.riskScore)].color }}>Risque {item.riskScore}/100</strong>
               <span>Impact {item.impactScore}/100</span>
             </div>

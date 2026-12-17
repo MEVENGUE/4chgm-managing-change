@@ -14,11 +14,11 @@ export default function EngineeringView({ data }: { data: PortfolioDashboard }) 
     .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
   return (
     <div className="space-y-5">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard title="Ouvertes" value={open.length} />
-        <KpiCard title="En pause" value={overview.paused} />
-        <KpiCard title="Échéances dépassées" value={overview.late} />
-        <KpiCard title="Avec prérequis ouverts" value={dependencies.length} />
+      <section className="pf-metrics">
+        <KpiCard id="open" title="Ouvertes" value={open.length} />
+        <KpiCard id="paused" title="En pause" value={overview.paused} />
+        <KpiCard id="late" title="Échéances dépassées" value={overview.late} />
+        <KpiCard id="dependencies" title="Avec prérequis ouverts" value={dependencies.length} />
       </section>
       <section className="grid gap-5 lg:grid-cols-2">
         <div className="glass-panel-strong rounded-3xl p-6">

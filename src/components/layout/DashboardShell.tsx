@@ -1,28 +1,32 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { useProjects } from '@/providers/ProjectsProvider'
+import { CircleAlert, FlaskConical, LoaderCircle } from 'lucide-react'
 import { useOrganization } from '@/providers/OrganizationProvider'
-import { useAuth } from '@/providers/AuthProvider'
+import { useTranslation } from '@/i18n/I18nProvider'
 import { loadPreferences } from '@/services/preferences/preferencesService'
+import CookieConsent from '@/components/legal/CookieConsent'
 import Sidebar from '@/components/layout/Sidebar'
 import Topbar from '@/components/layout/Topbar'
 import CommandPalette from '@/components/layout/CommandPalette'
-import AmbientBackground from '@/components/layout/AmbientBackground'
 import OnboardingBanner from '@/components/layout/OnboardingBanner'
 import { ShellProvider } from '@/providers/ShellProvider'
 import { CopilotProvider } from '@/providers/CopilotProvider'
-import { ProjectsProvider } from '@/providers/ProjectsProvider'
+import { ProjectsProvider, useProjects } from '@/providers/ProjectsProvider'
 import { IntelligenceProvider } from '@/providers/IntelligenceProvider'
 import { DashboardLayoutProvider } from '@/providers/DashboardLayoutProvider'
 
 function Workspace({ children }: { children: React.ReactNode }) {
-  const { ready, error, reload, loading, mode, canEdit } = useProjects()
+  const { ready, error, reload, mode } = useProjects()
   const org = useOrganization()
   const path = usePathname()
-  const { session } = useAuth()
+  const { locale } = useTranslation()
+  const fr = locale === 'fr'
+  const main = useRef<HTMLElement>(null)
   const needsData = !['projects', 'settings', 'team', 'knowledge', 'integrations', 'pipelines'].includes(path.split('/')[2])
+
+  useEffect(() => { main.current?.scrollTo(0, 0) }, [path])
   useEffect(() => {
     const apply = () => {
       const prefs = loadPreferences()
@@ -37,54 +41,59 @@ function Workspace({ children }: { children: React.ReactNode }) {
       delete document.documentElement.dataset.motion
     }
   }, [])
+
   return (
-    <>
-      {mode === 'demo' ? (
-        <p className="mb-5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs">
-          Démonstration locale · Données d’exemple, enregistrées dans ce navigateur. Utilisez uniquement des données fictives.
+    <main id="wc-main" ref={main} tabIndex={-1} className="dashboard-main min-h-0 flex-1 overflow-y-auto">
+      {mode === 'demo' && (
+        <p className="wc-demo">
+          <FlaskConical size={15} aria-hidden />
+          <span>
+            <strong>{fr ? 'Démonstration locale' : 'Local demo'}</strong>
+            <span className="mx-2 opacity-60">·</span>
+            {fr ? 'Données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.'
+              : 'Data stays in this browser. Use fictional information only.'}
+          </span>
         </p>
-      ) : (
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-          <span>{org.organization.name || session?.organizationName}</span><span>·</span>
-          <span>{!canEdit ? 'Lecture seule' : session?.user.accessRole === 'owner' ? 'Propriétaire' : 'Éditeur'}</span>
-          <button onClick={reload} disabled={loading} className="ml-auto underline">Actualiser le portefeuille</button>
-        </div>
       )}
-      {org.error && <p className="mb-4 text-sm" role="alert">{org.error} <button className="underline" onClick={() => location.reload()}>Recharger</button></p>}
+      {org.error && (
+        <p className="wc-demo" role="alert">
+          <CircleAlert size={16} aria-hidden />{org.error}
+          <button className="underline" onClick={() => location.reload()}>{fr ? 'Recharger' : 'Reload'}</button>
+        </p>
+      )}
       <OnboardingBanner />
       {needsData && !ready ? (
-        <div role={error ? 'alert' : 'status'} className="glass-panel-strong rounded-2xl p-8">
-          {error || 'Chargement du portefeuille…'}
-          {error && <button className="ml-3 underline" onClick={reload}>Réessayer</button>}
+        <div role={error ? 'alert' : 'status'} className="glass-panel-strong flex flex-wrap items-center justify-center gap-3 rounded-2xl p-8 text-sm">
+          {!error && <LoaderCircle size={18} className="animate-spin text-[var(--primary)]" aria-hidden />}
+          {error || (fr ? 'Chargement du portefeuille…' : 'Loading portfolio…')}
+          {error && <button className="underline" onClick={reload}>{fr ? 'Réessayer' : 'Retry'}</button>}
         </div>
       ) : children}
-    </>
+      <CookieConsent inWorkspace />
+    </main>
   )
 }
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { locale } = useTranslation()
   return (
     <ShellProvider>
       <ProjectsProvider>
-      <IntelligenceProvider>
-      <DashboardLayoutProvider>
-      <CopilotProvider>
-      <div className="dashboard-layout relative flex h-screen min-h-screen w-full overflow-hidden text-[var(--text-primary)]">
-        <AmbientBackground variant="subtle" />
-        <Sidebar />
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-          <div className="relative z-50 shrink-0 overflow-visible">
-            <Topbar />
-          </div>
-          <main className="dashboard-main min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-            <Workspace>{children}</Workspace>
-          </main>
-        </div>
-        <CommandPalette />
-      </div>
-      </CopilotProvider>
-      </DashboardLayoutProvider>
-      </IntelligenceProvider>
+        <IntelligenceProvider>
+          <DashboardLayoutProvider>
+            <CopilotProvider>
+              <div className="dashboard-layout wc-shell">
+                <a href="#wc-main" className="wc-skip">{locale === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
+                <Sidebar />
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <Topbar />
+                  <Workspace>{children}</Workspace>
+                </div>
+                <CommandPalette />
+              </div>
+            </CopilotProvider>
+          </DashboardLayoutProvider>
+        </IntelligenceProvider>
       </ProjectsProvider>
     </ShellProvider>
   )

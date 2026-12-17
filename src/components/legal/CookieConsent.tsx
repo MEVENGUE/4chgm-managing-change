@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { BRAND } from '@/lib/brand'
 import { useTranslation } from '@/i18n/I18nProvider'
 
 const KEY = `${BRAND.storagePrefix}-cookies`
 
-export default function CookieConsent() {
+export default function CookieConsent({ inWorkspace = false }: { inWorkspace?: boolean }) {
+  const dashboard = usePathname().startsWith('/dashboard')
   const { t } = useTranslation()
   const [visible, setVisible] = useState(false)
 
@@ -25,6 +27,8 @@ export default function CookieConsent() {
     setVisible(false)
   }
 
+  // Keep the notice within the active scroll container.
+  if (dashboard !== inWorkspace) return null
   return (
     <AnimatePresence>
       {visible && (
@@ -32,17 +36,14 @@ export default function CookieConsent() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-xl"
+          className="cookie-notice" role="region" aria-label={t('legal.cookies')}
         >
-          <div className="glass-panel-strong flex flex-col gap-3 rounded-2xl border border-[var(--border-medium)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="site-bound flex flex-wrap items-center justify-between gap-3 py-3">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {t('legal.cookieBanner')}{' '}
               <Link href="/cookies" className="text-[var(--primary)] hover:underline">{t('legal.cookies')}</Link>
             </p>
             <div className="flex shrink-0 gap-2">
-              <Link href="/cookies" className="rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-medium)]">
-                {t('legal.manageCookies')}
-              </Link>
               <button onClick={accept} className="rounded-full bg-[var(--primary)] px-4 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90">
                 {t('legal.acceptCookies')}
               </button>

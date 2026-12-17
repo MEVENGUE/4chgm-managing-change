@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import * as auth from '@/services/auth'
 import { isApiEnabled } from '@/lib/apiClient'
 
@@ -23,7 +23,6 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 function AuthProviderInner({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const path = usePathname()
-  const params = useSearchParams()
   const protectedPage = /^\/(dashboard|onboarding)(\/|$)/.test(path)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -89,7 +88,7 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
 
   function go(next: auth.AuthSession, fallback: string) {
     publish(next)
-    const dest = params.get('redirect') ?? ''
+    const dest = new URLSearchParams(location.search).get('redirect') ?? ''
     router.replace(/^\/(dashboard|onboarding)([/?]|$)/.test(dest) && !dest.includes('\\') ? dest : fallback)
   }
 

@@ -1,4 +1,8 @@
 import '../styles/globals.css'
+import '../styles/site.css'
+import '../styles/workspace.css'
+import '../styles/portfolio.css'
+import '../styles/initiatives.css'
 import type { Metadata } from 'next'
 import { ThemeProvider } from '@/providers/ThemeProvider'
 import { OrganizationProvider } from '@/providers/OrganizationProvider'
@@ -7,15 +11,14 @@ import { AuthProvider } from '@/providers/AuthProvider'
 import CookieConsent from '@/components/legal/CookieConsent'
 
 export const metadata: Metadata = {
-  title: '4CHGM — Managing Change | AI-Powered Change Management Platform',
-  description:
-    '4CHGM is an AI-powered enterprise operating system for organizational transformation, strategic execution, agile delivery, analytics, and governance.',
+  title: '4CHGM — Managing Change',
+  description: 'Suivez vos initiatives, leurs budgets et les risques de votre transformation dans un espace partagé avec vos équipes.',
   icons: { icon: '/favicon.svg' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="fr" data-theme="light" suppressHydrationWarning>
       <body className="antialiased">
         <I18nProvider>
           <ThemeProvider>

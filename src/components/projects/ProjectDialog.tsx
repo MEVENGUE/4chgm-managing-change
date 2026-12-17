@@ -25,11 +25,7 @@ export default function ProjectDialog({ label, busy, onClose, drawer, children }
         event.preventDefault()
         if (!busy) onClose()
       }}
-      className={`w-full overflow-y-auto border border-[var(--border-medium)] bg-[var(--bg-base)] p-5 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--bg-overlay)] backdrop:backdrop-blur-sm sm:p-6 ${
-        drawer
-          ? 'm-0 ml-auto h-[100dvh] max-h-none max-w-md'
-          : 'm-auto max-h-[90dvh] max-w-[min(42rem,94vw)] rounded-3xl'
-      }`}
+      className={drawer ? 'ip-dialog ip-drawer' : 'ip-dialog ip-form'}
     >
       {children}
     </dialog>

@@ -1,9 +1,18 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { Building2, FolderPlus, Plus } from 'lucide-react'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import type { WorkspaceView } from '@/lib/workspaces'
 import { useTranslation } from '@/i18n/I18nProvider'
+import ExecutiveView from '@/components/dashboard/views/ExecutiveView'
+import EngineeringView from '@/components/dashboard/views/EngineeringView'
+import TransformationView from '@/components/dashboard/views/TransformationView'
+import FinanceView from '@/components/dashboard/views/FinanceView'
+import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
+import { useProjects } from '@/providers/ProjectsProvider'
+import { GenerateReportButton } from '@/components/reports/ExecutiveReportModal'
+import DashboardCustomizeBar from '@/components/dashboard/DashboardCustomizeBar'
 
 const VIEW_KEYS: Record<WorkspaceView, string> = {
   executive: 'dashboard.executive',
@@ -11,58 +20,41 @@ const VIEW_KEYS: Record<WorkspaceView, string> = {
   transformation: 'dashboard.transformation',
   finance: 'dashboard.finance',
 }
-import ExecutiveView from '@/components/dashboard/views/ExecutiveView'
-import EngineeringView from '@/components/dashboard/views/EngineeringView'
-import TransformationView from '@/components/dashboard/views/TransformationView'
-import FinanceView from '@/components/dashboard/views/FinanceView'
-import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
-import { useProjects } from '@/providers/ProjectsProvider'
-import Link from 'next/link'
-import { GenerateReportButton } from '@/components/reports/ExecutiveReportModal'
-import DashboardCustomizeBar from '@/components/dashboard/DashboardCustomizeBar'
 
-function DashboardSkeleton() {
-  return (
-    <div className="space-y-5 animate-pulse-soft md:space-y-6">
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-28 rounded-3xl" />)}
-      </div>
-      <div className="grid gap-5 md:gap-6 lg:grid-cols-12">
-        <div className="skeleton h-72 rounded-3xl lg:col-span-8" />
-        <div className="skeleton h-72 rounded-3xl lg:col-span-4" />
-      </div>
-    </div>
-  )
+const FR_TITLES: Record<WorkspaceView, string> = {
+  executive: 'Vue d’ensemble',
+  engineering: 'Suivi des livraisons',
+  transformation: 'Pilotage des transformations',
+  finance: 'Pilotage financier',
 }
 
 function ViewHeader() {
   const { organization, activeWorkspace } = useOrganization()
-  const { t } = useTranslation()
-  const greeting = organization.onboarded ? organization.name : t('brand.name')
+  const { t, locale } = useTranslation()
+  const { canEdit } = useProjects()
+  const fr = locale === 'fr'
+  const executive = activeWorkspace.view === 'executive'
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="flex flex-wrap items-center justify-between gap-3"
-    >
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl text-white" style={{ background: `linear-gradient(135deg, ${activeWorkspace.accent}, color-mix(in srgb, ${activeWorkspace.accent} 55%, #000))` }}>
-          {activeWorkspace.name.slice(0, 1)}
-        </span>
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">{t(VIEW_KEYS[activeWorkspace.view])}</h1>
-          <p className="mt-0.5 text-xs text-[var(--text-muted)]">{greeting} · {activeWorkspace.name}</p>
+    <header className="pf-header">
+      <div className="min-w-0">
+        <h1>{fr ? FR_TITLES[activeWorkspace.view] : t(VIEW_KEYS[activeWorkspace.view])}</h1>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--text-secondary)]">
+          <Building2 size={15} aria-hidden />
+          <span className="break-words">{organization.onboarded ? organization.name : t('brand.name')}</span>
+          <span aria-hidden>·</span>
+          <span title={t('dashboard.roleBadge', { role: activeWorkspace.role })}>{activeWorkspace.name}</span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {activeWorkspace.view === 'executive' && <GenerateReportButton />}
-        {activeWorkspace.view === 'executive' && <DashboardCustomizeBar />}
-        <span className="rounded-full border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-          {t('dashboard.roleBadge', { role: activeWorkspace.role })}
-        </span>
+      <div className="pf-actions">
+        {executive && <DashboardCustomizeBar />}
+        {executive && <GenerateReportButton />}
+        {canEdit && <Link href="/dashboard/projects?new=1" className="pf-primary">
+          <Plus size={16} aria-hidden />
+          {fr ? 'Nouvelle initiative' : 'New initiative'}
+        </Link>}
       </div>
-    </motion.div>
+    </header>
   )
 }
 
@@ -70,17 +62,27 @@ export default function DashboardPage() {
   const { activeWorkspace } = useOrganization()
   const { data, ready } = usePortfolioDashboard()
   const { canEdit } = useProjects()
-  if (!ready) return <DashboardSkeleton />
+  if (!ready) return (
+    <div role="status" className="space-y-5 animate-pulse-soft">
+      <span className="sr-only">Chargement du portefeuille…</span>
+      <div className="skeleton h-12 w-56 rounded-xl" />
+      <div className="pf-metrics">
+        {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-32 rounded-2xl" />)}
+      </div>
+      <div className="skeleton h-80 rounded-2xl" />
+    </div>
+  )
   return (
-    <div className="space-y-6">
+    <div className="pf-page space-y-5">
       <ViewHeader />
       {!data.initiatives.length && (
-        <div className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+        <div className="pf-card flex items-start gap-4">
+          <span className="pf-icon"><FolderPlus size={20} aria-hidden /></span>
           <div>
-            <h2 className="section-title">Aucune initiative dans ce portefeuille</h2>
+            <h2 className="pf-title">Aucune initiative dans ce portefeuille</h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">Les indicateurs apparaîtront dès la première initiative enregistrée.</p>
+            {canEdit && <Link href="/dashboard/projects?new=1" className="pf-link mt-3">Créer une initiative →</Link>}
           </div>
-          {canEdit && <Link href="/dashboard/projects?new=1" className="rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Créer une initiative</Link>}
         </div>
       )}
       {activeWorkspace.view === 'executive' && <ExecutiveView data={data} />}

@@ -13,7 +13,7 @@ type Props = {
 }
 
 export default function SortableWidget({ id, className = '', children }: Props) {
-  const { editMode } = useDashboardLayout()
+  const { editMode, toggleWidget } = useDashboardLayout()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled: !editMode })
 
   const style = {
@@ -24,13 +24,17 @@ export default function SortableWidget({ id, className = '', children }: Props) 
   }
 
   return (
-    <div ref={setNodeRef} style={style} className={`relative ${className}`}>
+    <div ref={setNodeRef} style={style} className={`pf-widget ${className}`}>
       {editMode && (
-        <div className="absolute -left-1 top-3 z-20 flex items-center gap-1 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-elevated)] px-1 py-0.5 shadow-sm">
-          <button type="button" className="cursor-grab p-1 text-[var(--text-muted)] active:cursor-grabbing" {...attributes} {...listeners}>
-            <GripVertical className="h-3.5 w-3.5" />
+        <div className="pf-handle">
+          <button type="button" className="cursor-grab touch-none active:cursor-grabbing" {...attributes} {...listeners} aria-label="Déplacer ce bloc">
+            <GripVertical size={16} aria-hidden />
+            Déplacer
           </button>
-          <EyeOff className="h-3 w-3 text-[var(--text-muted)]" />
+          <button type="button" aria-label="Masquer ce bloc" onClick={() => toggleWidget(id)}>
+            <EyeOff size={16} aria-hidden />
+            Masquer
+          </button>
         </div>
       )}
       {children}

@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowLeft, Check, Building2, Rocket } from 'lucide-react'
-import AmbientBackground from '@/components/layout/AmbientBackground'
 import LogoFull from '@/components/brand/LogoFull'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
@@ -162,8 +161,8 @@ function OnboardingForm() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 text-[var(--text-primary)] md:p-8">
-      <AmbientBackground />
+    <div className="setup-screen relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 text-[var(--text-primary)] md:p-8">
+
       {error && <p role="alert" className="fixed top-3 z-50 rounded-xl bg-[var(--bg-surface)] p-3 text-[var(--danger)]">{error}</p>}
       <div className="relative z-10 grid w-full max-w-5xl gap-6 lg:grid-cols-[300px_1fr]">
         {/* Brand / progress rail */}
@@ -317,7 +316,7 @@ function OnboardingForm() {
                         </p>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                       {[
                         [fr ? 'Organisation' : 'Organization', name.trim() || '—'],
                         [fr ? 'Secteur d’activité' : 'Industry', label(industry) || '—'],

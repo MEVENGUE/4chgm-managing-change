@@ -34,7 +34,7 @@ export default function RoadmapPage() {
                   {overdue(item, today) && 'En retard · '}{displayDate(item.startDate)} → {displayDate(item.dueDate)}
                 </span>
               </div>
-              <div className="relative h-4 overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
+              <div className="relative h-4 overflow-hidden rounded-full bg-[var(--bg-surface-hover)]">
                 <div className="absolute h-full min-w-px overflow-hidden rounded-full bg-[var(--primary)]/30"
                   style={{ left: `${100 * (start - first) / span}%`, width: `${100 * (end - start + 1) / span}%`, background: 'color-mix(in srgb, var(--primary) 30%, transparent)' }}>
                   <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${item.progress}%` }} />

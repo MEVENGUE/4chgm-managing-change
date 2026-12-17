@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useProjects } from '@/providers/ProjectsProvider'
 import ProjectDialog from './ProjectDialog'
 import { useProjectText } from './projectText'
@@ -11,22 +11,21 @@ const STATUSES = Object.keys(STATUS_META) as InitiativeStatus[]
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-[11px] font-medium text-[var(--text-secondary)]">{label}</span>
+    <label className="block min-w-0">
+      <span className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">{label}</span>
       {children}
     </label>
   )
 }
 
-const inputClass =
-  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]'
+const inputClass = 'ip-field'
 
 export default function InitiativeForm({ initial, onClose, onSaved }: {
   initial?: Initiative
   onClose: () => void
   onSaved: () => void
 }) {
-  const { t, saveError, statusLabel } = useProjectText()
+  const { t, saveError, statusLabel, phaseLabel } = useProjectText()
   const { initiatives, addInitiative, updateInitiative, saving, mode } = useProjects()
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
@@ -93,27 +92,27 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
 
   return (
     <ProjectDialog label={title} busy={saving} onClose={close}>
-      <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-xl font-semibold">{title}</h2>
-        <button type="button" disabled={saving} onClick={close} aria-label={t('Fermer', 'Close')} className="rounded-full p-2 hover:bg-[var(--bg-surface-hover)]">
+      <div className="ip-dialog-head">
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <button type="button" disabled={saving} onClick={close} aria-label={t('Fermer', 'Close')} className="ip-close">
           <X className="h-4 w-4" />
         </button>
       </div>
       <form onSubmit={submit}>
-        <fieldset disabled={saving} className="min-w-0 space-y-4">
+        <fieldset disabled={saving} className="ip-dialog-body min-w-0 space-y-4">
           <Field label={t('Nom de l’initiative', 'Initiative name')}>
-            <input required maxLength={255} className={inputClass} value={form.name} onChange={(e) => set({ name: e.target.value })} />
+            <input required maxLength={255} placeholder={t('Ex. Modernisation du portail RH', 'e.g. Employee portal redesign')} className={inputClass} value={form.name} onChange={(e) => set({ name: e.target.value })} />
           </Field>
           <Field label="Description">
-            <textarea maxLength={10000} className={`${inputClass} h-20`} value={form.description} onChange={(e) => set({ description: e.target.value })} />
+            <textarea maxLength={10000} placeholder={t('Objectif, périmètre et résultats attendus', 'Goals, scope and expected results')} className={`${inputClass} h-20`} value={form.description} onChange={(e) => set({ description: e.target.value })} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="ip-form-grid">
             <Field label={t('Responsable', 'Owner')}>
               <input maxLength={128} className={inputClass} value={form.owner} onChange={(e) => set({ owner: e.target.value })} />
             </Field>
             <Field label="Phase">
               <select className={inputClass} value={form.phase} onChange={(e) => set({ phase: e.target.value })}>
-                {Array.from(new Set([form.phase, ...PHASES])).map((p) => <option key={p} value={p}>{p}</option>)}
+                {Array.from(new Set([form.phase, ...PHASES])).map((p) => <option key={p} value={p}>{phaseLabel(p)}</option>)}
               </select>
             </Field>
             <Field label={t('Statut', 'Status')}>
@@ -124,6 +123,15 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
             <Field label={t('Avancement', 'Progress') + ' · ' + form.progress + ' %'}>
               <input type="range" min={0} max={100} value={form.progress} onChange={(e) => set({ progress: Number(e.target.value) })} className="w-full accent-[var(--primary)]" />
             </Field>
+            <Field label={t('Début', 'Start date')}>
+              <input type="date" className={inputClass} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+            </Field>
+            <Field label={t('Échéance', 'Due date')}>
+              <input type="date" min={form.startDate || undefined} className={inputClass} value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
+            </Field>
+          </div>
+          <h3 className="ip-group-title">{t('Budget et indicateurs', 'Budget and metrics')}</h3>
+          <div className="ip-form-grid">
             <Field label={t('Budget prévu (USD)', 'Planned budget (USD)')}>
               <input type="number" min={0} max={1e12} step="0.01" required className={inputClass} value={form.budgetPlanned} onChange={(e) => set({ budgetPlanned: e.target.value })} />
             </Field>
@@ -136,18 +144,13 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
             <Field label={'Impact · ' + form.impactScore}>
               <input type="range" min={0} max={100} value={form.impactScore} onChange={(e) => set({ impactScore: Number(e.target.value) })} className="w-full accent-[var(--success)]" />
             </Field>
-            <Field label={t('Début', 'Start date')}>
-              <input type="date" className={inputClass} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
-            </Field>
-            <Field label={t('Échéance', 'Due date')}>
-              <input type="date" min={form.startDate || undefined} className={inputClass} value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
-            </Field>
           </div>
+          <h3 className="ip-group-title">{t('Classement et liens', 'Organization and links')}</h3>
           <Field label={t('Étiquettes séparées par une virgule', 'Comma-separated tags')}>
             <input className={inputClass} value={form.tags} onChange={(e) => set({ tags: e.target.value })} placeholder="cloud, ERP, RH" />
           </Field>
           {(candidates.length > 0 || missing.length > 0) && (
-            <fieldset>
+            <fieldset className="min-w-0">
               <legend className="mb-2 text-xs text-[var(--text-secondary)]">{t('Dépendances', 'Dependencies')}</legend>
               <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
                 {candidates.map((item) => {
@@ -158,9 +161,9 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
                       key={item.id}
                       aria-pressed={active}
                       onClick={() => set({ dependencies: active ? form.dependencies.filter((d) => d !== item.id) : [...form.dependencies, item.id] })}
-                      className="max-w-full break-words rounded-full border border-[var(--border-medium)] px-3 py-1.5 text-xs aria-pressed:border-[var(--primary)] aria-pressed:bg-[var(--accent-violet)]"
+                      className="ip-btn ip-link-option"
                     >
-                      {active && '✓ '}{item.name}
+                      {active && <Check size={14} aria-hidden />}<span>{item.name}</span>
                     </button>
                   )
                 })}
@@ -172,23 +175,23 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
               </div>
             </fieldset>
           )}
-          <div className="sticky bottom-0 space-y-3 border-t border-[var(--border-medium)] bg-[var(--bg-base)] py-3">
-            {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
-            {discard ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <p role="alert">{t('Abandonner les modifications ?', 'Discard changes?')}</p>
-                <button type="button" onClick={() => setDiscard(false)}>{t('Continuer', 'Keep editing')}</button>
-                <button type="button" className="text-[var(--danger)]" onClick={onClose}>{t('Abandonner', 'Discard')}</button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-end gap-3">
-                <button type="button" onClick={close} className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t('Annuler', 'Cancel')}</button>
-                <button type="submit" className="rounded-full bg-[var(--brand-indigo)] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
-                  {saving ? t('Enregistrement…', 'Saving…') : initial ? t('Enregistrer', 'Save changes') : t('Créer l’initiative', 'Create initiative')}
-                </button>
-              </div>
-            )}
-          </div>
+        </fieldset>
+        <fieldset disabled={saving} className="ip-dialog-foot space-y-3">
+          {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+          {discard ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <p role="alert">{t('Abandonner les modifications ?', 'Discard changes?')}</p>
+              <button autoFocus type="button" className="ip-btn" onClick={() => setDiscard(false)}>{t('Continuer', 'Keep editing')}</button>
+              <button type="button" className="ip-btn ip-danger" onClick={onClose}>{t('Abandonner', 'Discard')}</button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button type="button" onClick={close} className="ip-btn">{t('Annuler', 'Cancel')}</button>
+              <button type="submit" className="ip-btn ip-primary">
+                {saving ? t('Enregistrement…', 'Saving…') : initial ? t('Enregistrer', 'Save changes') : t('Créer l’initiative', 'Create initiative')}
+              </button>
+            </div>
+          )}
         </fieldset>
       </form>
     </ProjectDialog>

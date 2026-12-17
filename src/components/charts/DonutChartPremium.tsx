@@ -1,8 +1,6 @@
 'use client'
 
-import { useId } from 'react'
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import PremiumTooltip from './PremiumTooltip'
+import { useState } from 'react'
 
 export type DonutSegment = {
   label: string
@@ -16,67 +14,63 @@ type Props = {
   thickness?: number
   centerValue?: string
   centerLabel?: string
-  valueSuffix?: string
 }
 
 export default function DonutChartPremium({
-  segments,
-  size = 150,
-  thickness = 14,
-  centerValue,
-  centerLabel,
-  valueSuffix = '%',
+  segments, size = 154, thickness = 16, centerValue, centerLabel = 'Total',
 }: Props) {
-  const baseId = useId().replace(/:/g, '')
-  const outer = size / 2
-  const inner = outer - thickness
+  const [picked, setPicked] = useState<number | null>(null)
+  const [hover, setHover] = useState<number | null>(null)
+  const index = hover ?? picked
+  const active = index !== null ? segments[index] : undefined
+  const total = segments.reduce((sum, item) => sum + item.value, 0)
+  const sum = centerValue ?? String(total)
+  const radius = (size - thickness - 6) / 2
+  const count = segments.filter((item) => item.value > 0).length
+  let offset = 0
 
   return (
-    <div className="premium-chart relative" style={{ width: size, height: size }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <defs>
-            {segments.map((s, i) => (
-              <linearGradient key={i} id={`${baseId}-${i}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={s.color} stopOpacity={1} />
-                <stop offset="100%" stopColor={s.color} stopOpacity={0.55} />
-              </linearGradient>
-            ))}
-          </defs>
-          <Tooltip content={<PremiumTooltip valueSuffix={valueSuffix} />} />
-          <Pie
-            data={segments}
-            dataKey="value"
-            nameKey="label"
-            cx="50%"
-            cy="50%"
-            innerRadius={inner}
-            outerRadius={outer}
-            paddingAngle={3}
-            cornerRadius={6}
-            stroke="none"
-            startAngle={90}
-            endAngle={-270}
-            animationDuration={1100}
-            animationEasing="ease-out"
-          >
-            {segments.map((s, i) => (
-              <Cell key={i} fill={`url(#${baseId}-${i})`} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
-
-      {(centerValue || centerLabel) && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          {centerValue && (
-            <span className="text-lg font-bold tracking-tight text-[var(--text-primary)]">{centerValue}</span>
-          )}
-          {centerLabel && (
-            <span className="text-[9px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{centerLabel}</span>
-          )}
+    <div className="pf-distribution">
+      <div className="pf-ring" style={{ width: size, height: size }}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"
+          onMouseLeave={() => setHover(null)}>
+          <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
+            {!total && <circle cx="50%" cy="50%" r={radius} fill="none" stroke="var(--border-subtle)" strokeWidth={thickness} />}
+            {segments.map((item, i) => {
+              if (item.value <= 0) return null
+              const share = item.value / total * 100
+              const gap = count === 1 ? 0 : Math.min(0.9, share / 4)
+              const start = offset + gap / 2
+              offset += share
+              return (
+                <circle key={item.label} cx="50%" cy="50%" r={radius} pathLength="100" fill="none"
+                  stroke={item.color} strokeWidth={i === index ? thickness + 4 : thickness}
+                  strokeDasharray={`${share - gap} 100`} strokeDashoffset={-start}
+                  opacity={active && i !== index ? 0.3 : 1}
+                  onMouseEnter={() => setHover(i)} onClick={() => setPicked(picked === i ? null : i)} />
+              )
+            })}
+          </g>
+        </svg>
+        <div className="pf-center" aria-hidden="true">
+          <strong>{active && total ? `${Math.round(active.value / total * 100)} %` : sum}</strong>
+          <span>{active?.label.split(' · ')[0] ?? centerLabel}</span>
         </div>
-      )}
+      </div>
+      <div className="pf-legend">
+        <span className="sr-only">Total {sum}</span>
+        {segments.map((item, i) => (
+          <button key={item.label} type="button" aria-pressed={picked === i}
+            className={index === i ? 'is-highlighted' : ''}
+            onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}
+            onClick={() => setPicked(picked === i ? null : i)}>
+            <span className="pf-dot" style={{ background: item.color }} />
+            {item.label}
+            <strong className="ml-auto">{item.value}</strong>
+            <span className="sr-only">{total ? Math.round(item.value / total * 100) : 0} %</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

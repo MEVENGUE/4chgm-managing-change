@@ -12,11 +12,11 @@ export default function TransformationView({ data }: { data: PortfolioDashboard 
   const { roadmap } = useIntelligence()
   return (
     <div className="space-y-5">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="pf-metrics">
         {data.kpis.map((kpi) => <KpiCard key={kpi.id} {...kpi} />)}
       </section>
-      <section className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2"><RoadmapTimeline roadmap={roadmap} /></div>
+      <section className="pf-pair">
+        <RoadmapTimeline roadmap={roadmap} />
         <ImpactDistribution segments={data.overview.impactDistribution} />
       </section>
       <section className="grid gap-5 lg:grid-cols-2">

@@ -24,11 +24,11 @@ export default function FinanceView() {
   ]
   return (
     <div className="space-y-5">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="pf-metrics">
         {stats.map((s) => (
-          <div key={s.label} className="glass-panel-strong rounded-3xl p-5">
-            <p className="kpi-label">{s.label}</p>
-            <p className="mt-2 break-words text-xl font-bold tabular-nums" style={{ color: s.tone }}>
+          <div key={s.label} className="pf-card pf-metric">
+            <p className="pf-metric-label">{s.label}</p>
+            <p className="mt-2 break-words text-xl font-bold tabular-nums [overflow-wrap:anywhere]" style={{ color: s.tone }}>
               {initiatives.length ? dollars(s.amount) : '—'}
             </p>
           </div>
@@ -44,7 +44,7 @@ export default function FinanceView() {
         </div>
         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{forecastMethod}</p>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[630px] text-right text-xs tabular-nums">
+          <table className="pf-table min-w-[630px]">
             <caption className="sr-only">Dépenses et prévisions par initiative, en dollars américains</caption>
             <thead className="text-[var(--text-muted)]">
               <tr>

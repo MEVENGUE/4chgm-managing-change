@@ -1,9 +1,20 @@
 'use client'
 
 import { useTranslation } from '@/i18n/I18nProvider'
-import { LayoutGrid, RotateCcw, Check } from 'lucide-react'
+import { SlidersHorizontal, RotateCcw, Check } from 'lucide-react'
 import { useDashboardLayout } from '@/providers/DashboardLayoutProvider'
-import { WIDGET_LABELS, type WidgetId } from '@/lib/dashboardWidgets'
+import type { WidgetId } from '@/lib/dashboardWidgets'
+
+const labels: Record<WidgetId, [string, string]> = {
+  kpis: ['Indicateurs', 'Indicators'],
+  globe: ['Calendrier et répartition', 'Schedule and distribution'],
+  'ai-assistant': ['Copilote IA', 'AI copilot'],
+  'system-status': ['Santé du portefeuille', 'Portfolio health'],
+  insights: ['Points à examiner', 'Insights'],
+  initiatives: ['Initiatives', 'Initiatives'],
+  roadmap: ['Avancement par phase', 'Phase progress'],
+  collaboration: ['Responsables', 'Owners'],
+}
 
 export default function DashboardCustomizeBar() {
   const fr = useTranslation().locale === 'fr'
@@ -11,39 +22,40 @@ export default function DashboardCustomizeBar() {
 
   if (!editMode) {
     return (
-      <button
-        onClick={() => setEditMode(true)}
-        className="flex items-center gap-2 rounded-full border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--primary)] hover:text-[var(--text-primary)]"
-      >
-        <LayoutGrid className="h-3.5 w-3.5" />
+      <button onClick={() => setEditMode(true)}>
+        <SlidersHorizontal size={15} aria-hidden />
         {fr ? 'Personnaliser' : 'Customize'}
       </button>
     )
   }
 
   return (
-    <div className="glass-panel-strong flex flex-wrap items-center gap-2 rounded-2xl px-4 py-2">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">{fr ? 'Disposition' : 'Edit layout'}</span>
-      {layout.order.map((id) => (
-        <button
-          key={id}
-          onClick={() => toggleWidget(id as WidgetId)}
-          aria-pressed={!layout.hidden.includes(id as WidgetId)}
-          className={`rounded-full px-2.5 py-1 text-[10px] font-medium transition ${
-            layout.hidden.includes(id as WidgetId)
-              ? 'border border-dashed border-[var(--border-medium)] text-[var(--text-muted)] line-through'
-              : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-          }`}
-        >
-          {WIDGET_LABELS[id as WidgetId]}
-        </button>
-      ))}
-      <button onClick={resetLayout} className="ml-1 flex items-center gap-1 rounded-full px-2 py-1 text-[10px] text-[var(--text-muted)] transition hover:text-[var(--text-primary)]">
-        <RotateCcw className="h-3 w-3" /> {fr ? 'Réinitialiser' : 'Reset'}
-      </button>
-      <button onClick={() => setEditMode(false)} className="flex items-center gap-1 rounded-full bg-[var(--primary)] px-3 py-1 text-[10px] font-semibold text-white">
-        <Check className="h-3 w-3" /> {fr ? 'Terminer' : 'Done'}
-      </button>
+    <div className="pf-card pf-editor">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="pf-title">{fr ? 'Personnaliser la vue' : 'Customize view'}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={resetLayout}>
+            <RotateCcw size={14} aria-hidden /> {fr ? 'Réinitialiser' : 'Reset'}
+          </button>
+          <button onClick={() => setEditMode(false)} className="pf-primary">
+            <Check size={15} aria-hidden /> {fr ? 'Terminer' : 'Done'}
+          </button>
+        </div>
+      </div>
+      <p className="my-3 text-[13px] text-[var(--text-secondary)]">
+        {fr ? 'Choisissez les éléments à afficher. Déplacez-les avec leur poignée pour modifier l’ordre.' : 'Select the widgets to display. Use their handles to reorder them.'}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        {layout.order.map((id) => {
+          const shown = !layout.hidden.includes(id)
+          return (
+            <button key={id} onClick={() => toggleWidget(id)} aria-pressed={shown}>
+              <Check size={14} className={shown ? '' : 'invisible'} aria-hidden />
+              {labels[id]?.[fr ? 0 : 1] ?? id}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

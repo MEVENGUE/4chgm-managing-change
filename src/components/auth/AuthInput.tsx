@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { useTranslation } from '@/i18n/I18nProvider'
 import { Eye, EyeOff } from 'lucide-react'
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 
 export default function AuthInput({ label, type = 'text', value, onChange, placeholder, error, autoComplete, required = true }: Props) {
   const id = useId()
+  const { locale } = useTranslation()
   const [show, setShow] = useState(false)
   const isPassword = type === 'password'
 
@@ -26,6 +28,7 @@ export default function AuthInput({ label, type = 'text', value, onChange, place
         <input
           id={id}
           required={required}
+          style={isPassword ? { paddingRight: '3rem' } : undefined}
           aria-invalid={!!error}
           aria-describedby={error ? id + '-error' : undefined}
           type={isPassword && show ? 'text' : type}
@@ -40,7 +43,8 @@ export default function AuthInput({ label, type = 'text', value, onChange, place
             type="button"
             onClick={() => setShow(!show)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition hover:text-[var(--text-secondary)]"
-            aria-label="Toggle password"
+            aria-pressed={show}
+            aria-label={locale === 'fr' ? 'Afficher le mot de passe' : 'Show password'}
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>

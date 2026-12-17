@@ -1,25 +1,63 @@
 'use client'
 
-import AmbientBackground from '@/components/ambient/AmbientBackground'
-import Footer from '@/components/layout/Footer'
-import LogoFull from '@/components/brand/LogoFull'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import LogoFull from '@/components/brand/LogoFull'
+import Footer from './Footer'
+import LanguageSwitcher from './LanguageSwitcher'
+import { useTranslation } from '@/i18n/I18nProvider'
+import { useAuth } from '@/providers/AuthProvider'
 
 export default function MarketingShell({ children }: { children: React.ReactNode }) {
+  const { locale } = useTranslation()
+  const { session } = useAuth()
+  const fr = locale === 'fr'
+  const path = usePathname()
+  const [menu, open] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const links = [
+    ['/#platform', fr ? 'Plateforme' : 'Platform'],
+    ['/#roles', fr ? 'Espaces métier' : 'Workspaces'],
+    ['/about', fr ? 'À propos' : 'About'],
+    ['/contact', 'Contact'],
+  ]
+  useEffect(() => {
+    if (!menu) return
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { open(false); trigger.current?.focus() }
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [menu])
   return (
-    <div className="relative flex min-h-screen flex-col bg-[var(--bg-base)] text-[var(--text-primary)]">
-      <AmbientBackground cursorGlow variant="full" />
-      <header className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-6 py-4 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Link href="/about"><LogoFull /></Link>
-          <nav className="flex items-center gap-4 text-xs font-medium text-[var(--text-secondary)]">
-            <Link href="/about" className="transition hover:text-[var(--text-primary)]">About</Link>
-            <Link href="/contact" className="transition hover:text-[var(--text-primary)]">Contact</Link>
-            <Link href="/login" className="rounded-full border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 py-2 transition hover:border-[var(--primary)]">Sign in</Link>
+    <div className="public-site">
+      <a className="skip-content" href="#content">{fr ? 'Aller au contenu' : 'Skip to content'}</a>
+      <header className="site-bar">
+        <div className="site-bound">
+          <Link href="/" onClick={() => open(false)}><LogoFull /></Link>
+          <nav className="site-links" aria-label={fr ? 'Navigation' : 'Menu'}>
+            {links.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
           </nav>
+          <div className="site-actions">
+            <LanguageSwitcher />
+            {!session && <Link href="/login" className="site-sign">{fr ? 'Connexion' : 'Sign in'}</Link>}
+            <Link href={session ? '/dashboard' : '/register'} className="site-btn site-btn-ink">
+              {session ? (fr ? 'Mon espace' : 'Dashboard') : (fr ? 'Créer un espace' : 'Get started')}
+              <ArrowUpRight size={16} />
+            </Link>
+            <button type="button" className="nav-toggle" aria-label="Menu" aria-expanded={menu} aria-controls="site-menu" ref={trigger} onClick={() => open(!menu)}>
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+          {menu && <nav className="site-mobile" id="site-menu">
+            {links.concat(session ? [] : [['/login', fr ? 'Connexion' : 'Sign in']]).map(([href, label]) =>
+              <Link key={href} href={href} onClick={() => open(false)}>{label}<ArrowUpRight size={17} /></Link>)}
+          </nav>}
         </div>
       </header>
-      <main className="relative z-10 flex-1">{children}</main>
+      <main id="content" onClick={() => open(false)}>{children}</main>
       <Footer />
     </div>
   )

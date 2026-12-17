@@ -20,7 +20,7 @@ const QUESTIONS = [
   'Quelles actions ont un responsable et une échéance explicites ?',
 ]
 
-export default function KnowledgePanel() {
+export default function KnowledgePanel({ onChoose }: { onChoose?: () => void }) {
   const { session } = useAuth()
   const { sendMessage, ready, streaming } = useCopilot()
   const [sources, setSources] = useState<KnowledgeSource[]>([])
@@ -67,7 +67,7 @@ export default function KnowledgePanel() {
               type="button"
               key={question}
               disabled={!ready || streaming || session?.user.accessRole === 'viewer'}
-              onClick={() => void sendMessage(question)}
+              onClick={() => { onChoose?.(); void sendMessage(question) }}
               className="flex w-full items-start justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left text-xs leading-relaxed text-[var(--text-primary)] transition hover:border-[var(--border-medium)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {question}

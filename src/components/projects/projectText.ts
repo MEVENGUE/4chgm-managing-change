@@ -9,6 +9,13 @@ const labels: Record<InitiativeStatus, string> = {
   'on-hold': 'En pause',
 }
 
+const phases = new Map([
+  ['Discovery', 'Exploration'], ['Foundation', 'Fondations'], ['Build', 'Réalisation'],
+  ['Optimization', 'Optimisation'], ['Scale', 'Déploiement'],
+])
+const phaseFr = (phase: string) => phases.get(phase) ?? phase
+const phaseEn = (phase: string) => phase
+
 export function useProjectText() {
   const { locale } = useTranslation()
   const t = (fr: string, en: string) => locale === 'fr' ? fr : en
@@ -36,5 +43,5 @@ export function useProjectText() {
         : t('Le serveur n’a pas confirmé cette opération. Actualisez le portefeuille avant de réessayer.', 'The server did not confirm the change. Refresh the portfolio before retrying.')
     }
   }
-  return { t, money, date, statusLabel, saveError }
+  return { t, money, date, statusLabel, saveError, phaseLabel: locale === 'fr' ? phaseFr : phaseEn }
 }

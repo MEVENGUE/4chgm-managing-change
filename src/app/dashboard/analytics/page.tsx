@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { BarChart3 } from 'lucide-react'
+import { ArrowUpRight, BarChart3, Search } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import KpiCard from '@/components/dashboard/KpiCard'
 import ImpactDistribution from '@/components/dashboard/ImpactDistribution'
@@ -10,51 +10,65 @@ import { usePortfolioDashboard } from '@/hooks/usePortfolioDashboard'
 import { metrics, rankPortfolio, type AnalyticsMetricKey } from '@/lib/analyticsFromPortfolio'
 import { projectLink } from '@/lib/portfolioDerived'
 
+const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
+
 export default function AnalyticsPage() {
-  const { data, initiatives } = usePortfolioDashboard()
+  const { data, initiatives, ready } = usePortfolioDashboard()
   const [metric, setMetric] = useState<AnalyticsMetricKey>('budgetSpent')
   const [query, setQuery] = useState('')
+  const needle = normalize(query.trim())
   const matching = initiatives.filter((item) =>
-    [item.name, item.owner, item.phase].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+    normalize([item.name, item.owner, item.phase].join(' ')).includes(needle)
   )
   const rows = rankPortfolio(matching, metric)
+  if (!ready) return <div role="status" className="pf-empty">Chargement du portefeuille…</div>
   return (
-    <div className="space-y-6">
+    <div className="pf-page space-y-5">
       <PageHeader icon={BarChart3} title="Analyse du portefeuille" subtitle="Les indicateurs globaux incluent toutes les initiatives enregistrées." />
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="pf-metrics" aria-label="Indicateurs du portefeuille">
         {data.kpis.map((kpi) => <KpiCard key={kpi.id} {...kpi} />)}
       </section>
-      <section className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="glass-panel-strong rounded-3xl p-6 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="section-title" aria-live="polite">Classement · {rows.length} / {initiatives.length}</h2>
-            <input type="search" aria-label="Filtrer le classement" value={query} onChange={(e) => setQuery(e.target.value)}
-              placeholder="Nom, responsable ou phase" className="w-full rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-2 text-xs sm:w-56" />
+      <section className="pf-pair items-start">
+        <div className="pf-card">
+          <div className="pf-card-head">
+            <h2 className="pf-title">Classement <span className="pf-note ml-1 font-normal" aria-live="polite">{rows.length} / {initiatives.length}</span></h2>
+            <div className="relative w-full sm:max-w-60">
+              <Search size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden />
+              <input type="search" aria-label="Filtrer le classement" value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="Nom, responsable ou phase" />
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Critère du classement">
+          <div className="pf-tabs my-4 w-fit" role="group" aria-label="Critère du classement">
             {(Object.keys(metrics) as AnalyticsMetricKey[]).map((key) => (
-              <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}
-                className="rounded-full border border-[var(--border-medium)] px-3 py-1.5 text-xs aria-pressed:bg-[var(--primary)] aria-pressed:text-white">
+              <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}>
                 {metrics[key].label}
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs text-[var(--text-muted)]">
-            {metric === 'budgetSpent' ? 'Barres rapportées à la dépense la plus élevée du classement.' : 'Échelle commune de 0 à 100.'}
+          <p className="pf-note mb-3">
+            {metric === 'budgetSpent' ? 'Les dépenses sont comparées au montant le plus élevé de la sélection.' : 'Échelle commune de 0 à 100.'}
           </p>
-          <div className="mt-5 max-h-[34rem] space-y-4 overflow-auto">
-            {rows.map(({ item, width, value }) => (
-              <Link key={item.id} href={projectLink(item.id)} className="block text-xs hover:underline">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate">{item.name} · {item.owner}</span>
-                  <strong className="shrink-0 tabular-nums">{value}</strong>
+          <div className="max-h-[34rem] overflow-auto">
+            {rows.map(({ item, width, value }, i) => (
+              <Link key={item.id} href={projectLink(item.id)} className="pf-row">
+                <span className="pf-note w-5 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-semibold">{item.name}</span>
+                    <strong>{value}</strong>
+                  </div>
+                  <p className="pf-note mt-0.5">{item.owner} · {item.phase}</p>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                    <div className="h-full rounded-full transition-[width]" style={{ width: `${width}%`, background: metrics[metric].tone }} />
+                  </div>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--bg-surface-strong)]">
-                  <div className="h-full rounded-full transition-all" style={{ width: `${width}%`, background: metrics[metric].tone }} />
-                </div>
+                <ArrowUpRight size={15} className="shrink-0 text-[var(--text-muted)]" aria-hidden />
               </Link>
             ))}
-            {!rows.length && <p className="py-5 text-sm text-[var(--text-muted)]">Aucune initiative ne correspond à la sélection.</p>}
+            {!rows.length && <div className="pf-empty">
+              {initiatives.length ? 'Aucune initiative ne correspond à la sélection.' : 'Aucune initiative enregistrée.'}
+              {needle && <button className="pf-link" onClick={() => setQuery('')}>Effacer la recherche</button>}
+            </div>}
           </div>
         </div>
         <ImpactDistribution segments={data.overview.impactDistribution} />
