@@ -167,7 +167,7 @@ Configure dans **Vercel → Project → Settings → Environment Variables** (Pr
 | `CONTACT_TO_EMAIL` | Recommandé | Email qui reçoit les messages du formulaire contact |
 | `RESEND_API_KEY` | Optionnel | Clé API [Resend](https://resend.com) — sans clé, le formulaire signale son indisponibilité |
 | `CONTACT_FROM_EMAIL` | Optionnel | Expéditeur Resend (ex. `4CHGM <noreply@ton-domaine.com>`) — domaine vérifié requis en prod |
-| `NEXT_PUBLIC_API_URL` | Optionnel | URL du backend FastAPI — vide = mock data côté client |
+| `CHGM_API_URL` | Optionnel | Origine de FastAPI pour la passerelle. Prioritaire sur `NEXT_PUBLIC_API_URL`. Sans ces deux variables, le site propose la démonstration locale. |
 | `NEXT_PUBLIC_APP_URL` | Optionnel | URL publique de l'app (ex. `https://4chgm.vercel.app`) |
 
 Copie locale : `.env.example` → `.env.local`
@@ -183,7 +183,7 @@ Copie locale : `.env.example` → `.env.local`
 
 ## Déploiement Railway
 
-Consulter le [guide de mise en service](docs/exploitation.md) et le [README du serveur](backend/README.md). Déployer le serveur et vérifier `/health/ready` avant de reconstruire le frontend avec `NEXT_PUBLIC_API_URL`.
+Consulter le [guide de mise en service](docs/exploitation.md) et le [README du serveur](backend/README.md). Déployer le serveur et vérifier `/health/ready` avant de reconstruire le frontend avec `CHGM_API_URL`.
 
 ## Structure du projet
 

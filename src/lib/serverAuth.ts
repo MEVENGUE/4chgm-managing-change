@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 export const ACCESS = '4chgm-session'
 export const REFRESH = '4chgm-refresh'
 export const persistent = '4chgm-persistent'
-export const base = process.env.NEXT_PUBLIC_4CHGM_API_BASE?.trim().replace(/\/+$/, '')
+export const base = process.env.CHGM_GATEWAY_BASE
 export function cookies(response: NextResponse, request: NextRequest, session?: { token: string; refreshToken: string }, remember = false) {
   const options = {
     httpOnly: true, secure: secureCookie(request),

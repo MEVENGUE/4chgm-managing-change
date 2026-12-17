@@ -1,6 +1,6 @@
 import { hasDataConsent } from '@/lib/dataPolicy'
 
-export const isApiEnabled = () => !!process.env.NEXT_PUBLIC_4CHGM_API_BASE?.trim()
+export const isApiEnabled = () => process.env.NEXT_PUBLIC_4CHGM_CONNECTED === '1'
 
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly detail = '') {
