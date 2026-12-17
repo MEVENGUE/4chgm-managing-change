@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import { useState } from 'react'
 
 export type DonutSegment = {
@@ -17,8 +19,9 @@ type Props = {
 }
 
 export default function DonutChartPremium({
-  segments, size = 154, thickness = 16, centerValue, centerLabel = 'Total',
+  segments, size = 154, thickness = 16, centerValue, centerLabel,
 }: Props) {
+  const { copy } = useTranslation()
   const [picked, setPicked] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const index = hover ?? picked
@@ -54,11 +57,11 @@ export default function DonutChartPremium({
         </svg>
         <div className="pf-center" aria-hidden="true">
           <strong>{active && total ? `${Math.round(active.value / total * 100)} %` : sum}</strong>
-          <span>{active?.label.split(' · ')[0] ?? centerLabel}</span>
+          <span>{active?.label.split(' · ')[0] ?? centerLabel ?? copy('Total')}</span>
         </div>
       </div>
       <div className="pf-legend">
-        <span className="sr-only">Total {sum}</span>
+        <span className="sr-only">{copy('Total')} {sum}</span>
         {segments.map((item, i) => (
           <button key={item.label} type="button" aria-pressed={picked === i}
             className={index === i ? 'is-highlighted' : ''}

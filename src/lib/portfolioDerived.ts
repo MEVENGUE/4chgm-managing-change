@@ -1,3 +1,5 @@
+import { localize } from '../i18n/messages'
+import type { Locale } from '../i18n/config'
 import type { Initiative, InitiativeStatus } from '@/types/projects'
 
 export const statuses: Record<InitiativeStatus, string> = {
@@ -8,16 +10,25 @@ export const statuses: Record<InitiativeStatus, string> = {
   completed: 'Terminée',
 }
 
+const phases = new Map([
+  ['Discovery', 'Exploration'], ['Foundation', 'Fondations'], ['Build', 'Réalisation'],
+  ['Optimization', 'Optimisation'], ['Scale', 'Déploiement'], ['Migration', 'Migration'],
+])
+
+export function phaseText(phase: string, locale: Locale) {
+  const label = phases.get(phase)
+  return label ? localize(locale, label) : phase
+}
+
 export function projectLink(id: string) {
   return `/dashboard/projects?project=${encodeURIComponent(id)}`
 }
 
-const currency = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0 })
-export function dollars(value: number) {
-  return currency.format(value)
+export function dollars(value: number, locale: Locale = 'fr') {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0,
+  }).format(value)
 }
-
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 // Les dates du portefeuille désignent des jours calendaires, sans fuseau horaire.
 export function calendarDay(value: string) {
@@ -27,9 +38,11 @@ export function calendarDay(value: string) {
   return ms / 86_400_000
 }
 
-export function displayDate(value: string) {
+export function displayDate(value: string, locale: Locale = 'fr') {
   const day = calendarDay(value)
-  return day === null ? 'Date à préciser' : dateFormat.format(day * 86_400_000)
+  return day === null ? localize(locale, 'Date à préciser') : new Intl.DateTimeFormat(locale, {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(day * 86_400_000)
 }
 
 export function localToday(now = new Date()) {

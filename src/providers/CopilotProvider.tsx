@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from '@/i18n/I18nProvider'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import { useProjects } from '@/providers/ProjectsProvider'
 import { forecastPortfolio } from '@/lib/insights'
@@ -61,6 +62,7 @@ type CopilotContextValue = {
 const CopilotContext = createContext<CopilotContextValue | null>(null)
 
 export function CopilotProvider({ children }: { children: React.ReactNode }) {
+  const { copy, locale } = useTranslation()
   const { organization, activeWorkspace } = useOrganization()
   const { initiatives } = useProjects()
   const [error, setError] = useState('')
@@ -121,6 +123,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const ctx: EngineContext = useMemo(() => {
     const f = forecastPortfolio(initiatives)
     return {
+      locale,
       orgName: organization.onboarded ? organization.name : undefined,
       industry: organization.industry,
       goals: organization.goals,
@@ -128,7 +131,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       role: activeWorkspace?.role,
       portfolio: { total: initiatives.length, atRisk: f.atRiskCount, avgHealth: f.avgHealth, overrunPct: f.overrunPct },
     }
-  }, [organization, activeWorkspace, initiatives])
+  }, [organization, activeWorkspace, initiatives, locale])
 
   const activeThread = useMemo(
     () => threads.find((t) => t.id === activeThreadId) ?? threads[0] ?? welcomeThread(),
@@ -194,7 +197,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         if (!response?.content) throw new Error('Aucune réponse du copilote. Réessayez dans quelques instants.')
         const answer: AiMessage = {
           id: response.messageId, role: 'assistant', timestamp: new Date().toISOString(),
-          content: (response.mock ? 'Réponse de démonstration · IA non configurée\n\n' : '') + response.content,
+          content: (response.mock ? copy('Réponse de démonstration · IA non configurée') + '\n\n' : '') + response.content,
           actions: response.actions, citations: response.citations, contextUsed: response.contextUsed,
         }
         updateThread(threadId, t => ({
@@ -208,7 +211,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         setStreaming(false)
       }
     },
-    [ctx, updateThread]
+    [ctx, updateThread, copy]
   )
 
   const runStream = useCallback(
@@ -266,8 +269,8 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       }
       if ((!value && threadAttachments.length === 0) || streaming || !activeThreadId) return
 
-      const displayContent = value || `Analyse le(s) document(s) joint(s) : ${threadAttachments.map((a) => a.title).join(', ')}`
-      const prompt = value || 'Analyse les documents joints. Résume les points clés, les risques et propose des actions.'
+      const displayContent = value || copy('Analyse le(s) document(s) joint(s) : {documents}', { documents: threadAttachments.map(a => a.title).join(', ') })
+      const prompt = value || copy('Analyse les documents joints. Résume les points clés, les risques et propose des actions.')
 
       const userMsg: AiMessage = {
         id: `u-${Date.now()}`,
@@ -284,7 +287,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       const result = threadAttachments.length ? generateAnswerWithAttachments(prompt, threadAttachments, ctx) : generateAnswer(prompt, ctx)
       await runStream(activeThreadId, userMsg, result)
     },
-    [streaming, activeThreadId, attachments, ctx, runStream, runStreamFromApi]
+    [streaming, activeThreadId, attachments, ctx, runStream, runStreamFromApi, copy]
   )
 
   const sendDocument = useCallback(
@@ -298,9 +301,9 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         text: value,
         wordCount: value.split(/\s+/).length,
       })
-      if (added) await sendMessage('Résume ce document et identifie les risques et actions prioritaires.', added)
+      if (added) await sendMessage(copy('Résume ce document et identifie les risques et actions prioritaires.'), added)
     },
-    [streaming, activeThreadId, attachDocument, sendMessage]
+    [streaming, activeThreadId, attachDocument, sendMessage, copy]
   )
 
   const newThread = useCallback(() => {
@@ -317,7 +320,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
 
   const deleteThread = useCallback(
     async (id: string) => {
-      if (streaming || !window.confirm('Supprimer cette conversation et ses messages ?')) return
+      if (streaming || !window.confirm(copy('Supprimer cette conversation et ses messages ?'))) return
       if (isApiEnabled() && !id.startsWith('t-')) {
         try {
           await apiDelete('/api/v1/copilot/threads/' + encodeURIComponent(id))
@@ -334,7 +337,7 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         return next
       })
     },
-    [persist, streaming]
+    [persist, streaming, copy]
   )
 
   const value = useMemo(

@@ -5,6 +5,7 @@ import { isApiEnabled, apiResponse } from '@/lib/apiClient'
 
 function contextPayload(ctx: EngineContext) {
   return {
+    locale: ctx.locale,
     orgName: ctx.orgName,
     industry: ctx.industry,
     goals: ctx.goals,

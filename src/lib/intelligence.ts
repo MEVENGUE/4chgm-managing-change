@@ -1,5 +1,7 @@
+import type { Locale } from '../i18n/config'
+import { localize } from '../i18n/messages'
 import type { Initiative } from '@/types/projects'
-import { dollars, localToday, overdue, riskBand } from './portfolioDerived'
+import { dollars, localToday, overdue, riskBand, phaseText } from './portfolioDerived'
 import { generateInsights, forecastPortfolio, type Insight, type Forecast } from '@/lib/insights'
 
 export type IntelNotification = {
@@ -45,8 +47,8 @@ export type PlatformIntelligence = {
 }
 
 
-export function derivePlatformState(initiatives: Initiative[], today = localToday()): PlatformIntelligence {
-  const insights = generateInsights(initiatives, today)
+export function derivePlatformState(initiatives: Initiative[], today = localToday(), locale: Locale = 'fr'): PlatformIntelligence {
+  const insights = generateInsights(initiatives, today, locale)
   const forecast = forecastPortfolio(initiatives)
   const open = initiatives.filter((item) => item.status !== 'completed')
   const onTrack = open.filter((item) => item.status === 'on-track').length
@@ -77,12 +79,12 @@ export function derivePlatformState(initiatives: Initiative[], today = localToda
     phaseMap.set(i.phase, group)
   }
   const roadmap = Array.from(phaseMap.entries()).map(([phase, items]) => ({
-    phase,
+    phase: phaseText(phase, locale),
     count: items.length,
     avgProgress: Math.round(items.reduce((s, x) => s + x.progress, 0) / items.length),
     initiatives: items.map((x) => x.name),
   }))
-  const time = `Évalué à ${updatedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+  const time = updatedAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
   const notifications: IntelNotification[] = insights.map((ins) => ({
     id: ins.id,
     title: ins.title,
@@ -91,15 +93,17 @@ export function derivePlatformState(initiatives: Initiative[], today = localToda
     source: ins.kind === 'budget' ? 'budget' : ins.kind === 'risk' ? 'risk' : 'project',
   }))
   const recommendations: string[] = []
-  if (late) recommendations.push(`Revoir les échéances dépassées avec les responsables concernés (${late}).`)
-  if (risks.high || forecast.atRiskCount) recommendations.push('Préparer un plan d’action pour les initiatives à risque ou dont le score atteint 70/100.')
-  if (initiatives.some((i) => i.budgetSpent > i.budgetPlanned)) recommendations.push('Vérifier les dépassements ligne par ligne avant toute réallocation.')
-  if (forecast.projectedTotal > forecast.totalPlanned) recommendations.push(`Examiner un dépassement potentiel de ${dollars(forecast.projectedTotal - forecast.totalPlanned)} à terminaison.`)
-  if (!total) recommendations.push('Ajouter les premières initiatives avec leurs responsables et échéances.')
+  if (late) recommendations.push(localize(locale, 'Revoir les échéances dépassées avec les responsables concernés ({late}).', { late }))
+  if (risks.high || forecast.atRiskCount) recommendations.push(localize(locale, 'Préparer un plan d’action pour les initiatives à risque ou dont le score atteint 70/100.'))
+  if (initiatives.some((i) => i.budgetSpent > i.budgetPlanned)) recommendations.push(localize(locale, 'Vérifier les dépassements ligne par ligne avant toute réallocation.'))
+  if (forecast.projectedTotal > forecast.totalPlanned) recommendations.push(localize(locale, 'Examiner un dépassement potentiel de {amount} à terminaison.', { amount: dollars(forecast.projectedTotal - forecast.totalPlanned, locale) }))
+  if (!total) recommendations.push(localize(locale, 'Ajouter les premières initiatives avec leurs responsables et échéances.'))
 
   const executiveSummary = total
-    ? `Sur ${total} initiatives, ${total - open.length} sont terminées. Parmi les ${open.length} encore ouvertes, ${onTrack} sont déclarées en bonne voie et ${forecast.atRiskCount} à risque. Échéances dépassées · ${late}.`
-    : 'Ce portefeuille ne contient aucune initiative.'
+    ? localize(locale, 'Total · {total}. Terminées · {done}. Ouvertes · {open}. En bonne voie · {onTrack}. À risque · {risk}. Échéances dépassées · {late}.', {
+      total, done: total - open.length, open: open.length, onTrack, risk: forecast.atRiskCount, late,
+    })
+    : localize(locale, 'Ce portefeuille ne contient aucune initiative.')
 
   return { insights, forecast, analytics, risks, roadmap, notifications, executiveSummary, recommendations, updatedAt: updatedAt.toISOString() }
 }

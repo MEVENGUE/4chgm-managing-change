@@ -26,8 +26,7 @@ export default function Topbar() {
   const { organization, workspaces, activeWorkspace, setActiveWorkspace } = useOrganization()
   const { user, session, logout } = useAuth()
   const { ready, canEdit, reload, loading, mode } = useProjects()
-  const { t, locale, setLocale } = useTranslation()
-  const fr = locale === 'fr'
+  const { t, locale, setLocale, copy } = useTranslation()
   const intel = useIntelligence()
   const [prefs, setPrefs] = useState(loadPreferences)
   const [open, setOpen] = useState<Popover | null>(null)
@@ -87,15 +86,15 @@ export default function Topbar() {
     : []
   const urgent = notifications.filter(n => n.severity !== 'low').length
   const orgName = organization.name || session?.organizationName || t('common.personalWorkspace')
-  const name = user ? displayName(user) : (fr ? 'Invité' : 'Guest')
+  const name = user ? displayName(user) : copy('Invité')
   const initials = ((user?.firstName[0] ?? '') + (user?.lastName[0] ?? '')).toUpperCase() || name[0]
-  const access = !canEdit ? (fr ? 'Lecture seule' : 'Read only')
-    : user?.accessRole === 'owner' ? (fr ? 'Propriétaire' : 'Owner') : (fr ? 'Éditeur' : 'Editor')
-  const refresh = fr ? 'Actualiser le portefeuille' : 'Refresh portfolio'
+  const access = !canEdit ? copy('Lecture seule')
+    : user?.accessRole === 'owner' ? copy('Propriétaire') : copy('Éditeur')
+  const refresh = copy('Actualiser le portefeuille')
 
   return (
     <header className="wc-topbar" ref={header}>
-      <button className="wc-icon wc-hamburger" aria-label={fr ? 'Ouvrir le menu' : 'Open menu'}
+      <button className="wc-icon wc-hamburger" aria-label={copy('Ouvrir le menu')}
         aria-controls="wc-drawer" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
         <Menu size={20} aria-hidden />
       </button>
@@ -160,7 +159,7 @@ export default function Topbar() {
             <div className="wc-popover wc-languages" id="wc-language">
               <p className="wc-label">{t('common.language')}</p>
               {LOCALES.map(language => (
-                <button key={language} className="wc-option" aria-pressed={locale === language}
+                <button key={language} lang={language} className="wc-option" aria-pressed={locale === language}
                   onClick={() => { setLocale(language); close() }}>
                   <span lang={language} className="flex-1">{LOCALE_LABELS[language]}</span>
                   {locale === language && <Check size={15} aria-hidden />}
@@ -184,7 +183,7 @@ export default function Topbar() {
               {notifications.length === 0 && (
                 <div className="px-3 py-5 text-center text-sm text-[var(--text-muted)]">
                   <BellOff size={20} className="mx-auto mb-2" aria-hidden />
-                  {ready ? (fr ? 'Aucune alerte à afficher.' : 'No notifications.') : (fr ? 'Portefeuille indisponible.' : 'Portfolio unavailable.')}
+                  {ready ? copy('Aucune alerte à afficher.') : copy('Portefeuille indisponible.')}
                 </div>
               )}
               {notifications.map(n => {

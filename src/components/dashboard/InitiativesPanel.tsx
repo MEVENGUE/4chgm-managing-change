@@ -1,20 +1,23 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import Link from 'next/link'
 import { STATUS_META, type Initiative } from '@/types/projects'
 import { projectLink, statuses } from '@/lib/portfolioDerived'
 
 export default function InitiativesPanel({ initiatives }: { initiatives: Initiative[] }) {
+  const { copy } = useTranslation()
   return (
     <div className="glass-panel-strong h-full rounded-3xl p-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="section-title">Initiatives</p>
-        <Link href="/dashboard/projects" className="text-xs font-semibold text-[var(--primary)]">Tout voir →</Link>
+        <p className="section-title">{copy('Initiatives')}</p>
+        <Link href="/dashboard/projects" className="text-xs font-semibold text-[var(--primary)]">{copy('Tout voir →')}</Link>
       </div>
       <div className="mt-4 max-h-96 space-y-3 overflow-y-auto">
-        {!initiatives.length && <p className="text-xs text-[var(--text-muted)]">Aucune initiative à afficher.</p>}
+        {!initiatives.length && <p className="text-xs text-[var(--text-muted)]">{copy('Aucune initiative à afficher.')}</p>}
         {initiatives.map((item) => {
-          const label = statuses[item.status]
+          const label = copy(statuses[item.status])
           const { color } = STATUS_META[item.status]
           return (
             <Link href={projectLink(item.id)} key={item.id} className="group block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--border-medium)]">

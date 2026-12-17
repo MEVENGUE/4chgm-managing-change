@@ -1,12 +1,15 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { localize, type Copy } from './messages'
 import { BRAND } from '@/lib/brand'
-import { DEFAULT_LOCALE, isLocale, type Locale } from './config'
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Locale } from './config'
 import { getDictionary, translate, type Dictionary } from './dictionaries'
 
 type I18nContextValue = {
   locale: Locale
+  copy: Copy
   dict: Dictionary
   setLocale: (locale: Locale) => void
   t: (key: string, params?: Record<string, string>) => string
@@ -17,43 +20,60 @@ const I18nContext = createContext<I18nContextValue | null>(null)
 const STORAGE_KEY = `${BRAND.storagePrefix}-locale`
 const LEGACY_KEY = 'nexora-locale'
 
-function detectLocale(): Locale {
-  if (typeof window === 'undefined') return DEFAULT_LOCALE
+function rememberLocale(locale: Locale) {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY)
-    if (stored && isLocale(stored)) return stored
-    const browser = navigator.language.slice(0, 2)
-    if (isLocale(browser)) return browser
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_LOCALE
+    const secure = location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = LOCALE_COOKIE + '=' + locale + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure
+  } catch { /* Local storage still works if cookies are disabled. */ }
 }
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE)
+export function I18nProvider({ children, initialLocale = DEFAULT_LOCALE }: { children: React.ReactNode; initialLocale?: Locale }) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale)
   const [ready, setReady] = useState(false)
+  const path = usePathname()
 
   useEffect(() => {
-    setLocaleState(detectLocale())
+    function restore() {
+      let saved: string | null = null
+      try { saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY) } catch { /* optional */ }
+      if (saved && isLocale(saved)) {
+        setLocaleState(saved)
+        if (saved !== initialLocale) rememberLocale(saved)
+      }
+    }
+    function sync(event: StorageEvent) {
+      if (event.key === STORAGE_KEY && event.newValue && isLocale(event.newValue)) setLocaleState(event.newValue)
+    }
+    restore()
     setReady(true)
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [initialLocale])
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next)
+    rememberLocale(next)
+    try { localStorage.setItem(STORAGE_KEY, next) } catch { /* Keep in memory. */ }
   }, [])
 
-  useEffect(() => {
-    if (!ready) return
-    document.documentElement.lang = locale
-    try {
-      localStorage.setItem(STORAGE_KEY, locale)
-    } catch {
-      /* ignore */
-    }
-  }, [locale, ready])
-
-  const setLocale = useCallback((l: Locale) => setLocaleState(l), [])
+  const copy = useMemo<Copy>(() => (source, values) => localize(locale, source, values), [locale])
   const dict = useMemo(() => getDictionary(locale), [locale])
   const t = useCallback((key: string, params?: Record<string, string>) => translate(dict, key, params), [dict])
 
-  const value = useMemo(() => ({ locale, dict, setLocale, t, ready }), [locale, dict, setLocale, t, ready])
+  useEffect(() => {
+    document.documentElement.lang = locale
+    const routes: Record<string, string> = {
+      '/terms': 'legal.terms', '/privacy': 'legal.privacy', '/cookies': 'legal.cookies',
+      '/login': 'auth.loginTitle', '/register': 'auth.registerTitle',
+      '/forgot-password': 'auth.forgotTitle', '/reset-password': 'auth.resetTitle',
+      '/dashboard': 'nav.dashboard', '/onboarding': 'onboarding.banner',
+    }
+    const label = routes[path] ? t(routes[path]) : path === '/about' ? copy('À propos') : path === '/contact' ? copy('Contact') : ''
+    document.title = (label ? label + ' · ' : '') + '4CHGM — Managing Change'
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t('brand.description'))
+  }, [locale, path, copy, t])
+
+  const value = useMemo(() => ({ locale, dict, copy, setLocale, t, ready }), [locale, dict, copy, setLocale, t, ready])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
@@ -66,6 +86,9 @@ export function useI18n() {
 
 /** Shorthand for `t(key)` */
 export function useTranslation() {
-  const { t, locale, setLocale, dict } = useI18n()
-  return { t, locale, setLocale, dict }
+  return useI18n()
+}
+
+export function useCopy() {
+  return useI18n().copy
 }

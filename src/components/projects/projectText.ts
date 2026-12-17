@@ -1,5 +1,6 @@
 import { useTranslation } from '@/i18n/I18nProvider'
-import { STATUS_META, type InitiativeStatus } from '@/types/projects'
+import { phaseText } from '@/lib/portfolioDerived'
+import type { InitiativeStatus } from '@/types/projects'
 
 const labels: Record<InitiativeStatus, string> = {
   planning: 'Planifiée',
@@ -9,17 +10,10 @@ const labels: Record<InitiativeStatus, string> = {
   'on-hold': 'En pause',
 }
 
-const phases = new Map([
-  ['Discovery', 'Exploration'], ['Foundation', 'Fondations'], ['Build', 'Réalisation'],
-  ['Optimization', 'Optimisation'], ['Scale', 'Déploiement'],
-])
-const phaseFr = (phase: string) => phases.get(phase) ?? phase
-const phaseEn = (phase: string) => phase
-
 export function useProjectText() {
-  const { locale } = useTranslation()
-  const t = (fr: string, en: string) => locale === 'fr' ? fr : en
-  const statusLabel = (status: InitiativeStatus) => t(labels[status], STATUS_META[status].label)
+  const { locale, copy: t } = useTranslation()
+  const statusLabel = (status: InitiativeStatus) => t(labels[status])
+  const phaseLabel = (phase: string) => phaseText(phase, locale)
   const money = (value: number, compact = false) => new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'USD',
@@ -33,15 +27,15 @@ export function useProjectText() {
   }
   const saveError = (reason: unknown, local: boolean) => {
     switch ((reason as { status?: number } | null)?.status) {
-      case 401: return t('Session expirée. Reconnectez-vous.', 'Session expired. Sign in again.')
-      case 403: return t('Votre rôle ne permet pas cette action.', 'Your role does not allow this action.')
+      case 401: return t('Session expirée. Reconnectez-vous.')
+      case 403: return t('Votre rôle ne permet pas cette action.')
       case 404:
-      case 409: return t('Une autre personne ou un autre onglet a modifié ces données. Fermez puis actualisez le portefeuille avant de réessayer.', 'This data changed elsewhere. Close and refresh the portfolio before retrying.')
-      case 422: return t('Vérifiez les champs et les dépendances avant de réessayer.', 'Review fields and dependencies before retrying.')
+      case 409: return t('Une autre personne ou un autre onglet a modifié ces données. Fermez puis actualisez le portefeuille avant de réessayer.')
+      case 422: return t('Vérifiez les champs et les dépendances avant de réessayer.')
       default: return local
-        ? t('Enregistrement impossible. Vérifiez le stockage du navigateur.', 'Unable to save. Check your browser storage.')
-        : t('Le serveur n’a pas confirmé cette opération. Actualisez le portefeuille avant de réessayer.', 'The server did not confirm the change. Refresh the portfolio before retrying.')
+        ? t('Enregistrement impossible. Vérifiez le stockage du navigateur.')
+        : t('Le serveur n’a pas confirmé cette opération. Actualisez le portefeuille avant de réessayer.')
     }
   }
-  return { t, money, date, statusLabel, saveError, phaseLabel: locale === 'fr' ? phaseFr : phaseEn }
+  return { t, money, date, statusLabel, saveError, phaseLabel }
 }

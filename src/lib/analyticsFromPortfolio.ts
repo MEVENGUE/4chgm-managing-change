@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/config'
 import type { Initiative } from '@/types/projects'
 import { dollars } from './portfolioDerived'
 
@@ -9,12 +10,12 @@ export const metrics = {
 }
 export type AnalyticsMetricKey = keyof typeof metrics
 
-export function rankPortfolio(items: Initiative[], key: AnalyticsMetricKey) {
-  const sorted = [...items].sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name, 'fr'))
+export function rankPortfolio(items: Initiative[], key: AnalyticsMetricKey, locale: Locale = 'fr') {
+  const sorted = [...items].sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name, locale))
   const range = key === 'budgetSpent' ? sorted[0]?.budgetSpent ?? 0 : 100
   return sorted.map((item) => ({
     item,
-    value: metrics[key].format(item[key]),
+    value: metrics[key].format(item[key], locale),
     width: range ? 100 * item[key] / range : 0,
   }))
 }

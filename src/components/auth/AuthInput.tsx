@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { useTranslation } from '@/i18n/I18nProvider'
+import { publicCopy } from '@/i18n/public'
 import { Eye, EyeOff } from 'lucide-react'
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
 
 export default function AuthInput({ label, type = 'text', value, onChange, placeholder, error, autoComplete, required = true }: Props) {
   const id = useId()
-  const { locale } = useTranslation()
+  const { auth } = publicCopy[useTranslation().locale]
   const [show, setShow] = useState(false)
   const isPassword = type === 'password'
 
@@ -33,7 +34,14 @@ export default function AuthInput({ label, type = 'text', value, onChange, place
           aria-describedby={error ? id + '-error' : undefined}
           type={isPassword && show ? 'text' : type}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onInvalid={({ currentTarget: field }) => {
+            if (field.validity.valueMissing) field.setCustomValidity(auth.required)
+            else if (field.validity.typeMismatch) field.setCustomValidity(auth.invalidEmail)
+          }}
+          onChange={({ currentTarget: field }) => {
+            field.setCustomValidity('')
+            onChange(field.value)
+          }}
           placeholder={placeholder}
           autoComplete={autoComplete}
           className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)]"
@@ -44,7 +52,7 @@ export default function AuthInput({ label, type = 'text', value, onChange, place
             onClick={() => setShow(!show)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition hover:text-[var(--text-secondary)]"
             aria-pressed={show}
-            aria-label={locale === 'fr' ? 'Afficher le mot de passe' : 'Show password'}
+            aria-label={auth.showPassword}
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>

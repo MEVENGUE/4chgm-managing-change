@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Database, FileText, Boxes, BarChart3, StickyNote, BookOpen } from 'lucide-react'
 import { getAllSources, KNOWLEDGE_UPDATED_EVENT, type KnowledgeSource } from '@/services/knowledge'
@@ -21,6 +23,7 @@ const QUESTIONS = [
 ]
 
 export default function KnowledgePanel({ onChoose }: { onChoose?: () => void }) {
+  const { copy } = useTranslation()
   const { session } = useAuth()
   const { sendMessage, ready, streaming } = useCopilot()
   const [sources, setSources] = useState<KnowledgeSource[]>([])
@@ -37,11 +40,11 @@ export default function KnowledgePanel({ onChoose }: { onChoose?: () => void }) 
       <div className="glass-panel-strong rounded-3xl p-5">
         <div className="flex items-center gap-2">
           <Database className="h-4 w-4 text-[var(--primary)]" />
-          <p className="section-title">Sources disponibles</p>
+          <p className="section-title">{copy('Sources disponibles')}</p>
           <span className="ml-auto text-xs font-semibold text-[var(--text-muted)]">{sources.length}</span>
         </div>
         <div className="mt-4 space-y-2">
-          {!sources.length && <p className="text-xs text-[var(--text-muted)]">Aucune source à afficher.</p>}
+          {!sources.length && <p className="text-xs text-[var(--text-muted)]">{copy('Aucune source à afficher.')}</p>}
           {sources.slice(0, 6).map((s) => {
             const Icon = TYPE_ICON[s.type]
             return (
@@ -50,8 +53,8 @@ export default function KnowledgePanel({ onChoose }: { onChoose?: () => void }) 
                   <Icon className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">{s.title}</p>
-                  <p className="text-[10px] text-[var(--text-muted)]">{s.origin} · {s.status === 'indexed' ? 'Indexé' : s.canDelete ? 'Local' : 'Exemple'}</p>
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">{s.status || s.canDelete ? s.title : copy(s.title)}</p>
+                  <p className="text-[10px] text-[var(--text-muted)]">{s.origin} · {s.status === 'indexed' ? copy('Indexé') : s.canDelete ? copy('Local') : copy('Exemple')}</p>
                 </div>
               </div>
             )
@@ -60,9 +63,9 @@ export default function KnowledgePanel({ onChoose }: { onChoose?: () => void }) 
       </div>
 
       <div className="glass-panel-strong rounded-3xl p-5">
-        <p className="section-title">Questions à poser</p>
+        <p className="section-title">{copy('Questions à poser')}</p>
         <div className="mt-4 space-y-2.5">
-          {QUESTIONS.map((question) => (
+          {QUESTIONS.map(q => copy(q)).map((question) => (
             <button
               type="button"
               key={question}

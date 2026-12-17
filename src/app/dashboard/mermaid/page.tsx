@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import dynamic from 'next/dynamic'
 import { Workflow } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
@@ -13,12 +15,13 @@ const MermaidStudio = dynamic(() => import('@/components/mermaid/MermaidStudio')
 })
 
 export default function MermaidPage() {
+  const { copy } = useTranslation()
   return (
     <div className="space-y-6">
       <PageHeader
         icon={Workflow}
-        title="Mermaid Studio"
-        subtitle="AI-native diagram editor with live rendering and export"
+        title={copy('Mermaid Studio')}
+        subtitle={copy('AI-native diagram editor with live rendering and export')}
       />
       <MotionCard delay={0.05}>
         <MermaidStudio />

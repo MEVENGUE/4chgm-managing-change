@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import type { RoadmapSnapshot } from '@/lib/intelligence'
 
 const PHASE_COLORS = ['#06b6d4', '#8b5cf6', '#f59e0b', '#10b981', '#3b82f6', '#ec4899']
@@ -9,6 +11,7 @@ type Props = {
 }
 
 export default function RoadmapTimeline({ roadmap = [] }: Props) {
+  const { copy } = useTranslation()
   const phases =
     roadmap.length > 0
       ? roadmap.map((r, index) => ({
@@ -17,11 +20,11 @@ export default function RoadmapTimeline({ roadmap = [] }: Props) {
           count: r.count,
           color: PHASE_COLORS[index % PHASE_COLORS.length],
         }))
-      : [{ name: 'Aucune phase', progress: 0, count: 0, color: '#64748b' }]
+      : [{ name: copy('Aucune phase'), progress: 0, count: 0, color: '#64748b' }]
 
   return (
     <div className="glass-panel-strong rounded-3xl p-6">
-      <p className="section-title">Avancement par phase</p>
+      <p className="section-title">{copy('Avancement par phase')}</p>
       <div className="mt-5 space-y-3">
         {phases.map((phase, index) => (
           <div key={`${phase.name}-${index}`} className="flex items-center gap-3">

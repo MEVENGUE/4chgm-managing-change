@@ -8,6 +8,8 @@ import { ArrowRight, ArrowLeft, Check, Building2, Rocket } from 'lucide-react'
 import LogoFull from '@/components/brand/LogoFull'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
+import { setupText, type SetupKey } from '@/i18n/settings/setup'
 
 const INDUSTRIES = ['Finance', 'Healthcare', 'Technology', 'Retail', 'Manufacturing', 'Energy', 'Public Sector', 'Telecom']
 const SIZES = ['1–50', '51–250', '251–1,000', '1,001–5,000', '5,000+']
@@ -17,55 +19,8 @@ const CLOUDS = ['AWS', 'Azure', 'Google Cloud', 'On-premise', 'Hybrid']
 const METHODOLOGIES = ['Scrum', 'SAFe', 'Kanban', 'Waterfall', 'Hybrid']
 const GOALS = ['Reduce cost', 'Accelerate delivery', 'Cloud migration', 'AI adoption', 'Risk reduction', 'Team enablement', 'Data governance']
 
-type StepKey = 'company' | 'size' | 'departments' | 'tools' | 'cloud' | 'methodology' | 'goals' | 'review'
-
-// The API expects the original option values, even when the interface is in French.
-const FRENCH_LABELS = new Map<string, string>([
-  ['Healthcare', 'Santé'],
-  ['Technology', 'Technologies'],
-  ['Retail', 'Commerce de détail'],
-  ['Manufacturing', 'Industrie'],
-  ['Energy', 'Énergie'],
-  ['Public Sector', 'Secteur public'],
-  ['Telecom', 'Télécommunications'],
-  ['Engineering', 'Ingénierie'],
-  ['Product', 'Produit'],
-  ['Operations', 'Opérations'],
-  ['HR', 'Ressources humaines'],
-  ['Security', 'Sécurité'],
-  ['Data & AI', 'Données et IA'],
-  ['Transformation Office', 'Direction de la transformation'],
-  ['On-premise', 'Sur site'],
-  ['Hybrid', 'Hybride'],
-  ['Waterfall', 'Cycle en cascade'],
-  ['Reduce cost', 'Réduire les coûts'],
-  ['Accelerate delivery', 'Accélérer les livraisons'],
-  ['Cloud migration', 'Migrer vers le cloud'],
-  ['AI adoption', 'Adopter l’IA'],
-  ['Risk reduction', 'Réduire les risques'],
-  ['Team enablement', 'Renforcer les compétences des équipes'],
-  ['Data governance', 'Améliorer la gouvernance des données'],
-])
-
-function getSteps(fr: boolean, departmentsSubtitle: string): { key: StepKey; title: string; subtitle: string }[] {
-  return [
-    { key: 'company', title: fr ? 'Votre organisation' : 'Your organization',
-      subtitle: fr ? 'Indiquez le nom et le secteur d’activité de votre organisation.' : 'Enter your organization’s name and industry.' },
-    { key: 'size', title: fr ? 'Effectif' : 'Company size',
-      subtitle: fr ? 'Combien de personnes travaillent dans votre organisation ?' : 'How many people work at your organization?' },
-    { key: 'departments', title: fr ? 'Équipes' : 'Departments', subtitle: departmentsSubtitle },
-    { key: 'tools', title: fr ? 'Outils utilisés' : 'Existing tools',
-      subtitle: fr ? 'Quels outils utilisez-vous ? Cette sélection ne les connecte pas à 4CHGM.' : 'Which tools do you use? Selecting them does not connect them to 4CHGM.' },
-    { key: 'cloud', title: fr ? 'Hébergement' : 'Hosting',
-      subtitle: fr ? 'Où hébergez-vous vos applications et vos données ?' : 'Where do you host your applications and data?' },
-    { key: 'methodology', title: fr ? 'Méthode de travail' : 'Methodology',
-      subtitle: fr ? 'Quelle méthode vos équipes utilisent-elles le plus souvent ?' : 'Which method do your teams use most often?' },
-    { key: 'goals', title: fr ? 'Objectifs de transformation' : 'Transformation goals',
-      subtitle: fr ? 'Quels résultats souhaitez-vous obtenir en priorité ?' : 'Which outcomes matter most to you?' },
-    { key: 'review', title: fr ? 'Récapitulatif' : 'Review',
-      subtitle: fr ? 'Vérifiez vos réponses avant d’enregistrer la configuration.' : 'Review your answers before saving your configuration.' },
-  ]
-}
+const stepKeys = ['company', 'size', 'departments', 'tools', 'cloud', 'methodology', 'goals', 'review'] as const
+const options = new Set([...INDUSTRIES, ...DEPARTMENTS, ...CLOUDS, ...METHODOLOGIES, ...GOALS])
 
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
@@ -73,7 +28,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="rounded-2xl border px-4 py-2.5 text-sm font-medium transition"
+      className="max-w-full rounded-2xl border px-4 py-2.5 text-sm font-medium transition"
       style={{
         borderColor: active ? 'var(--primary)' : 'var(--border-subtle)',
         background: active ? 'color-mix(in srgb, var(--primary) 14%, transparent)' : 'var(--bg-surface)',
@@ -90,14 +45,13 @@ export default function OnboardingPage() {
   const { session } = useAuth()
   const { ready, error } = useOrganization()
   const { t, locale } = useTranslation()
-  const fr = locale === 'fr'
+  const text = setupText[locale]
   if (!ready) return <p className="p-8">{t('common.loading')}</p>
   if (error || (session?.mode === 'api' && session.user.accessRole !== 'owner')) return (
     <main className="mx-auto max-w-lg space-y-6 p-8">
-      <p>{error
-        ? (fr ? error : 'Could not load your organization’s configuration.')
-        : (fr ? 'Le propriétaire de votre organisation gère cette configuration.' : 'Your organization’s owner manages this configuration.')}</p>
-      <a href="/dashboard" className="underline">{fr ? 'Retour au tableau de bord' : 'Back to dashboard'}</a>
+      <div className="flex justify-end"><LanguageSwitcher /></div>
+      <p>{error ? text.loadError : text.ownerOnly}</p>
+      <a href="/dashboard" className="underline">{text.back}</a>
     </main>
   )
   return <OnboardingForm />
@@ -107,12 +61,26 @@ function OnboardingForm() {
   const router = useRouter()
   const { completeOnboarding, organization } = useOrganization()
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [saveError, setSaveError] = useState(false)
   const { t, locale } = useTranslation()
-  const fr = locale === 'fr'
-  const steps = getSteps(fr, t('onboarding.departmentsSubtitle'))
-  const label = (code: string) => fr ? FRENCH_LABELS.get(code) ?? code : code
-  const sizeLabel = (code: string) => fr ? `${code.replace(/,/g, ' ')} personnes` : `${code} employees`
+  const text = setupText[locale]
+  const steps = stepKeys.map((key) => ({
+    key,
+    title: text[key],
+    subtitle: key === 'departments' ? t('onboarding.departmentsSubtitle') : text[`${key}Help`],
+  }))
+
+  // Localize display labels only. The API and saved selections use the original codes.
+  const label = (code: string) => options.has(code) && Object.prototype.hasOwnProperty.call(text, code)
+    ? text[code as SetupKey] : code
+  const industryLabel = (code: string) => code === 'Finance' ? text.financeSector : label(code)
+  const numbers = new Intl.NumberFormat(locale)
+  const sizeLabel = (code: string) => {
+    if (!SIZES.includes(code)) return code
+    const count = code.replace(/[\d,]+/g, (n) => numbers.format(Number(n.replace(/,/g, ''))))
+    return text.people.replace('{count}', count)
+  }
+  const separator = locale === 'zh' || locale === 'ja' ? '、' : ', '
   const [step, setStep] = useState(0)
   const [name, setName] = useState(organization.name)
   const [industry, setIndustry] = useState(organization.industry)
@@ -149,13 +117,13 @@ function OnboardingForm() {
   const back = () => setStep((s) => Math.max(0, s - 1))
 
   const finish = async () => {
-    setError('')
+    setSaveError(false)
     setSaving(true)
     try {
       await completeOnboarding({ name: name.trim(), industry, size, departments, tools, cloud, methodology, goals, maturityScore })
       router.push('/dashboard')
     } catch {
-      setError(fr ? 'Impossible d’enregistrer la configuration. Vérifiez vos droits et réessayez.' : 'Could not save your configuration. Check your permissions and try again.')
+      setSaveError(true)
       setSaving(false)
     }
   }
@@ -163,13 +131,13 @@ function OnboardingForm() {
   return (
     <div className="setup-screen relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4 text-[var(--text-primary)] md:p-8">
 
-      {error && <p role="alert" className="fixed top-3 z-50 rounded-xl bg-[var(--bg-surface)] p-3 text-[var(--danger)]">{error}</p>}
+      {saveError && <p role="alert" className="fixed top-3 z-50 rounded-xl bg-[var(--bg-surface)] p-3 text-[var(--danger)]">{text.saveError}</p>}
       <div className="relative z-10 grid w-full max-w-5xl gap-6 lg:grid-cols-[300px_1fr]">
         {/* Brand / progress rail */}
         <div className="glass-panel-strong glass-elevated hidden flex-col justify-between rounded-3xl p-7 lg:flex">
           <div>
             <LogoFull />
-            <p className="mt-2 text-xs text-[var(--text-muted)]">{fr ? 'Configuration de l’organisation' : 'Enterprise setup'}</p>
+            <p className="mt-2 text-xs text-[var(--text-muted)]">{text.setup}</p>
 
             <div className="mt-8 space-y-1">
               {steps.map((s, i) => {
@@ -197,17 +165,18 @@ function OnboardingForm() {
           </div>
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
             <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-              {fr ? 'Vous pouvez revenir aux étapes précédentes pour modifier vos réponses avant de les enregistrer.' : 'You can go back to previous steps to change your answers before saving.'}
+              {text.hint}
             </p>
           </div>
         </div>
 
         {/* Step content */}
-        <div className="glass-panel-strong flex min-h-[560px] flex-col rounded-3xl p-7 md:p-10">
-          <div className="mb-2 flex items-center gap-2">
+        <div className="glass-panel-strong flex min-h-[560px] min-w-0 flex-col rounded-3xl p-5 [overflow-wrap:anywhere] sm:p-7 md:p-10">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
-              {fr ? 'Étape' : 'Step'} {step + 1} / {steps.length}
+              {text.step} {step + 1} / {steps.length}
             </span>
+            <LanguageSwitcher />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{current.title}</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">{current.subtitle}</p>
@@ -224,23 +193,23 @@ function OnboardingForm() {
                 {current.key === 'company' && (
                   <div className="space-y-5">
                     <div>
-                      <label htmlFor="organization-name" className="mb-2 block text-xs font-medium text-[var(--text-secondary)]">{fr ? 'Nom de l’organisation' : 'Company name'}</label>
+                      <label htmlFor="organization-name" className="mb-2 block text-xs font-medium text-[var(--text-secondary)]">{text.name}</label>
                       <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 focus-within:border-[var(--primary)]">
                         <Building2 className="h-4 w-4 text-[var(--text-muted)]" />
                         <input
                           id="organization-name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder={fr ? 'Ex. Groupe Horizon' : 'Acme Corporation'}
+                          placeholder={text.example}
                           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--text-muted)]"
                         />
                       </div>
                     </div>
                     <div>
-                      <p id="industry-label" className="mb-2 block text-xs font-medium text-[var(--text-secondary)]">{fr ? 'Secteur d’activité' : 'Industry'}</p>
+                      <p id="industry-label" className="mb-2 block text-xs font-medium text-[var(--text-secondary)]">{text.industry}</p>
                       <div role="group" aria-labelledby="industry-label" className="flex flex-wrap gap-2">
                         {INDUSTRIES.map((opt) => (
-                          <Chip key={opt} label={label(opt)} active={industry === opt} onClick={() => setIndustry(opt)} />
+                          <Chip key={opt} label={industryLabel(opt)} active={industry === opt} onClick={() => setIndustry(opt)} />
                         ))}
                       </div>
                     </div>
@@ -309,23 +278,22 @@ function OnboardingForm() {
                         <span className="absolute text-xl font-bold">{maturityScore}</span>
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-[var(--text-primary)]">{fr ? 'Score de configuration sur 100' : 'Configuration score out of 100'}</p>
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">{text.score}</p>
                         <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                          {fr ? 'Ce score dépend du nombre d’équipes, d’outils, d’hébergements et d’objectifs sélectionnés, ainsi que de la présence d’une méthode de travail. Il ne mesure pas vos performances.'
-                            : 'This score counts the teams, tools, hosting options and goals selected, plus whether a methodology is specified. It does not measure performance.'}
+                          {text.scoreHelp}
                         </p>
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                       {[
-                        [fr ? 'Organisation' : 'Organization', name.trim() || '—'],
-                        [fr ? 'Secteur d’activité' : 'Industry', label(industry) || '—'],
-                        [fr ? 'Effectif' : 'Size', size ? sizeLabel(size) : '—'],
-                        [fr ? 'Équipes' : 'Departments', departments.map(label).join(', ') || '—'],
-                        [fr ? 'Outils' : 'Tools', tools.join(', ') || '—'],
-                        [fr ? 'Hébergement' : 'Hosting', cloud.map(label).join(', ') || '—'],
-                        [fr ? 'Méthode de travail' : 'Methodology', label(methodology) || '—'],
-                        [fr ? 'Objectifs' : 'Goals', goals.map(label).join(', ') || '—'],
+                        [text.organization, name.trim() || '—'],
+                        [text.industry, industryLabel(industry) || '—'],
+                        [text.size, size ? sizeLabel(size) : '—'],
+                        [text.departments, departments.map(label).join(separator) || '—'],
+                        [text.toolsLabel, tools.join(separator) || '—'],
+                        [text.cloud, cloud.map(label).join(separator) || '—'],
+                        [text.methodology, label(methodology) || '—'],
+                        [text.goalsLabel, goals.map(label).join(separator) || '—'],
                       ].map(([k, v]) => (
                         <div key={k} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
                           <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">{k}</p>
@@ -339,7 +307,7 @@ function OnboardingForm() {
             </AnimatePresence>
           </div>
 
-          <div className="mt-8 flex items-center justify-between">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
             <button
               onClick={back}
               disabled={saving || step === 0}
@@ -353,7 +321,7 @@ function OnboardingForm() {
               className="flex items-center gap-2 rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] px-6 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {current.key === 'review' ? (
-                <>{saving ? (fr ? 'Enregistrement…' : 'Saving…') : t('onboarding.launch')} <Rocket className="h-4 w-4" /></>
+                <>{saving ? text.saving : t('onboarding.launch')} <Rocket className="h-4 w-4" /></>
               ) : (
                 <>{t('common.continue')} <ArrowRight className="h-4 w-4" /></>
               )}

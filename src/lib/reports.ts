@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/config'
+import { localize } from '../i18n/messages'
 import type { PlatformIntelligence } from '@/lib/intelligence'
 import { forecastMethod } from './insights'
 import { dollars } from './portfolioDerived'
@@ -8,45 +10,46 @@ export type ExecutiveReport = {
   sections: { heading: string; body: string }[]
 }
 
-export function generateExecutiveReport(intel: PlatformIntelligence, orgName = 'Organisation'): ExecutiveReport {
+export function generateExecutiveReport(intel: PlatformIntelligence, orgName: string | undefined = undefined, locale: Locale = 'fr'): ExecutiveReport {
+  const copy = (label: string) => localize(locale, label)
   const { forecast, risks, roadmap, recommendations, executiveSummary } = intel
   const gap = forecast.projectedTotal - forecast.totalPlanned
-  const generatedAt = new Date().toLocaleString('fr-FR')
-  const sections = [{ heading: 'Synthèse', body: executiveSummary }]
+  const generatedAt = new Date().toLocaleString(locale)
+  const sections = [{ heading: copy('Synthèse'), body: executiveSummary }]
   if (roadmap.length) {
     sections.push(
       {
-        heading: 'Situation financière',
+        heading: copy('Situation financière'),
         body: [
-          `Budget prévu · ${dollars(forecast.totalPlanned)}`,
-          `Dépenses enregistrées · ${dollars(forecast.totalSpent)}`,
-          `Coût final estimé · ${dollars(forecast.projectedTotal)}`,
-          `Écart prévisionnel · ${dollars(gap)}`,
-          forecastMethod,
+          `${copy('Budget prévu')} · ${dollars(forecast.totalPlanned, locale)}`,
+          `${copy('Dépenses enregistrées')} · ${dollars(forecast.totalSpent, locale)}`,
+          `${copy('Coût final estimé')} · ${dollars(forecast.projectedTotal, locale)}`,
+          `${copy('Écart prévisionnel')} · ${dollars(gap, locale)}`,
+          copy(forecastMethod),
         ].join('\n'),
       },
       {
-        heading: 'Risques des initiatives ouvertes',
+        heading: copy('Risques des initiatives ouvertes'),
         body: [
-          `Élevés (≥ 70) · ${risks.high}     Modérés (45 à 69) · ${risks.medium}     Faibles (< 45) · ${risks.low}`,
+          `${copy('Élevé · 70 à 100')} · ${risks.high}     ${copy('Modéré · 45 à 69')} · ${risks.medium}     ${copy('Faible · 0 à 44')} · ${risks.low}`,
           ...risks.topRisks.map((r) => `• ${r.name} · ${r.score}/100 · ${r.owner}`),
         ].join('\n'),
       },
       {
-        heading: 'Avancement moyen par phase',
+        heading: copy('Avancement moyen par phase'),
         body: roadmap.map((r) => `${r.phase} · ${r.avgProgress} % · ${r.initiatives.join(', ')}`).join('\n'),
       },
       {
-        heading: 'Points prioritaires',
-        body: intel.insights.filter((i) => i.severity === 'high').map((i) => `• ${i.title} — ${i.detail}`).join('\n') || 'Aucune alerte prioritaire détectée.',
+        heading: copy('Points prioritaires'),
+        body: intel.insights.filter((i) => i.severity === 'high').map((i) => `• ${i.title} — ${i.detail}`).join('\n') || copy('Aucune alerte prioritaire détectée.'),
       },
     )
   }
   if (recommendations.length) sections.push({
-    heading: 'Actions proposées',
+    heading: copy('Actions proposées'),
     body: recommendations.map((r, i) => `${i + 1}. ${r}`).join('\n'),
   })
-  return { title: `${orgName} · Rapport de pilotage`, generatedAt, sections }
+  return { title: `${orgName ?? copy('Organisation')} · ${copy('Rapport de pilotage')}`, generatedAt, sections }
 }
 
 export function downloadReport(report: ExecutiveReport) {
@@ -70,16 +73,16 @@ export function downloadBlob(blob: Blob, fileName: string) {
 }
 
 // Le document d'impression contient uniquement les données affichées, sous forme de texte.
-export function printReport(report: ExecutiveReport) {
+export function printReport(report: ExecutiveReport, locale: Locale = 'fr') {
   const frame = document.createElement('iframe')
-  frame.title = 'Impression du rapport'
+  frame.title = localize(locale, 'Impression du rapport')
   frame.style.cssText = 'position:fixed;inset:0;width:0;height:0;border:0'
   document.body.append(frame)
   const doc = frame.contentDocument
   const target = frame.contentWindow
   if (!doc || !target) {
     frame.remove()
-    throw new Error('Impression indisponible')
+    throw new Error(localize(locale, 'Impression indisponible'))
   }
   const add = (tag: string, value: string) => {
     const node = doc.createElement(tag)
@@ -87,7 +90,7 @@ export function printReport(report: ExecutiveReport) {
     doc.body.append(node)
   }
   doc.title = report.title
-  doc.documentElement.lang = 'fr'
+  doc.documentElement.lang = locale
   add('style', '@page {margin:20mm} body{font:11pt/1.5 sans-serif;color:#14203a} h1{font-size:20pt} h2{color:#5739b5;font-size:13pt;break-after:avoid} p{white-space:pre-wrap;overflow-wrap:anywhere}')
   add('h1', report.title)
   add('p', `4CHGM · ${report.generatedAt}`)

@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from '@/i18n/I18nProvider'
 import { useAuth } from '@/providers/AuthProvider'
 import { apiGet, apiPatch } from '@/lib/apiClient'
 import { scopedKey } from '@/services/auth/tokenService'
@@ -99,22 +100,26 @@ function OrganizationState({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  const { copy } = useTranslation()
+  const workspaces = useMemo(() => DEFAULT_WORKSPACES.map(workspace => ({
+    ...workspace, name: copy(workspace.name), department: copy(workspace.department), role: copy(workspace.role),
+  })), [copy])
   const activeWorkspace = useMemo(
-    () => DEFAULT_WORKSPACES.find((w) => w.id === activeId) ?? DEFAULT_WORKSPACES[0],
-    [activeId]
+    () => workspaces.find((w) => w.id === activeId) ?? workspaces[0],
+    [activeId, workspaces]
   )
 
   const value = useMemo(
     () => ({
       ready,
       organization,
-      workspaces: DEFAULT_WORKSPACES,
+      workspaces,
       activeWorkspace,
       setActiveWorkspace,
       completeOnboarding,
-      error,
+      error: copy(error),
     }),
-    [ready, organization, activeWorkspace, setActiveWorkspace, completeOnboarding, error]
+    [ready, organization, workspaces, copy, activeWorkspace, setActiveWorkspace, completeOnboarding, error]
   )
 
   return <OrganizationContext.Provider value={value}>{children}</OrganizationContext.Provider>

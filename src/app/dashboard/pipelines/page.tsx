@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { RefreshCw, Workflow } from 'lucide-react'
@@ -18,6 +20,7 @@ import {
 const pill = 'rounded-full border border-[var(--border-medium)] px-3 py-1.5 text-xs font-medium hover:border-[var(--primary)] disabled:opacity-50'
 
 function DemoPipelines() {
+  const { copy, locale } = useTranslation()
   const [rows, setRows] = useState<ApiIntegration[] | null>(null)
   const [error, setError] = useState(false)
   const [mapping, setMapping] = useState(SAMPLE_MAPPING)
@@ -31,37 +34,37 @@ function DemoPipelines() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={Workflow} title="Simulations locales"
-        subtitle="Démonstration · aucun import ni traitement serveur."
-        actions={<Link href="/dashboard/integrations" className={pill}>Choisir un connecteur →</Link>} />
+      <PageHeader icon={Workflow} title={copy('Simulations locales')}
+        subtitle={copy('Démonstration · aucun import ni traitement serveur.')}
+        actions={<Link href="/dashboard/integrations" className={pill}>{copy('Choisir un connecteur →')}</Link>} />
       <section className="glass-panel-strong space-y-3 rounded-3xl p-5">
-        <h2 className="section-title">Connecteurs de démonstration</h2>
-        {error && <p role="alert" className="text-sm text-[var(--danger)]">Stockage local inaccessible.</p>}
-        {rows?.length === 0 && <p className="text-sm text-[var(--text-secondary)]">Activez une simulation dans les intégrations pour suivre les essais ici.</p>}
+        <h2 className="section-title">{copy('Connecteurs de démonstration')}</h2>
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{copy('Stockage local inaccessible.')}</p>}
+        {rows?.length === 0 && <p className="text-sm text-[var(--text-secondary)]">{copy('Activez une simulation dans les intégrations pour suivre les essais ici.')}</p>}
         {rows?.map((row) => (
           <div className="flex flex-wrap justify-between gap-3 rounded-xl bg-[var(--bg-surface)] p-3 text-xs" key={row.id}>
             <strong>{CONNECTORS.find((c) => c.id === row.provider)?.name}</strong>
-            <span>Essais · {row.records}</span>
-            <span>Dernier essai · {formatTimestamp(row.lastSync)}</span>
+            <span>{copy('Essais ·')} {row.records}</span>
+            <span>{copy('Dernier essai ·')} {formatTimestamp(row.lastSync, locale)}</span>
           </div>
         ))}
       </section>
       <section className="glass-panel-strong rounded-3xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="section-title">Exemple de correspondance · Jira</h2>
-          <button className={pill} onClick={() => setMapping(SAMPLE_MAPPING)}>Réinitialiser</button>
+          <h2 className="section-title">{copy('Exemple de correspondance · Jira')}</h2>
+          <button className={pill} onClick={() => setMapping(SAMPLE_MAPPING)}>{copy('Réinitialiser')}</button>
         </div>
-        <p className="mt-2 text-xs text-[var(--text-muted)]">Cet aperçu est temporaire. Aucun changement ne sera appliqué à vos données.</p>
+        <p className="mt-2 text-xs text-[var(--text-muted)]">{copy('Cet aperçu est temporaire. Aucun changement ne sera appliqué à vos données.')}</p>
         <div className="mt-4 space-y-3">
           {mapping.map((row) => (
             <label key={row.id} className="grid gap-2 rounded-xl bg-[var(--bg-surface)] p-3 text-xs sm:grid-cols-3 sm:items-center">
-              <code>{row.source}</code><span>{row.sample}</span>
+              <code>{row.source}</code><span>{copy(row.sample)}</span>
               <select className="rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface-strong)] p-2"
                 value={row.target} onChange={(event) => {
                   const target = event.target.value
                   setMapping((prev) => prev.map((value) => value.id === row.id ? { ...value, target } : value))
                 }}>
-                {CANONICAL_FIELDS.map((field) => <option key={field} value={field}>{field}</option>)}
+                {CANONICAL_FIELDS.map((field) => <option key={field} value={field}>{copy(field)}</option>)}
               </select>
             </label>
           ))}
@@ -84,6 +87,7 @@ function running(job: Job) {
 }
 
 function DocumentJobs({ canEdit }: { canEdit: boolean }) {
+  const { copy, locale } = useTranslation()
   const [jobs, setJobs] = useState<Job[] | null>(null)
   const [revision, setRevision] = useState(0)
   const [polls, setPolls] = useState(0)
@@ -105,7 +109,7 @@ function DocumentJobs({ canEdit }: { canEdit: boolean }) {
     }).catch(() => {
       if (current) {
         setJobs(null)
-        setError('Impossible de charger les traitements de cet espace. Réessayez.')
+        setError(copy('Impossible de charger les traitements de cet espace. Réessayez.'))
       }
     }).finally(() => {
       if (current) setBusy(false)
@@ -131,9 +135,9 @@ function DocumentJobs({ canEdit }: { canEdit: boolean }) {
     try {
       const updated = await retryJob(job)
       setJobs((items) => items?.map((item) => item.id === job.id ? updated : item) ?? null)
-      if (updated.status === 'failed') setError('Nouvel échec. Vérifiez le contenu et le format du document avant de réessayer.')
+      if (updated.status === 'failed') setError(copy('Nouvel échec. Vérifiez le contenu et le format du document avant de réessayer.'))
     } catch {
-      setError('Relance non confirmée. Actualisez la liste pour connaître le dernier état.')
+      setError(copy('Relance non confirmée. Actualisez la liste pour connaître le dernier état.'))
     } finally {
       setRetrying(null)
     }
@@ -143,22 +147,22 @@ function DocumentJobs({ canEdit }: { canEdit: boolean }) {
     && item.file_name.toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <div className="space-y-6">
-      <PageHeader icon={Workflow} title="Traitements documentaires"
-        subtitle="Import, extraction du texte et indexation des documents de votre espace."
+      <PageHeader icon={Workflow} title={copy('Traitements documentaires')}
+        subtitle={copy('Import, extraction du texte et indexation des documents de votre espace.')}
         actions={<button disabled={locked} onClick={() => { setApproval(null); setPolls(0); setRevision((n) => n + 1) }}
           className={pill + ' flex items-center gap-2'}>
-          <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} /> Actualiser
+          <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} /> {copy('Actualiser')}
         </button>} />
       {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
-      {busy && <p role="status" className="text-xs text-[var(--text-secondary)]">Actualisation des traitements…</p>}
+      {busy && <p role="status" className="text-xs text-[var(--text-secondary)]">{copy('Actualisation des traitements…')}</p>}
       {jobs && (
         <>
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              ['En attente ou en cours', jobs.filter(running).length],
-              ['Texte extrait seul', jobs.filter((j) => j.status === 'parsed').length],
-              ['Indexés', jobs.filter((j) => j.status === 'indexed').length],
-              ['En échec', jobs.filter((j) => j.status === 'failed').length],
+              [copy('En attente ou en cours'), jobs.filter(running).length],
+              [copy('Texte extrait seul'), jobs.filter((j) => j.status === 'parsed').length],
+              [copy('Indexés'), jobs.filter((j) => j.status === 'indexed').length],
+              [copy('En échec'), jobs.filter((j) => j.status === 'failed').length],
             ].map(([label, count]) => (
               <div key={label} className="glass-panel-strong rounded-3xl p-5">
                 <p className="kpi-label">{label}</p>
@@ -168,47 +172,47 @@ function DocumentJobs({ canEdit }: { canEdit: boolean }) {
           </section>
 
           {active && <p className="text-xs text-[var(--text-secondary)]">{polls >= 6
-            ? 'Suivi automatique suspendu. Actualisez pour suivre les traitements plus longs.'
-            : 'Suivi automatique toutes les 10 secondes pendant une minute.'}</p>}
+            ? copy('Suivi automatique suspendu. Actualisez pour suivre les traitements plus longs.')
+            : copy('Suivi automatique toutes les 10 secondes pendant une minute.')}</p>}
 
           {approval && canEdit && (
             <section className="glass-panel-strong space-y-3 rounded-3xl p-5">
-              <h2 className="section-title">Relancer le traitement de {approval.file_name} ?</h2>
-              <p className="text-xs">Une fois le consentement enregistré, le traitement sera relancé sur ce document.</p>
+              <h2 className="section-title">{copy('Relancer le traitement de {file} ?', { file: approval.file_name })}</h2>
+              <p className="text-xs">{copy('Une fois le consentement enregistré, le traitement sera relancé sur ce document.')}</p>
               <DataProcessingConsent onAccepted={() => { void retry(approval) }} />
-              <button onClick={() => setApproval(null)} className={pill}>Annuler</button>
+              <button onClick={() => setApproval(null)} className={pill}>{copy('Annuler')}</button>
             </section>
           )}
 
           <section aria-busy={locked} className="glass-panel-strong space-y-4 rounded-3xl p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="section-title mr-auto">Fichiers · {visible?.length} / {jobs.length}</h2>
-              <input aria-label="Rechercher un fichier" className="max-w-full rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-2 text-xs"
-                type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nom du fichier" />
-              <select aria-label="État du traitement" value={filter} onChange={(e) => setFilter(e.target.value)}
+              <h2 className="section-title mr-auto">{copy('Fichiers ·')} {visible?.length} / {jobs.length}</h2>
+              <input aria-label={copy('Rechercher un fichier')} className="max-w-full rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-2 text-xs"
+                type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy('Nom du fichier')} />
+              <select aria-label={copy('État du traitement')} value={filter} onChange={(e) => setFilter(e.target.value)}
                 className="rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-2 text-xs">
-                <option value="">Tous les états</option>
-                {Object.entries(labels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                <option value="">{copy('Tous les états')}</option>
+                {Object.entries(labels).map(([id, label]) => <option key={id} value={id}>{copy(label)}</option>)}
               </select>
-              <Link className={pill} href="/dashboard/knowledge">Documents →</Link>
+              <Link className={pill} href="/dashboard/knowledge">{copy('Documents →')}</Link>
             </div>
 
             {!visible?.length && <p className="py-6 text-center text-sm text-[var(--text-muted)]">
-              {jobs.length ? 'Aucun résultat pour cette sélection.' : 'Aucun document enregistré dans cet espace.'}
+              {jobs.length ? copy('Aucun résultat pour cette sélection.') : copy('Aucun document enregistré dans cet espace.')}
             </p>}
             {visible?.map((job) => (
               <article key={job.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4 text-xs">
                 <div className="min-w-0 flex-1 basis-52">
                   <h3 className="break-words font-bold">{job.file_name}</h3>
-                  <p className="mt-1 text-[var(--text-muted)]">{job.source_type} · {formatTimestamp(job.created_at)}</p>
-                  {job.status === 'parsed' && <p className="mt-1 text-[var(--text-secondary)]">Recherche par mots-clés disponible. Indexation vectorielle indisponible.</p>}
-                  {job.issue === 'parse_failed' && <p className="mt-1 text-[var(--danger)]">Aucun texte exploitable. Vérifiez le fichier.</p>}
+                  <p className="mt-1 text-[var(--text-muted)]">{job.source_type} · {formatTimestamp(job.created_at, locale)}</p>
+                  {job.status === 'parsed' && <p className="mt-1 text-[var(--text-secondary)]">{copy('Recherche par mots-clés disponible. Indexation vectorielle indisponible.')}</p>}
+                  {job.issue === 'parse_failed' && <p className="mt-1 text-[var(--danger)]">{copy('Aucun texte exploitable. Vérifiez le fichier.')}</p>}
                 </div>
                 <span style={{ color: job.status === 'failed' ? 'var(--danger)' : job.status === 'indexed' ? 'var(--success)' : 'var(--text-secondary)' }}>
-                  {Object.prototype.hasOwnProperty.call(labels, job.status) ? labels[job.status] : 'État inconnu'}
+                  {Object.prototype.hasOwnProperty.call(labels, job.status) ? copy(labels[job.status]) : copy('État inconnu')}
                 </span>
                 {canEdit && canRetry(job) && <button className={pill} disabled={locked || !!approval} onClick={() => retry(job)}>
-                  {retrying === job.id ? 'Relance en cours…' : 'Relancer le traitement'}
+                  {retrying === job.id ? copy('Relance en cours…') : copy('Relancer le traitement')}
                 </button>}
               </article>
             ))}

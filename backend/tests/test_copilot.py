@@ -57,6 +57,24 @@ class CopilotTests(TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
 
+    def test_preferred_language_uses_a_closed_list_without_changing_the_prompt(self):
+        from app.services.ai_copilot import system_prompt
+
+        payload = {"prompt": "Analyse", "consentAccepted": True}
+        for code, language in (
+            ("fr", "French"), ("en", "English"), ("de", "German"),
+            ("ja", "Japanese"), ("ru", "Russian"), ("zh", "Simplified Chinese"),
+        ):
+            with self.subTest(locale=code):
+                result = self.client.post("copilot/chat", headers=self.owner,
+                    json={**payload, "context": {"locale": code}})
+                self.assertEqual(result.status_code, 200, result.text)
+                self.assertEqual(self.answer.call_args.args[2], "Analyse")
+                self.assertIn(f"Respond in {language}", system_prompt(self.answer.call_args.args[3]))
+        invalid = self.client.post("copilot/chat", headers=self.owner,
+            json={**payload, "context": {"locale": "not-a-locale"}})
+        self.assertEqual(invalid.status_code, 422)
+
     def test_explicit_consent_required_before_reading_or_writing(self):
         requests = {
             "chat": {"prompt": "Analyser", "attachments": [{"title": "Budget", "content": "Interne"}]},

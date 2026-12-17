@@ -7,24 +7,25 @@ import AuthLayout from '@/components/auth/AuthLayout'
 import AuthInput from '@/components/auth/AuthInput'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
+import useAuthError from '@/components/auth/useAuthError'
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation()
   const { forgotPassword } = useAuth()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const { error, setError, report } = useAuthError()
   const [sent, setSent] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError('')
+    setError(null)
     try {
       await forgotPassword(email)
       setSent(true)
-    } catch {
-      setError('Envoi indisponible. Contactez l’administrateur de votre espace.')
+    } catch (error) {
+      report(error, 'forgot')
     } finally {
       setLoading(false)
     }
@@ -35,7 +36,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <div className="flex flex-col items-center gap-3 py-4 text-center">
           <CheckCircle className="h-10 w-10 text-[var(--success)]" />
-          <p className="text-sm text-[var(--text-secondary)]">Si votre compte existe, vous recevrez un lien de réinitialisation.</p>
+          <p className="text-sm text-[var(--text-secondary)]">{t('auth.resetSent')}</p>
           <Link href="/login" className="text-sm font-semibold text-[var(--primary)] hover:underline">{t('auth.signIn')}</Link>
         </div>
       ) : (

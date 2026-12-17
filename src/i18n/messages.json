@@ -1,0 +1,2010 @@
+{
+  "Pilotage": {
+    "fr": "Pilotage",
+    "en": "Overview",
+    "de": "Übersicht",
+    "zh": "总览",
+    "ja": "概要",
+    "ru": "Обзор"
+  },
+  "Opérations": {
+    "fr": "Opérations",
+    "en": "Operations",
+    "de": "Betrieb",
+    "zh": "运营",
+    "ja": "運用",
+    "ru": "Операции"
+  },
+  "Ressources": {
+    "fr": "Ressources",
+    "en": "Resources",
+    "de": "Ressourcen",
+    "zh": "资源",
+    "ja": "リソース",
+    "ru": "Ресурсы"
+  },
+  "Organisation": {
+    "fr": "Organisation",
+    "en": "Organization",
+    "de": "Organisation",
+    "zh": "组织",
+    "ja": "組織",
+    "ru": "Организация"
+  },
+  "Santé du portefeuille": {
+    "fr": "Santé du portefeuille",
+    "en": "Portfolio health",
+    "de": "Portfoliostatus",
+    "zh": "项目组合健康度",
+    "ja": "ポートフォリオの健全性",
+    "ru": "Состояние портфеля"
+  },
+  "Fermer le menu": {
+    "fr": "Fermer le menu",
+    "en": "Close menu",
+    "de": "Menü schließen",
+    "zh": "关闭菜单",
+    "ja": "メニューを閉じる",
+    "ru": "Закрыть меню"
+  },
+  "Ouvrir le menu": {
+    "fr": "Ouvrir le menu",
+    "en": "Open menu",
+    "de": "Menü öffnen",
+    "zh": "打开菜单",
+    "ja": "メニューを開く",
+    "ru": "Открыть меню"
+  },
+  "Développer le menu": {
+    "fr": "Développer le menu",
+    "en": "Expand sidebar",
+    "de": "Seitenleiste ausklappen",
+    "zh": "展开侧栏",
+    "ja": "サイドバーを開く",
+    "ru": "Развернуть боковую панель"
+  },
+  "Réduire le menu": {
+    "fr": "Réduire le menu",
+    "en": "Collapse sidebar",
+    "de": "Seitenleiste einklappen",
+    "zh": "收起侧栏",
+    "ja": "サイドバーを閉じる",
+    "ru": "Свернуть боковую панель"
+  },
+  "Lecture seule": {
+    "fr": "Lecture seule",
+    "en": "Read only",
+    "de": "Schreibgeschützt",
+    "zh": "只读",
+    "ja": "閲覧のみ",
+    "ru": "Только чтение"
+  },
+  "Éditeur": {
+    "fr": "Éditeur",
+    "en": "Editor",
+    "de": "Bearbeiter",
+    "zh": "编辑者",
+    "ja": "編集者",
+    "ru": "Редактор"
+  },
+  "Invité": {
+    "fr": "Invité",
+    "en": "Guest",
+    "de": "Gast",
+    "zh": "访客",
+    "ja": "ゲスト",
+    "ru": "Гость"
+  },
+  "Propriétaire": {
+    "fr": "Propriétaire",
+    "en": "Owner",
+    "de": "Inhaber",
+    "zh": "所有者",
+    "ja": "オーナー",
+    "ru": "Владелец"
+  },
+  "Actualiser le portefeuille": {
+    "fr": "Actualiser le portefeuille",
+    "en": "Refresh portfolio",
+    "de": "Portfolio aktualisieren",
+    "zh": "刷新项目组合",
+    "ja": "ポートフォリオを更新",
+    "ru": "Обновить портфель"
+  },
+  "Aucune alerte à afficher.": {
+    "fr": "Aucune alerte à afficher.",
+    "en": "No notifications.",
+    "de": "Keine Benachrichtigungen.",
+    "zh": "暂无通知。",
+    "ja": "通知はありません。",
+    "ru": "Нет уведомлений."
+  },
+  "Portefeuille indisponible.": {
+    "fr": "Portefeuille indisponible.",
+    "en": "Portfolio unavailable.",
+    "de": "Portfolio nicht verfügbar.",
+    "zh": "项目组合不可用。",
+    "ja": "ポートフォリオを表示できません。",
+    "ru": "Портфель недоступен."
+  },
+  "Démonstration locale": {
+    "fr": "Démonstration locale",
+    "en": "Local demo",
+    "de": "Lokale Demo",
+    "zh": "本地演示",
+    "ja": "ローカルデモ",
+    "ru": "Локальная демоверсия"
+  },
+  "Données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.": {
+    "fr": "Données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.",
+    "en": "Data stays in this browser. Use fictional information only.",
+    "de": "Die Daten bleiben in diesem Browser. Verwenden Sie nur Beispieldaten.",
+    "zh": "数据保存在此浏览器中。请仅使用虚构数据。",
+    "ja": "データはこのブラウザーに保存されます。架空のデータのみをお使いください。",
+    "ru": "Данные остаются в этом браузере. Используйте только вымышленные данные."
+  },
+  "Recharger": {
+    "fr": "Recharger",
+    "en": "Reload",
+    "de": "Neu laden",
+    "zh": "重新加载",
+    "ja": "再読み込み",
+    "ru": "Перезагрузить"
+  },
+  "Réessayer": {
+    "fr": "Réessayer",
+    "en": "Retry",
+    "de": "Erneut versuchen",
+    "zh": "重试",
+    "ja": "再試行",
+    "ru": "Повторить"
+  },
+  "Aller au contenu": {
+    "fr": "Aller au contenu",
+    "en": "Skip to content",
+    "de": "Zum Inhalt",
+    "zh": "跳至正文",
+    "ja": "本文へ移動",
+    "ru": "Перейти к содержимому"
+  },
+  "Chargement du portefeuille…": {
+    "fr": "Chargement du portefeuille…",
+    "en": "Loading portfolio…",
+    "de": "Portfolio wird geladen…",
+    "zh": "正在加载项目组合…",
+    "ja": "ポートフォリオを読み込み中…",
+    "ru": "Загрузка портфеля…"
+  },
+  "Fermer": {
+    "fr": "Fermer",
+    "en": "Close",
+    "de": "Schließen",
+    "zh": "关闭",
+    "ja": "閉じる",
+    "ru": "Закрыть"
+  },
+  "Ouvrir": {
+    "fr": "Ouvrir",
+    "en": "Open",
+    "de": "Öffnen",
+    "zh": "打开",
+    "ja": "開く",
+    "ru": "Открыть"
+  },
+  "Parcourir": {
+    "fr": "Parcourir",
+    "en": "Browse",
+    "de": "Durchsuchen",
+    "zh": "浏览",
+    "ja": "参照",
+    "ru": "Обзор"
+  },
+  "Contact": {
+    "fr": "Contact",
+    "en": "Contact",
+    "de": "Kontakt",
+    "zh": "联系我们",
+    "ja": "お問い合わせ",
+    "ru": "Контакты"
+  },
+  "À propos": {
+    "fr": "À propos",
+    "en": "About",
+    "de": "Über uns",
+    "zh": "关于我们",
+    "ja": "概要",
+    "ru": "О нас"
+  },
+  "À propos de 4CHGM": {
+    "fr": "À propos de 4CHGM",
+    "en": "About 4CHGM",
+    "de": "Über 4CHGM",
+    "zh": "关于 4CHGM",
+    "ja": "4CHGM について",
+    "ru": "О 4CHGM"
+  },
+  "Rechercher un projet, une page ou une action…": {
+    "fr": "Rechercher un projet, une page ou une action…",
+    "en": "Search projects, pages and actions…",
+    "de": "Projekte, Seiten und Aktionen suchen…",
+    "zh": "搜索项目、页面或操作…",
+    "ja": "プロジェクト、ページ、操作を検索…",
+    "ru": "Поиск проектов, страниц и действий…"
+  },
+  "Initiatives": {
+    "fr": "Initiatives",
+    "en": "Initiatives",
+    "de": "Initiativen",
+    "zh": "计划",
+    "ja": "施策",
+    "ru": "Инициативы"
+  },
+  "Initiative": {
+    "fr": "Initiative",
+    "en": "Initiative",
+    "de": "Initiative",
+    "zh": "计划",
+    "ja": "施策",
+    "ru": "Инициатива"
+  },
+  "Nouvelle initiative": {
+    "fr": "Nouvelle initiative",
+    "en": "New initiative",
+    "de": "Neue Initiative",
+    "zh": "新建计划",
+    "ja": "施策を作成",
+    "ru": "Новая инициатива"
+  },
+  "Créer une initiative": {
+    "fr": "Créer une initiative",
+    "en": "Create initiative",
+    "de": "Initiative erstellen",
+    "zh": "创建计划",
+    "ja": "施策を作成",
+    "ru": "Создать инициативу"
+  },
+  "Aucune initiative dans ce portefeuille": {
+    "fr": "Aucune initiative dans ce portefeuille",
+    "en": "No initiatives in this portfolio",
+    "de": "Keine Initiativen in diesem Portfolio",
+    "zh": "项目组合中还没有计划",
+    "ja": "ポートフォリオに施策はありません",
+    "ru": "В этом портфеле нет инициатив"
+  },
+  "Indicateurs": {
+    "fr": "Indicateurs",
+    "en": "Metrics",
+    "de": "Kennzahlen",
+    "zh": "指标",
+    "ja": "指標",
+    "ru": "Показатели"
+  },
+  "Indicateurs du portefeuille": {
+    "fr": "Indicateurs du portefeuille",
+    "en": "Portfolio metrics",
+    "de": "Portfoliokennzahlen",
+    "zh": "项目组合指标",
+    "ja": "ポートフォリオ指標",
+    "ru": "Показатели портфеля"
+  },
+  "Classement": {
+    "fr": "Classement",
+    "en": "Ranking",
+    "de": "Rangliste",
+    "zh": "排名",
+    "ja": "ランキング",
+    "ru": "Рейтинг"
+  },
+  "Analyse du portefeuille": {
+    "fr": "Analyse du portefeuille",
+    "en": "Portfolio analysis",
+    "de": "Portfolioanalyse",
+    "zh": "项目组合分析",
+    "ja": "ポートフォリオ分析",
+    "ru": "Анализ портфеля"
+  },
+  "Risque": {
+    "fr": "Risque",
+    "en": "Risk",
+    "de": "Risiko",
+    "zh": "风险",
+    "ja": "リスク",
+    "ru": "Риск"
+  },
+  "Risques et impact": {
+    "fr": "Risques et impact",
+    "en": "Risks and impact",
+    "de": "Risiken und Auswirkungen",
+    "zh": "风险与影响",
+    "ja": "リスクと影響",
+    "ru": "Риски и влияние"
+  },
+  "Santé": {
+    "fr": "Santé",
+    "en": "Health",
+    "de": "Zustand",
+    "zh": "健康度",
+    "ja": "健全性",
+    "ru": "Состояние"
+  },
+  "Impact": {
+    "fr": "Impact",
+    "en": "Impact",
+    "de": "Auswirkung",
+    "zh": "影响",
+    "ja": "影響",
+    "ru": "Влияние"
+  },
+  "Budget": {
+    "fr": "Budget",
+    "en": "Budget",
+    "de": "Budget",
+    "zh": "预算",
+    "ja": "予算",
+    "ru": "Бюджет"
+  },
+  "Responsable": {
+    "fr": "Responsable",
+    "en": "Owner",
+    "de": "Verantwortliche Person",
+    "zh": "负责人",
+    "ja": "担当者",
+    "ru": "Ответственный"
+  },
+  "Responsables": {
+    "fr": "Responsables",
+    "en": "Owners",
+    "de": "Verantwortliche",
+    "zh": "负责人",
+    "ja": "担当者",
+    "ru": "Ответственные"
+  },
+  "Progression": {
+    "fr": "Progression",
+    "en": "Progress",
+    "de": "Fortschritt",
+    "zh": "进度",
+    "ja": "進捗",
+    "ru": "Прогресс"
+  },
+  "Avancement": {
+    "fr": "Avancement",
+    "en": "Progress",
+    "de": "Fortschritt",
+    "zh": "进度",
+    "ja": "進捗",
+    "ru": "Выполнение"
+  },
+  "Avancement moyen": {
+    "fr": "Avancement moyen",
+    "en": "Average progress",
+    "de": "Durchschnittlicher Fortschritt",
+    "zh": "平均进度",
+    "ja": "平均進捗率",
+    "ru": "Среднее выполнение"
+  },
+  "Avancement par phase": {
+    "fr": "Avancement par phase",
+    "en": "Progress by phase",
+    "de": "Fortschritt je Phase",
+    "zh": "各阶段进度",
+    "ja": "フェーズ別進捗",
+    "ru": "Выполнение по этапам"
+  },
+  "Déclarées à risque": {
+    "fr": "Déclarées à risque",
+    "en": "Marked at risk",
+    "de": "Als gefährdet gemeldet",
+    "zh": "已标记为有风险",
+    "ja": "リスクありの施策",
+    "ru": "Отмечены как рисковые"
+  },
+  "Budget consommé": {
+    "fr": "Budget consommé",
+    "en": "Budget used",
+    "de": "Budgetverbrauch",
+    "zh": "预算使用率",
+    "ja": "予算消化率",
+    "ru": "Освоено бюджета"
+  },
+  "Dépenses": {
+    "fr": "Dépenses",
+    "en": "Spending",
+    "de": "Ausgaben",
+    "zh": "支出",
+    "ja": "支出",
+    "ru": "Расходы"
+  },
+  "Dépenses enregistrées": {
+    "fr": "Dépenses enregistrées",
+    "en": "Recorded spending",
+    "de": "Erfasste Ausgaben",
+    "zh": "已记录支出",
+    "ja": "記録済みの支出",
+    "ru": "Учтённые расходы"
+  },
+  "Budget prévu": {
+    "fr": "Budget prévu",
+    "en": "Planned budget",
+    "de": "Geplantes Budget",
+    "zh": "计划预算",
+    "ja": "予算額",
+    "ru": "Плановый бюджет"
+  },
+  "Coût final estimé": {
+    "fr": "Coût final estimé",
+    "en": "Estimated final cost",
+    "de": "Geschätzte Gesamtkosten",
+    "zh": "预计最终成本",
+    "ja": "最終コスト見込み",
+    "ru": "Оценка итоговых затрат"
+  },
+  "Écart prévisionnel": {
+    "fr": "Écart prévisionnel",
+    "en": "Forecast variance",
+    "de": "Erwartete Abweichung",
+    "zh": "预计偏差",
+    "ja": "予測差異",
+    "ru": "Прогноз отклонения"
+  },
+  "Prévision budgétaire": {
+    "fr": "Prévision budgétaire",
+    "en": "Budget forecast",
+    "de": "Budgetprognose",
+    "zh": "预算预测",
+    "ja": "予算予測",
+    "ru": "Прогноз бюджета"
+  },
+  "Dépassements de budget": {
+    "fr": "Dépassements de budget",
+    "en": "Budget overruns",
+    "de": "Budgetüberschreitungen",
+    "zh": "预算超支",
+    "ja": "予算超過",
+    "ru": "Перерасход бюджета"
+  },
+  "Échéances dépassées": {
+    "fr": "Échéances dépassées",
+    "en": "Missed deadlines",
+    "de": "Überschrittene Fristen",
+    "zh": "已逾期",
+    "ja": "期限超過",
+    "ru": "Просроченные сроки"
+  },
+  "Échéances": {
+    "fr": "Échéances",
+    "en": "Deadlines",
+    "de": "Fristen",
+    "zh": "截止日期",
+    "ja": "期限",
+    "ru": "Сроки"
+  },
+  "Échéance": {
+    "fr": "Échéance",
+    "en": "Due date",
+    "de": "Fälligkeit",
+    "zh": "截止日期",
+    "ja": "期限",
+    "ru": "Срок"
+  },
+  "En retard": {
+    "fr": "En retard",
+    "en": "Overdue",
+    "de": "Überfällig",
+    "zh": "已逾期",
+    "ja": "期限超過",
+    "ru": "Просрочено"
+  },
+  "Dépendance": {
+    "fr": "Dépendance",
+    "en": "Dependency",
+    "de": "Abhängigkeit",
+    "zh": "依赖项",
+    "ja": "依存関係",
+    "ru": "Зависимость"
+  },
+  "Dépendances": {
+    "fr": "Dépendances",
+    "en": "Dependencies",
+    "de": "Abhängigkeiten",
+    "zh": "依赖项",
+    "ja": "依存関係",
+    "ru": "Зависимости"
+  },
+  "Point fort": {
+    "fr": "Point fort",
+    "en": "Strength",
+    "de": "Stärke",
+    "zh": "优势",
+    "ja": "強み",
+    "ru": "Сильная сторона"
+  },
+  "Points à examiner": {
+    "fr": "Points à examiner",
+    "en": "Items to review",
+    "de": "Prüfpunkte",
+    "zh": "待审查事项",
+    "ja": "確認事項",
+    "ru": "Требует внимания"
+  },
+  "Feuille de route": {
+    "fr": "Feuille de route",
+    "en": "Roadmap",
+    "de": "Roadmap",
+    "zh": "路线图",
+    "ja": "ロードマップ",
+    "ru": "Дорожная карта"
+  },
+  "Calendrier des initiatives": {
+    "fr": "Calendrier des initiatives",
+    "en": "Initiative schedule",
+    "de": "Zeitplan der Initiativen",
+    "zh": "计划时间表",
+    "ja": "施策のスケジュール",
+    "ru": "График инициатив"
+  },
+  "En bonne voie": {
+    "fr": "En bonne voie",
+    "en": "On track",
+    "de": "Im Plan",
+    "zh": "进展正常",
+    "ja": "順調",
+    "ru": "По плану"
+  },
+  "À risque": {
+    "fr": "À risque",
+    "en": "At risk",
+    "de": "Gefährdet",
+    "zh": "有风险",
+    "ja": "リスクあり",
+    "ru": "Под угрозой"
+  },
+  "En pause": {
+    "fr": "En pause",
+    "en": "On hold",
+    "de": "Pausiert",
+    "zh": "已暂停",
+    "ja": "保留中",
+    "ru": "Приостановлено"
+  },
+  "Planification": {
+    "fr": "Planification",
+    "en": "Planning",
+    "de": "Planung",
+    "zh": "规划中",
+    "ja": "計画中",
+    "ru": "Планирование"
+  },
+  "Planifiée": {
+    "fr": "Planifiée",
+    "en": "Planned",
+    "de": "Geplant",
+    "zh": "已计划",
+    "ja": "計画済み",
+    "ru": "Запланировано"
+  },
+  "Terminée": {
+    "fr": "Terminée",
+    "en": "Completed",
+    "de": "Abgeschlossen",
+    "zh": "已完成",
+    "ja": "完了",
+    "ru": "Завершено"
+  },
+  "Terminées": {
+    "fr": "Terminées",
+    "en": "Completed",
+    "de": "Abgeschlossen",
+    "zh": "已完成",
+    "ja": "完了",
+    "ru": "Завершены"
+  },
+  "Élevé · 70 à 100": {
+    "fr": "Élevé · 70 à 100",
+    "en": "High · 70–100",
+    "de": "Hoch · 70–100",
+    "zh": "高 · 70–100",
+    "ja": "高 · 70～100",
+    "ru": "Высокий · 70–100"
+  },
+  "Modéré · 45 à 69": {
+    "fr": "Modéré · 45 à 69",
+    "en": "Moderate · 45–69",
+    "de": "Mittel · 45–69",
+    "zh": "中 · 45–69",
+    "ja": "中 · 45～69",
+    "ru": "Средний · 45–69"
+  },
+  "Modéré · 40 à 69": {
+    "fr": "Modéré · 40 à 69",
+    "en": "Moderate · 40–69",
+    "de": "Mittel · 40–69",
+    "zh": "中 · 40–69",
+    "ja": "中 · 40～69",
+    "ru": "Средний · 40–69"
+  },
+  "Faible · 0 à 44": {
+    "fr": "Faible · 0 à 44",
+    "en": "Low · 0–44",
+    "de": "Niedrig · 0–44",
+    "zh": "低 · 0–44",
+    "ja": "低 · 0～44",
+    "ru": "Низкий · 0–44"
+  },
+  "Faible · 0 à 39": {
+    "fr": "Faible · 0 à 39",
+    "en": "Low · 0–39",
+    "de": "Niedrig · 0–39",
+    "zh": "低 · 0–39",
+    "ja": "低 · 0～39",
+    "ru": "Низкий · 0–39"
+  },
+  "Date à préciser": {
+    "fr": "Date à préciser",
+    "en": "Date not set",
+    "de": "Datum offen",
+    "zh": "日期待定",
+    "ja": "日付未定",
+    "ru": "Дата не указана"
+  },
+  "Aucune phase": {
+    "fr": "Aucune phase",
+    "en": "No phase",
+    "de": "Keine Phase",
+    "zh": "无阶段",
+    "ja": "フェーズなし",
+    "ru": "Без этапа"
+  },
+  "Non attribuée": {
+    "fr": "Non attribuée",
+    "en": "Unassigned",
+    "de": "Nicht zugewiesen",
+    "zh": "未分配",
+    "ja": "未割り当て",
+    "ru": "Не назначено"
+  },
+  "Statut": {
+    "fr": "Statut",
+    "en": "Status",
+    "de": "Status",
+    "zh": "状态",
+    "ja": "ステータス",
+    "ru": "Статус"
+  },
+  "Annuler": {
+    "fr": "Annuler",
+    "en": "Cancel",
+    "de": "Abbrechen",
+    "zh": "取消",
+    "ja": "キャンセル",
+    "ru": "Отмена"
+  },
+  "Enregistrer": {
+    "fr": "Enregistrer",
+    "en": "Save changes",
+    "de": "Speichern",
+    "zh": "保存",
+    "ja": "保存",
+    "ru": "Сохранить"
+  },
+  "Enregistrement…": {
+    "fr": "Enregistrement…",
+    "en": "Saving…",
+    "de": "Wird gespeichert…",
+    "zh": "正在保存…",
+    "ja": "保存中…",
+    "ru": "Сохранение…"
+  },
+  "Supprimer": {
+    "fr": "Supprimer",
+    "en": "Delete",
+    "de": "Löschen",
+    "zh": "删除",
+    "ja": "削除",
+    "ru": "Удалить"
+  },
+  "Supprimer définitivement": {
+    "fr": "Supprimer définitivement",
+    "en": "Permanently delete",
+    "de": "Endgültig löschen",
+    "zh": "永久删除",
+    "ja": "完全に削除",
+    "ru": "Удалить навсегда"
+  },
+  "Confirmer la suppression": {
+    "fr": "Confirmer la suppression",
+    "en": "Confirm deletion",
+    "de": "Löschen bestätigen",
+    "zh": "确认删除",
+    "ja": "削除を確認",
+    "ru": "Подтвердить удаление"
+  },
+  "Modifier": {
+    "fr": "Modifier",
+    "en": "Edit",
+    "de": "Bearbeiten",
+    "zh": "编辑",
+    "ja": "編集",
+    "ru": "Изменить"
+  },
+  "Afficher tout": {
+    "fr": "Afficher tout",
+    "en": "Show all",
+    "de": "Alle anzeigen",
+    "zh": "全部显示",
+    "ja": "すべて表示",
+    "ru": "Показать всё"
+  },
+  "Actualiser": {
+    "fr": "Actualiser",
+    "en": "Refresh",
+    "de": "Aktualisieren",
+    "zh": "刷新",
+    "ja": "更新",
+    "ru": "Обновить"
+  },
+  "Importer un document": {
+    "fr": "Importer un document",
+    "en": "Upload document",
+    "de": "Dokument hochladen",
+    "zh": "上传文档",
+    "ja": "文書をアップロード",
+    "ru": "Загрузить документ"
+  },
+  "Copilote IA": {
+    "fr": "Copilote IA",
+    "en": "AI copilot",
+    "de": "KI-Copilot",
+    "zh": "AI 助手",
+    "ja": "AI コパイロット",
+    "ru": "ИИ-помощник"
+  },
+  "Nouvelle discussion": {
+    "fr": "Nouvelle discussion",
+    "en": "New conversation",
+    "de": "Neues Gespräch",
+    "zh": "新对话",
+    "ja": "新しい会話",
+    "ru": "Новый диалог"
+  },
+  "Historique": {
+    "fr": "Historique",
+    "en": "History",
+    "de": "Verlauf",
+    "zh": "历史记录",
+    "ja": "履歴",
+    "ru": "История"
+  },
+  "Discussion": {
+    "fr": "Discussion",
+    "en": "Chat",
+    "de": "Chat",
+    "zh": "对话",
+    "ja": "チャット",
+    "ru": "Чат"
+  },
+  "Envoyer": {
+    "fr": "Envoyer",
+    "en": "Send",
+    "de": "Senden",
+    "zh": "发送",
+    "ja": "送信",
+    "ru": "Отправить"
+  },
+  "Sources": {
+    "fr": "Sources",
+    "en": "Sources",
+    "de": "Quellen",
+    "zh": "来源",
+    "ja": "出典",
+    "ru": "Источники"
+  },
+  "Centre de connaissances": {
+    "fr": "Centre de connaissances",
+    "en": "Knowledge center",
+    "de": "Wissenszentrum",
+    "zh": "知识中心",
+    "ja": "ナレッジセンター",
+    "ru": "База знаний"
+  },
+  "Service indisponible.": {
+    "fr": "Service indisponible.",
+    "en": "Service unavailable.",
+    "de": "Dienst nicht verfügbar.",
+    "zh": "服务不可用。",
+    "ja": "サービスを利用できません。",
+    "ru": "Сервис недоступен."
+  },
+  "Déconnexion non confirmée. Vérifiez le réseau et réessayez.": {
+    "fr": "Déconnexion non confirmée. Vérifiez le réseau et réessayez.",
+    "en": "Sign-out not confirmed. Check your connection and try again.",
+    "de": "Abmeldung nicht bestätigt. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "zh": "无法确认退出。请检查网络连接后重试。",
+    "ja": "ログアウトを確認できませんでした。接続を確認し、もう一度お試しください。",
+    "ru": "Выход не подтверждён. Проверьте подключение и повторите попытку."
+  },
+  "Espace indisponible": {
+    "fr": "Espace indisponible",
+    "en": "Workspace unavailable",
+    "de": "Arbeitsbereich nicht verfügbar",
+    "zh": "工作区不可用",
+    "ja": "ワークスペースを利用できません",
+    "ru": "Рабочее пространство недоступно"
+  },
+  "Se déconnecter": {
+    "fr": "Se déconnecter",
+    "en": "Sign out",
+    "de": "Abmelden",
+    "zh": "退出登录",
+    "ja": "ログアウト",
+    "ru": "Выйти"
+  },
+  "Ouverture de l’espace…": {
+    "fr": "Ouverture de l’espace…",
+    "en": "Opening workspace…",
+    "de": "Arbeitsbereich wird geöffnet…",
+    "zh": "正在打开工作区…",
+    "ja": "ワークスペースを開いています…",
+    "ru": "Загрузка рабочего пространства…"
+  },
+  "Le portefeuille est indisponible. Vérifiez votre connexion et réessayez.": {
+    "fr": "Le portefeuille est indisponible. Vérifiez votre connexion et réessayez.",
+    "en": "Portfolio unavailable. Check your connection and try again.",
+    "de": "Portfolio nicht verfügbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "zh": "项目组合不可用。请检查网络连接后重试。",
+    "ja": "ポートフォリオを表示できません。接続を確認し、もう一度お試しください。",
+    "ru": "Портфель недоступен. Проверьте подключение и повторите попытку."
+  },
+  "Impossible de lire les projets de ce navigateur. Les données existantes sont conservées.": {
+    "fr": "Impossible de lire les projets de ce navigateur. Les données existantes sont conservées.",
+    "en": "Cannot read projects from this browser. Saved data is unchanged.",
+    "de": "Projekte können nicht aus diesem Browser geladen werden. Gespeicherte Daten bleiben erhalten.",
+    "zh": "无法读取此浏览器中的项目。已保存的数据未更改。",
+    "ja": "このブラウザーからプロジェクトを読み込めません。保存済みデータに変更はありません。",
+    "ru": "Не удалось прочитать проекты из браузера. Сохранённые данные не изменены."
+  },
+  "Les indicateurs apparaîtront dès la première initiative enregistrée.": {
+    "fr": "Les indicateurs apparaîtront dès la première initiative enregistrée.",
+    "en": "Metrics will appear when you save your first initiative.",
+    "de": "Nach dem Speichern der ersten Initiative erscheinen hier die Kennzahlen.",
+    "zh": "保存第一项计划后即可查看指标。",
+    "ja": "最初の施策を保存すると、指標が表示されます。",
+    "ru": "Показатели появятся после сохранения первой инициативы."
+  },
+  "Créer une initiative →": {
+    "fr": "Créer une initiative →",
+    "en": "Create initiative →",
+    "de": "Initiative erstellen →",
+    "zh": "创建计划 →",
+    "ja": "施策を作成 →",
+    "ru": "Создать инициативу →"
+  },
+  "Total": {
+    "fr": "Total",
+    "en": "Total",
+    "de": "Gesamt",
+    "zh": "总计",
+    "ja": "合計",
+    "ru": "Всего"
+  },
+  "Débuts prévus": {
+    "fr": "Débuts prévus",
+    "en": "Planned starts",
+    "de": "Geplante Starts",
+    "zh": "计划开始",
+    "ja": "開始予定",
+    "ru": "Плановые даты начала"
+  },
+  "Mode de calcul": {
+    "fr": "Mode de calcul",
+    "en": "Calculation method",
+    "de": "Berechnungsmethode",
+    "zh": "计算方式",
+    "ja": "計算方法",
+    "ru": "Способ расчёта"
+  },
+  "Cumul": {
+    "fr": "Cumul",
+    "en": "Cumulative",
+    "de": "Kumuliert",
+    "zh": "累计",
+    "ja": "累計",
+    "ru": "Нарастающим итогом"
+  },
+  "Par mois": {
+    "fr": "Par mois",
+    "en": "Monthly",
+    "de": "Monatlich",
+    "zh": "按月",
+    "ja": "月別",
+    "ru": "По месяцам"
+  },
+  "Par trimestre": {
+    "fr": "Par trimestre",
+    "en": "Quarterly",
+    "de": "Quartalsweise",
+    "zh": "按季度",
+    "ja": "四半期別",
+    "ru": "По кварталам"
+  },
+  "Par semestre": {
+    "fr": "Par semestre",
+    "en": "Every six months",
+    "de": "Halbjährlich",
+    "zh": "每半年",
+    "ja": "半期別",
+    "ru": "По полугодиям"
+  },
+  "Par période": {
+    "fr": "Par période",
+    "en": "By period",
+    "de": "Je Zeitraum",
+    "zh": "按时段",
+    "ja": "期間別",
+    "ru": "По периодам"
+  },
+  "Graphique": {
+    "fr": "Graphique",
+    "en": "Chart",
+    "de": "Diagramm",
+    "zh": "图表",
+    "ja": "グラフ",
+    "ru": "График"
+  },
+  "Tableau": {
+    "fr": "Tableau",
+    "en": "Table",
+    "de": "Tabelle",
+    "zh": "表格",
+    "ja": "表",
+    "ru": "Таблица"
+  },
+  "cumulé": {
+    "fr": "cumulé",
+    "en": "cumulative",
+    "de": "kumuliert",
+    "zh": "累计",
+    "ja": "累計",
+    "ru": "нарастающим итогом"
+  },
+  "par période": {
+    "fr": "par période",
+    "en": "by period",
+    "de": "je Zeitraum",
+    "zh": "按时段",
+    "ja": "期間別",
+    "ru": "по периодам"
+  },
+  "Période": {
+    "fr": "Période",
+    "en": "Period",
+    "de": "Zeitraum",
+    "zh": "时段",
+    "ja": "期間",
+    "ru": "Период"
+  },
+  "Ajoutez des dates de début et d’échéance pour afficher le calendrier.": {
+    "fr": "Ajoutez des dates de début et d’échéance pour afficher le calendrier.",
+    "en": "Add start and due dates to display the schedule.",
+    "de": "Geben Sie Start- und Enddaten ein, um den Zeitplan anzuzeigen.",
+    "zh": "请填写开始和截止日期以显示时间表。",
+    "ja": "開始日と期限を追加すると、スケジュールが表示されます。",
+    "ru": "Укажите даты начала и завершения, чтобы увидеть график."
+  },
+  "sans dates valides": {
+    "fr": "sans dates valides",
+    "en": "without valid dates",
+    "de": "ohne gültige Daten",
+    "zh": "项日期无效",
+    "ja": "件の日付が無効",
+    "ru": "без корректных дат"
+  },
+  "Dates planifiées": {
+    "fr": "Dates planifiées",
+    "en": "Planned dates",
+    "de": "Geplante Termine",
+    "zh": "计划日期",
+    "ja": "予定日",
+    "ru": "Плановые даты"
+  },
+  "Non attribué": {
+    "fr": "Non attribué",
+    "en": "Unassigned",
+    "de": "Nicht zugewiesen",
+    "zh": "未分配",
+    "ja": "未割り当て",
+    "ru": "Не назначено"
+  },
+  "Initiatives ouvertes par responsable": {
+    "fr": "Initiatives ouvertes par responsable",
+    "en": "Open initiatives by owner",
+    "de": "Offene Initiativen nach Zuständigkeit",
+    "zh": "各负责人未完成的计划",
+    "ja": "担当者別の未完了施策",
+    "ru": "Открытые инициативы по ответственным"
+  },
+  "Aucune initiative ouverte.": {
+    "fr": "Aucune initiative ouverte.",
+    "en": "No open initiatives.",
+    "de": "Keine offenen Initiativen.",
+    "zh": "没有未完成的计划。",
+    "ja": "未完了の施策はありません。",
+    "ru": "Открытых инициатив нет."
+  },
+  "en retard": {
+    "fr": "en retard",
+    "en": "overdue",
+    "de": "überfällig",
+    "zh": "已逾期",
+    "ja": "期限超過",
+    "ru": "просрочено"
+  },
+  "Personnaliser": {
+    "fr": "Personnaliser",
+    "en": "Customize",
+    "de": "Anpassen",
+    "zh": "自定义",
+    "ja": "カスタマイズ",
+    "ru": "Настроить"
+  },
+  "Personnaliser la vue": {
+    "fr": "Personnaliser la vue",
+    "en": "Customize view",
+    "de": "Ansicht anpassen",
+    "zh": "自定义视图",
+    "ja": "表示をカスタマイズ",
+    "ru": "Настроить вид"
+  },
+  "Réinitialiser": {
+    "fr": "Réinitialiser",
+    "en": "Reset",
+    "de": "Zurücksetzen",
+    "zh": "重置",
+    "ja": "リセット",
+    "ru": "Сбросить"
+  },
+  "Terminer": {
+    "fr": "Terminer",
+    "en": "Done",
+    "de": "Fertig",
+    "zh": "完成",
+    "ja": "完了",
+    "ru": "Готово"
+  },
+  "Choisissez les éléments à afficher. Déplacez-les avec leur poignée pour modifier l’ordre.": {
+    "fr": "Choisissez les éléments à afficher. Déplacez-les avec leur poignée pour modifier l’ordre.",
+    "en": "Select the widgets to display. Drag the handles to reorder them.",
+    "de": "Wählen Sie die Elemente aus. Ziehen Sie sie am Griff an die gewünschte Position.",
+    "zh": "选择要显示的模块。拖动手柄可调整顺序。",
+    "ja": "表示する項目を選び、ハンドルをドラッグして並べ替えます。",
+    "ru": "Выберите элементы для отображения. Потяните за маркер, чтобы изменить порядок."
+  },
+  "Chargement du globe…": {
+    "fr": "Chargement du globe…",
+    "en": "Loading globe…",
+    "de": "Globus wird geladen…",
+    "zh": "正在加载地球仪…",
+    "ja": "地球儀を読み込み中…",
+    "ru": "Загрузка глобуса…"
+  },
+  "Répartition": {
+    "fr": "Répartition",
+    "en": "Breakdown",
+    "de": "Verteilung",
+    "zh": "分布",
+    "ja": "内訳",
+    "ru": "Распределение"
+  },
+  "Impact des initiatives": {
+    "fr": "Impact des initiatives",
+    "en": "Initiative impact",
+    "de": "Auswirkung der Initiativen",
+    "zh": "计划影响",
+    "ja": "施策の影響",
+    "ru": "Влияние инициатив"
+  },
+  "Vue de la répartition": {
+    "fr": "Vue de la répartition",
+    "en": "Breakdown view",
+    "de": "Verteilungsansicht",
+    "zh": "分布视图",
+    "ja": "内訳の表示",
+    "ru": "Вид распределения"
+  },
+  "Statuts": {
+    "fr": "Statuts",
+    "en": "Statuses",
+    "de": "Status",
+    "zh": "状态",
+    "ja": "ステータス",
+    "ru": "Статусы"
+  },
+  "Globe 3D": {
+    "fr": "Globe 3D",
+    "en": "3D globe",
+    "de": "3D-Globus",
+    "zh": "三维地球仪",
+    "ja": "3D 地球儀",
+    "ru": "3D-глобус"
+  },
+  "La vue 3D nécessite WebGL 2.": {
+    "fr": "La vue 3D nécessite WebGL 2.",
+    "en": "The 3D view requires WebGL 2.",
+    "de": "Für die 3D-Ansicht wird WebGL 2 benötigt.",
+    "zh": "三维视图需要 WebGL 2。",
+    "ja": "3D 表示には WebGL 2 が必要です。",
+    "ru": "Для 3D-режима нужен WebGL 2."
+  },
+  "initiatives ·": {
+    "fr": "initiatives ·",
+    "en": "initiatives ·",
+    "de": "Initiativen ·",
+    "zh": "项计划 ·",
+    "ja": "件の施策 ·",
+    "ru": "инициатив ·"
+  },
+  "à risque": {
+    "fr": "à risque",
+    "en": "at risk",
+    "de": "gefährdet",
+    "zh": "有风险",
+    "ja": "リスクあり",
+    "ru": "под угрозой"
+  },
+  "Tout voir →": {
+    "fr": "Tout voir →",
+    "en": "View all →",
+    "de": "Alle anzeigen →",
+    "zh": "查看全部 →",
+    "ja": "すべて表示 →",
+    "ru": "Показать все →"
+  },
+  "Aucune initiative à afficher.": {
+    "fr": "Aucune initiative à afficher.",
+    "en": "No initiatives to display.",
+    "de": "Keine Initiativen anzuzeigen.",
+    "zh": "没有可显示的计划。",
+    "ja": "表示する施策はありません。",
+    "ru": "Нет инициатив для отображения."
+  },
+  "Aucun signal détecté sur les initiatives disponibles.": {
+    "fr": "Aucun signal détecté sur les initiatives disponibles.",
+    "en": "No issues detected in the available initiatives.",
+    "de": "Keine Auffälligkeiten in den verfügbaren Initiativen.",
+    "zh": "现有计划中未发现异常。",
+    "ja": "利用可能な施策に問題はありません。",
+    "ru": "В доступных инициативах отклонений нет."
+  },
+  "Déplacer ce bloc": {
+    "fr": "Déplacer ce bloc",
+    "en": "Move this section",
+    "de": "Diesen Bereich verschieben",
+    "zh": "移动此模块",
+    "ja": "このセクションを移動",
+    "ru": "Переместить блок"
+  },
+  "Déplacer": {
+    "fr": "Déplacer",
+    "en": "Move",
+    "de": "Verschieben",
+    "zh": "移动",
+    "ja": "移動",
+    "ru": "Переместить"
+  },
+  "Masquer ce bloc": {
+    "fr": "Masquer ce bloc",
+    "en": "Hide this section",
+    "de": "Diesen Bereich ausblenden",
+    "zh": "隐藏此模块",
+    "ja": "このセクションを隠す",
+    "ru": "Скрыть блок"
+  },
+  "Masquer": {
+    "fr": "Masquer",
+    "en": "Hide",
+    "de": "Ausblenden",
+    "zh": "隐藏",
+    "ja": "非表示",
+    "ru": "Скрыть"
+  },
+  "Analyse": {
+    "fr": "Analyse",
+    "en": "Analysis",
+    "de": "Analyse",
+    "zh": "分析",
+    "ja": "分析",
+    "ru": "Анализ"
+  },
+  "sur 100": {
+    "fr": "sur 100",
+    "en": "out of 100",
+    "de": "von 100",
+    "zh": "（满分 100）",
+    "ja": "/ 100",
+    "ru": "из 100"
+  },
+  "Indice moyen": {
+    "fr": "Indice moyen",
+    "en": "Average score",
+    "de": "Durchschnittswert",
+    "zh": "平均得分",
+    "ja": "平均スコア",
+    "ru": "Средняя оценка"
+  },
+  "Calculé à partir de l’avancement, de l’impact, du risque et des dépassements de budget.": {
+    "fr": "Calculé à partir de l’avancement, de l’impact, du risque et des dépassements de budget.",
+    "en": "Based on progress, impact, risk and budget overruns.",
+    "de": "Berechnet aus Fortschritt, Auswirkung, Risiko und Budgetüberschreitungen.",
+    "zh": "根据进度、影响、风险和预算超支情况计算。",
+    "ja": "進捗、影響、リスク、予算超過に基づく値です。",
+    "ru": "Расчёт учитывает прогресс, влияние, риск и перерасход бюджета."
+  },
+  "Export impossible. Réessayez ou utilisez le format texte.": {
+    "fr": "Export impossible. Réessayez ou utilisez le format texte.",
+    "en": "Export failed. Try again or use the text format.",
+    "de": "Export fehlgeschlagen. Versuchen Sie es erneut oder verwenden Sie das Textformat.",
+    "zh": "导出失败。请重试或使用文本格式。",
+    "ja": "エクスポートできませんでした。再試行するか、テキスト形式をお使いください。",
+    "ru": "Ошибка экспорта. Повторите попытку или выберите текстовый формат."
+  },
+  "Généré le": {
+    "fr": "Généré le",
+    "en": "Generated on",
+    "de": "Erstellt am",
+    "zh": "生成日期",
+    "ja": "作成日時",
+    "ru": "Сформирован"
+  },
+  "depuis le portefeuille": {
+    "fr": "depuis le portefeuille",
+    "en": "from the portfolio",
+    "de": "aus dem Portfolio",
+    "zh": "来自项目组合",
+    "ja": "ポートフォリオに基づく",
+    "ru": "на основе портфеля"
+  },
+  "Fermer le rapport": {
+    "fr": "Fermer le rapport",
+    "en": "Close report",
+    "de": "Bericht schließen",
+    "zh": "关闭报告",
+    "ja": "レポートを閉じる",
+    "ru": "Закрыть отчёт"
+  },
+  "Imprimer / PDF": {
+    "fr": "Imprimer / PDF",
+    "en": "Print / PDF",
+    "de": "Drucken / PDF",
+    "zh": "打印 / PDF",
+    "ja": "印刷 / PDF",
+    "ru": "Печать / PDF"
+  },
+  "Rapport TXT": {
+    "fr": "Rapport TXT",
+    "en": "Text report",
+    "de": "Textbericht",
+    "zh": "文本报告",
+    "ja": "テキストレポート",
+    "ru": "Отчёт TXT"
+  },
+  "Préparation…": {
+    "fr": "Préparation…",
+    "en": "Preparing…",
+    "de": "Wird vorbereitet…",
+    "zh": "正在准备…",
+    "ja": "準備中…",
+    "ru": "Подготовка…"
+  },
+  "Liste des initiatives · PDF serveur": {
+    "fr": "Liste des initiatives · PDF serveur",
+    "en": "Initiative list · Server PDF",
+    "de": "Initiativenliste · Server-PDF",
+    "zh": "计划列表 · 服务器 PDF",
+    "ja": "施策一覧 · サーバー PDF",
+    "ru": "Список инициатив · PDF с сервера"
+  },
+  "Rapport de pilotage": {
+    "fr": "Rapport de pilotage",
+    "en": "Executive report",
+    "de": "Managementbericht",
+    "zh": "管理报告",
+    "ja": "経営レポート",
+    "ru": "Управленческий отчёт"
+  },
+  "Les indicateurs globaux incluent toutes les initiatives enregistrées.": {
+    "fr": "Les indicateurs globaux incluent toutes les initiatives enregistrées.",
+    "en": "Overall metrics include all saved initiatives.",
+    "de": "Die Gesamtkennzahlen umfassen alle gespeicherten Initiativen.",
+    "zh": "总体指标涵盖所有已保存的计划。",
+    "ja": "全体の指標には保存済みの全施策が含まれます。",
+    "ru": "Сводные показатели включают все сохранённые инициативы."
+  },
+  "Filtrer le classement": {
+    "fr": "Filtrer le classement",
+    "en": "Filter ranking",
+    "de": "Rangliste filtern",
+    "zh": "筛选排名",
+    "ja": "ランキングの絞り込み",
+    "ru": "Фильтр рейтинга"
+  },
+  "Nom, responsable ou phase": {
+    "fr": "Nom, responsable ou phase",
+    "en": "Name, owner or phase",
+    "de": "Name, Zuständigkeit oder Phase",
+    "zh": "名称、负责人或阶段",
+    "ja": "名前、担当者、フェーズ",
+    "ru": "Название, ответственный или этап"
+  },
+  "Critère du classement": {
+    "fr": "Critère du classement",
+    "en": "Ranking criterion",
+    "de": "Sortierkriterium",
+    "zh": "排名标准",
+    "ja": "順位の基準",
+    "ru": "Критерий рейтинга"
+  },
+  "Les dépenses sont comparées au montant le plus élevé de la sélection.": {
+    "fr": "Les dépenses sont comparées au montant le plus élevé de la sélection.",
+    "en": "Spending is compared with the largest amount in the selection.",
+    "de": "Die Ausgaben werden mit dem höchsten Betrag der Auswahl verglichen.",
+    "zh": "将支出与所选项目中的最高金额进行比较。",
+    "ja": "選択範囲の最大額を基準に支出を比較します。",
+    "ru": "Расходы сравниваются с наибольшей суммой в выборке."
+  },
+  "Échelle commune de 0 à 100.": {
+    "fr": "Échelle commune de 0 à 100.",
+    "en": "Shared scale from 0 to 100.",
+    "de": "Einheitliche Skala von 0 bis 100.",
+    "zh": "统一采用 0 到 100 的量表。",
+    "ja": "共通の範囲は 0～100 です。",
+    "ru": "Единая шкала от 0 до 100."
+  },
+  "Aucune initiative ne correspond à la sélection.": {
+    "fr": "Aucune initiative ne correspond à la sélection.",
+    "en": "No initiatives match the selection.",
+    "de": "Keine Initiative entspricht der Auswahl.",
+    "zh": "没有符合条件的计划。",
+    "ja": "選択条件に一致する施策はありません。",
+    "ru": "Нет подходящих инициатив."
+  },
+  "Aucune initiative enregistrée.": {
+    "fr": "Aucune initiative enregistrée.",
+    "en": "No saved initiatives.",
+    "de": "Keine gespeicherten Initiativen.",
+    "zh": "尚未保存任何计划。",
+    "ja": "保存済みの施策はありません。",
+    "ru": "Нет сохранённых инициатив."
+  },
+  "Effacer la recherche": {
+    "fr": "Effacer la recherche",
+    "en": "Clear search",
+    "de": "Suche löschen",
+    "zh": "清空搜索",
+    "ja": "検索をクリア",
+    "ru": "Очистить поиск"
+  },
+  "Dépenses constatées et scénarios à terminaison.": {
+    "fr": "Dépenses constatées et scénarios à terminaison.",
+    "en": "Actual spending and projected final costs.",
+    "de": "Bisherige Ausgaben und erwartete Gesamtkosten.",
+    "zh": "实际支出及预计最终成本。",
+    "ja": "実績支出と最終コストの見込み。",
+    "ru": "Фактические расходы и прогноз итоговых затрат."
+  },
+  "Suivi des livraisons": {
+    "fr": "Suivi des livraisons",
+    "en": "Delivery tracking",
+    "de": "Lieferstatus",
+    "zh": "交付跟踪",
+    "ja": "納期管理",
+    "ru": "Контроль поставок"
+  },
+  "Échéances et dépendances des initiatives en cours.": {
+    "fr": "Échéances et dépendances des initiatives en cours.",
+    "en": "Deadlines and dependencies for ongoing initiatives.",
+    "de": "Fristen und Abhängigkeiten laufender Initiativen.",
+    "zh": "进行中计划的截止日期及依赖关系。",
+    "ja": "進行中の施策の期限と依存関係。",
+    "ru": "Сроки и зависимости текущих инициатив."
+  },
+  "Les scores couvrent les initiatives ouvertes. Le statut reste celui déclaré par le responsable.": {
+    "fr": "Les scores couvrent les initiatives ouvertes. Le statut reste celui déclaré par le responsable.",
+    "en": "Scores cover open initiatives. Status reflects the owner’s assessment.",
+    "de": "Die Werte gelten für offene Initiativen. Der Status entspricht der Angabe der verantwortlichen Person.",
+    "zh": "评分涵盖未完成的计划。状态以负责人填写的内容为准。",
+    "ja": "スコアは未完了の施策が対象です。ステータスには担当者の申告内容を表示します。",
+    "ru": "Оценки охватывают открытые инициативы. Статус указывает ответственный."
+  },
+  "Registre ·": {
+    "fr": "Registre ·",
+    "en": "Register ·",
+    "de": "Register ·",
+    "zh": "登记表 ·",
+    "ja": "一覧 ·",
+    "ru": "Реестр ·"
+  },
+  "Tout afficher": {
+    "fr": "Tout afficher",
+    "en": "Show all",
+    "de": "Alle anzeigen",
+    "zh": "全部显示",
+    "ja": "すべて表示",
+    "ru": "Показать все"
+  },
+  "Aucune initiative ouverte pour ce niveau.": {
+    "fr": "Aucune initiative ouverte pour ce niveau.",
+    "en": "No open initiatives at this level.",
+    "de": "Keine offenen Initiativen auf dieser Stufe.",
+    "zh": "此级别没有未完成的计划。",
+    "ja": "このレベルに未完了の施策はありません。",
+    "ru": "На этом уровне открытых инициатив нет."
+  },
+  "La barre indique la période prévue. Sa partie pleine représente l’avancement déclaré.": {
+    "fr": "La barre indique la période prévue. Sa partie pleine représente l’avancement déclaré.",
+    "en": "The bar shows the planned period. The filled portion shows reported progress.",
+    "de": "Der Balken zeigt den geplanten Zeitraum. Die Füllung zeigt den gemeldeten Fortschritt.",
+    "zh": "条形表示计划周期，填充部分表示已报告的进度。",
+    "ja": "バーは予定期間を、塗りつぶし部分は報告された進捗を示します。",
+    "ru": "Полоса показывает плановый период, заливка — заявленный прогресс."
+  },
+  "Aucune période complète à afficher.": {
+    "fr": "Aucune période complète à afficher.",
+    "en": "No complete date ranges to display.",
+    "de": "Keine vollständigen Zeiträume vorhanden.",
+    "zh": "没有完整的日期范围可供显示。",
+    "ja": "表示できる期間がありません。",
+    "ru": "Нет периодов с обеими датами."
+  },
+  "Aujourd’hui ·": {
+    "fr": "Aujourd’hui ·",
+    "en": "Today ·",
+    "de": "Heute ·",
+    "zh": "今天 ·",
+    "ja": "今日 ·",
+    "ru": "Сегодня ·"
+  },
+  "En retard ·": {
+    "fr": "En retard ·",
+    "en": "Overdue ·",
+    "de": "Überfällig ·",
+    "zh": "已逾期 ·",
+    "ja": "期限超過 ·",
+    "ru": "Просрочено ·"
+  },
+  "Dates à compléter ou à corriger": {
+    "fr": "Dates à compléter ou à corriger",
+    "en": "Missing or invalid dates",
+    "de": "Fehlende oder ungültige Daten",
+    "zh": "缺失或无效的日期",
+    "ja": "未入力または無効な日付",
+    "ru": "Отсутствующие или неверные даты"
+  },
+  "Tableau des initiatives": {
+    "fr": "Tableau des initiatives",
+    "en": "Initiative board",
+    "de": "Initiativenboard",
+    "zh": "计划看板",
+    "ja": "施策ボード",
+    "ru": "Доска инициатив"
+  },
+  "Chaque carte suit le statut enregistré dans le portefeuille. Sélectionnez une carte pour ouvrir sa fiche.": {
+    "fr": "Chaque carte suit le statut enregistré dans le portefeuille. Sélectionnez une carte pour ouvrir sa fiche.",
+    "en": "Cards follow the status saved in the portfolio. Select a card for details.",
+    "de": "Die Karten zeigen den im Portfolio gespeicherten Status. Wählen Sie eine Karte für Details aus.",
+    "zh": "卡片按项目组合中保存的状态排列。选择卡片查看详情。",
+    "ja": "各カードには保存済みのステータスが反映されます。カードを選択すると詳細が表示されます。",
+    "ru": "Карточки распределены по статусам в портфеле. Выберите карточку, чтобы открыть подробности."
+  },
+  "Aucune initiative": {
+    "fr": "Aucune initiative",
+    "en": "No initiatives",
+    "de": "Keine Initiativen",
+    "zh": "没有计划",
+    "ja": "施策なし",
+    "ru": "Нет инициатив"
+  },
+  "Pilotage de la transformation": {
+    "fr": "Pilotage de la transformation",
+    "en": "Transformation management",
+    "de": "Transformationssteuerung",
+    "zh": "转型管理",
+    "ja": "変革管理",
+    "ru": "Управление трансформацией"
+  },
+  "Avancement, impact et responsabilités dans le portefeuille.": {
+    "fr": "Avancement, impact et responsabilités dans le portefeuille.",
+    "en": "Progress, impact and ownership across the portfolio.",
+    "de": "Fortschritt, Auswirkungen und Zuständigkeiten im Portfolio.",
+    "zh": "项目组合的进度、影响和负责人。",
+    "ja": "ポートフォリオ全体の進捗、影響、担当者。",
+    "ru": "Ход работ, влияние и ответственные по всему портфелю."
+  },
+  "Ouvertes": {
+    "fr": "Ouvertes",
+    "en": "Open",
+    "de": "Offen",
+    "zh": "未完成",
+    "ja": "未完了",
+    "ru": "Открытые"
+  },
+  "Avec prérequis ouverts": {
+    "fr": "Avec prérequis ouverts",
+    "en": "With open prerequisites",
+    "de": "Mit offenen Voraussetzungen",
+    "zh": "有未完成的前置任务",
+    "ja": "未完了の前提条件あり",
+    "ru": "С невыполненными условиями"
+  },
+  "Échéances de livraison": {
+    "fr": "Échéances de livraison",
+    "en": "Delivery deadlines",
+    "de": "Liefertermine",
+    "zh": "交付截止日期",
+    "ja": "納期",
+    "ru": "Сроки поставок"
+  },
+  "Aucune livraison en attente.": {
+    "fr": "Aucune livraison en attente.",
+    "en": "No pending deliveries.",
+    "de": "Keine ausstehenden Lieferungen.",
+    "zh": "没有待交付项目。",
+    "ja": "納品待ちの項目はありません。",
+    "ru": "Нет ожидаемых поставок."
+  },
+  "Dépendances à vérifier": {
+    "fr": "Dépendances à vérifier",
+    "en": "Dependencies to review",
+    "de": "Zu prüfende Abhängigkeiten",
+    "zh": "待检查的依赖关系",
+    "ja": "要確認の依存関係",
+    "ru": "Зависимости для проверки"
+  },
+  "Aucun prérequis ouvert enregistré.": {
+    "fr": "Aucun prérequis ouvert enregistré.",
+    "en": "No outstanding prerequisites recorded.",
+    "de": "Keine offenen Voraussetzungen erfasst.",
+    "zh": "没有未完成的前置任务记录。",
+    "ja": "未完了の前提条件はありません。",
+    "ru": "Невыполненных условий нет."
+  },
+  "Référence introuvable": {
+    "fr": "Référence introuvable",
+    "en": "Reference not found",
+    "de": "Verweis nicht gefunden",
+    "zh": "未找到引用",
+    "ja": "参照が見つかりません",
+    "ru": "Ссылка не найдена"
+  },
+  "Les dates proviennent des initiatives. Les événements de déploiement et les incidents de production ne sont pas collectés ici.": {
+    "fr": "Les dates proviennent des initiatives. Les événements de déploiement et les incidents de production ne sont pas collectés ici.",
+    "en": "Dates come from initiatives. Deployment events and production incidents are not tracked here.",
+    "de": "Die Termine stammen aus den Initiativen. Bereitstellungen und Produktionsstörungen werden hier nicht erfasst.",
+    "zh": "日期来自各项计划。此处不记录部署事件或生产事故。",
+    "ja": "日付は施策に基づきます。デプロイ履歴や本番環境の障害はここでは記録されません。",
+    "ru": "Даты взяты из инициатив. Развёртывания и сбои в рабочей среде здесь не отслеживаются."
+  },
+  "Alertes du portefeuille": {
+    "fr": "Alertes du portefeuille",
+    "en": "Portfolio alerts",
+    "de": "Portfoliowarnungen",
+    "zh": "项目组合提醒",
+    "ja": "ポートフォリオのアラート",
+    "ru": "Оповещения портфеля"
+  },
+  "Aucun élément affiché.": {
+    "fr": "Aucun élément affiché.",
+    "en": "No items displayed.",
+    "de": "Keine Elemente eingeblendet.",
+    "zh": "没有显示内容。",
+    "ja": "表示項目がありません。",
+    "ru": "Нет отображаемых элементов."
+  },
+  "Choisir les éléments": {
+    "fr": "Choisir les éléments",
+    "en": "Choose items",
+    "de": "Elemente auswählen",
+    "zh": "选择项目",
+    "ja": "項目を選択",
+    "ru": "Выбрать элементы"
+  },
+  "Suivi des dépenses · USD": {
+    "fr": "Suivi des dépenses · USD",
+    "en": "Spending · USD",
+    "de": "Ausgaben · USD",
+    "zh": "支出 · 美元",
+    "ja": "支出 · 米ドル",
+    "ru": "Расходы · USD"
+  },
+  "Dépassements constatés seulement": {
+    "fr": "Dépassements constatés seulement",
+    "en": "Show budget overruns only",
+    "de": "Nur Budgetüberschreitungen",
+    "zh": "仅显示超支项",
+    "ja": "予算超過のみ",
+    "ru": "Только перерасход"
+  },
+  "Dépenses et prévisions par initiative, en dollars américains": {
+    "fr": "Dépenses et prévisions par initiative, en dollars américains",
+    "en": "Spending and forecasts by initiative in US dollars",
+    "de": "Ausgaben und Prognosen je Initiative in US-Dollar",
+    "zh": "各项计划的支出及预测，单位为美元",
+    "ja": "施策別の支出と予測（米ドル）",
+    "ru": "Расходы и прогнозы по инициативам в долларах США"
+  },
+  "Dépensé": {
+    "fr": "Dépensé",
+    "en": "Spent",
+    "de": "Ausgegeben",
+    "zh": "已支出",
+    "ja": "支出済み",
+    "ru": "Потрачено"
+  },
+  "Solde": {
+    "fr": "Solde",
+    "en": "Balance",
+    "de": "Restbetrag",
+    "zh": "余额",
+    "ja": "残高",
+    "ru": "Остаток"
+  },
+  "Aucun dépassement constaté.": {
+    "fr": "Aucun dépassement constaté.",
+    "en": "No budget overruns.",
+    "de": "Keine Budgetüberschreitungen.",
+    "zh": "没有预算超支。",
+    "ja": "予算超過はありません。",
+    "ru": "Перерасхода нет."
+  },
+  "Supprimer définitivement « {name} » ?": {
+    "fr": "Supprimer définitivement « {name} » ?",
+    "en": "Permanently delete “{name}”?",
+    "de": "„{name}“ dauerhaft löschen?",
+    "zh": "要永久删除“{name}”吗？",
+    "ja": "「{name}」を完全に削除しますか？",
+    "ru": "Удалить «{name}» навсегда?"
+  },
+  "Executive Office": {
+    "fr": "Direction générale",
+    "en": "Executive Office",
+    "de": "Geschäftsleitung",
+    "zh": "管理层",
+    "ja": "経営管理室",
+    "ru": "Дирекция"
+  },
+  "Executive": {
+    "fr": "Direction",
+    "en": "Executive",
+    "de": "Geschäftsführung",
+    "zh": "高管",
+    "ja": "経営層",
+    "ru": "Руководитель"
+  },
+  "Leadership": {
+    "fr": "Direction",
+    "en": "Leadership",
+    "de": "Führung",
+    "zh": "领导层",
+    "ja": "経営陣",
+    "ru": "Руководство"
+  },
+  "Transformation Office": {
+    "fr": "Bureau de la transformation",
+    "en": "Transformation Office",
+    "de": "Transformationsbüro",
+    "zh": "转型办公室",
+    "ja": "変革推進室",
+    "ru": "Офис трансформации"
+  },
+  "Change Lead": {
+    "fr": "Responsable du changement",
+    "en": "Change Lead",
+    "de": "Change-Manager",
+    "zh": "变革负责人",
+    "ja": "変革責任者",
+    "ru": "Руководитель изменений"
+  },
+  "Transformation": {
+    "fr": "Transformation",
+    "en": "Transformation",
+    "de": "Transformation",
+    "zh": "转型",
+    "ja": "変革",
+    "ru": "Трансформация"
+  },
+  "Engineering": {
+    "fr": "Ingénierie",
+    "en": "Engineering",
+    "de": "Entwicklung",
+    "zh": "工程",
+    "ja": "開発",
+    "ru": "Разработка"
+  },
+  "Product": {
+    "fr": "Produit",
+    "en": "Product",
+    "de": "Produkt",
+    "zh": "产品",
+    "ja": "プロダクト",
+    "ru": "Продукт"
+  },
+  "Cloud Operations": {
+    "fr": "Opérations cloud",
+    "en": "Cloud Operations",
+    "de": "Cloud-Betrieb",
+    "zh": "云运维",
+    "ja": "クラウド運用",
+    "ru": "Облачная инфраструктура"
+  },
+  "Cloud Ops": {
+    "fr": "Exploitation cloud",
+    "en": "Cloud Ops",
+    "de": "Cloud-Betrieb",
+    "zh": "云运维",
+    "ja": "クラウド運用",
+    "ru": "Облачные операции"
+  },
+  "Operations": {
+    "fr": "Opérations",
+    "en": "Operations",
+    "de": "Betrieb",
+    "zh": "运营",
+    "ja": "運用",
+    "ru": "Операции"
+  },
+  "Finance": {
+    "fr": "Finance",
+    "en": "Finance",
+    "de": "Finanzen",
+    "zh": "财务",
+    "ja": "財務",
+    "ru": "Финансы"
+  },
+  "Security": {
+    "fr": "Sécurité",
+    "en": "Security",
+    "de": "Sicherheit",
+    "zh": "安全",
+    "ja": "セキュリティ",
+    "ru": "Безопасность"
+  },
+  "Calendrier et répartition": {
+    "fr": "Calendrier et répartition",
+    "en": "Schedule and breakdown",
+    "de": "Zeitplan und Verteilung",
+    "zh": "时间表和分布",
+    "ja": "スケジュールと内訳",
+    "ru": "График и распределение"
+  },
+  "Impossible de charger la configuration de l’organisation.": {
+    "fr": "Impossible de charger la configuration de l’organisation.",
+    "en": "Could not load your organization’s settings.",
+    "de": "Organisationseinstellungen konnten nicht geladen werden.",
+    "zh": "无法加载组织设置。",
+    "ja": "組織の設定を読み込めません。",
+    "ru": "Не удалось загрузить настройки организации."
+  },
+  "Réseau indisponible. Vérifiez la connexion puis réessayez.": {
+    "fr": "Réseau indisponible. Vérifiez la connexion puis réessayez.",
+    "en": "Network unavailable. Check your connection and try again.",
+    "de": "Netzwerk nicht verfügbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "zh": "网络不可用。请检查连接后重试。",
+    "ja": "ネットワーク接続を確認し、やり直してください。",
+    "ru": "Сеть недоступна. Проверьте подключение и повторите попытку."
+  },
+  "Vos droits ne permettent pas cette action.": {
+    "fr": "Vos droits ne permettent pas cette action.",
+    "en": "You don’t have permission to do this.",
+    "de": "Sie sind dazu nicht berechtigt.",
+    "zh": "您没有权限执行此操作。",
+    "ja": "この操作を行う権限がありません。",
+    "ru": "У вас нет прав на это действие."
+  },
+  "Ressource introuvable.": {
+    "fr": "Ressource introuvable.",
+    "en": "Resource not found.",
+    "de": "Ressource nicht gefunden.",
+    "zh": "未找到资源。",
+    "ja": "リソースが見つかりません。",
+    "ru": "Ресурс не найден."
+  },
+  "Les données ont changé. Actualisez avant de réessayer.": {
+    "fr": "Les données ont changé. Actualisez avant de réessayer.",
+    "en": "The data changed. Refresh and try again.",
+    "de": "Daten geändert. Aktualisieren Sie die Ansicht und versuchen Sie es erneut.",
+    "zh": "数据已更改。请刷新后重试。",
+    "ja": "データが変更されました。更新してから再試行してください。",
+    "ru": "Данные изменились. Обновите страницу и повторите попытку."
+  },
+  "Envoi trop volumineux. Limite de 4 Mo.": {
+    "fr": "Envoi trop volumineux. Limite de 4 Mo.",
+    "en": "Upload too large. The limit is 4 MB.",
+    "de": "Upload zu groß. Höchstens 4 MB.",
+    "zh": "文件过大。上限为 4 MB。",
+    "ja": "ファイルが大きすぎます。上限は 4 MB です。",
+    "ru": "Файл слишком большой. Ограничение — 4 МБ."
+  },
+  "Vérifiez les données saisies.": {
+    "fr": "Vérifiez les données saisies.",
+    "en": "Check the information you entered.",
+    "de": "Prüfen Sie Ihre Eingaben.",
+    "zh": "请检查输入的信息。",
+    "ja": "入力内容を確認してください。",
+    "ru": "Проверьте введённые данные."
+  },
+  "Service indisponible. Réessayez dans quelques instants.": {
+    "fr": "Service indisponible. Réessayez dans quelques instants.",
+    "en": "Service unavailable. Try again shortly.",
+    "de": "Dienst nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+    "zh": "服务不可用，请稍后重试。",
+    "ja": "サービスを利用できません。しばらくしてから再試行してください。",
+    "ru": "Сервис недоступен. Повторите попытку чуть позже."
+  },
+  "Démonstration": {
+    "fr": "Démonstration",
+    "en": "Demo",
+    "de": "Demo",
+    "zh": "演示",
+    "ja": "デモ",
+    "ru": "Демоверсия"
+  },
+  "Sélectionner la langue": {
+    "fr": "Sélectionner la langue",
+    "en": "Select language",
+    "de": "Sprache auswählen",
+    "zh": "选择语言",
+    "ja": "言語を選択",
+    "ru": "Выберите язык"
+  },
+  "Posez des questions libres — l’IA utilise le contenu de ces documents pour chaque réponse.": {
+    "fr": "Posez des questions libres — l’IA utilise le contenu de ces documents pour chaque réponse.",
+    "en": "Ask a question. The AI uses these documents in every answer.",
+    "de": "Stellen Sie Ihre Fragen. Die KI berücksichtigt diese Dokumente bei jeder Antwort.",
+    "zh": "您可以自由提问。每次回答时，AI 都会参考这些文档。",
+    "ja": "自由に質問できます。AI は毎回これらの文書を参照して回答します。",
+    "ru": "Задавайте любые вопросы. ИИ использует эти документы в каждом ответе."
+  },
+  "Mots": {
+    "fr": "Mots",
+    "en": "Words",
+    "de": "Wörter",
+    "zh": "字词",
+    "ja": "語",
+    "ru": "Слов"
+  },
+  "Traitement": {
+    "fr": "Traitement",
+    "en": "Processing",
+    "de": "Verarbeitung",
+    "zh": "处理中",
+    "ja": "処理中",
+    "ru": "Обработка"
+  },
+  "Nom du projet": {
+    "fr": "Nom du projet",
+    "en": "Project name",
+    "de": "Projektname",
+    "zh": "项目名称",
+    "ja": "プロジェクト名",
+    "ru": "Название проекта"
+  },
+  "Données de démonstration": {
+    "fr": "Données de démonstration",
+    "en": "Sample data",
+    "de": "Beispieldaten",
+    "zh": "示例数据",
+    "ja": "サンプルデータ",
+    "ru": "Примеры данных"
+  },
+  "AI-native diagram editor with live rendering and export": {
+    "fr": "Éditeur de diagrammes assisté par IA, avec aperçu en direct et export",
+    "en": "AI diagram editor with live preview and export",
+    "de": "KI-Diagrammeditor mit Live-Vorschau und Export",
+    "zh": "支持实时预览和导出的 AI 图表编辑器",
+    "ja": "ライブプレビューと書き出しに対応した AI 図表エディター",
+    "ru": "Редактор диаграмм с ИИ, предпросмотром и экспортом"
+  },
+  "Cloud Migration — Phase 2": {
+    "fr": "Migration cloud — Phase 2",
+    "en": "Cloud migration — Phase 2",
+    "de": "Cloud-Migration — Phase 2",
+    "zh": "云迁移 — 第 2 阶段",
+    "ja": "クラウド移行 — フェーズ 2",
+    "ru": "Переход в облако — этап 2"
+  },
+  "Migrate 14 workloads to AWS/Azure with reserved-instance optimization.": {
+    "fr": "Migrer 14 charges de travail vers AWS et Azure en optimisant les instances réservées.",
+    "en": "Migrate 14 workloads to AWS and Azure and optimize reserved instances.",
+    "de": "14 Workloads zu AWS und Azure migrieren und reservierte Instanzen optimieren.",
+    "zh": "将 14 个工作负载迁移至 AWS 和 Azure，并优化预留实例。",
+    "ja": "14 件のワークロードを AWS と Azure に移行し、予約済みインスタンスを最適化します。",
+    "ru": "Перенести 14 рабочих нагрузок в AWS и Azure и оптимизировать резервные инстансы."
+  },
+  "ERP Modernization": {
+    "fr": "Modernisation de l’ERP",
+    "en": "ERP modernization",
+    "de": "ERP-Modernisierung",
+    "zh": "ERP 现代化",
+    "ja": "ERP の刷新",
+    "ru": "Модернизация ERP"
+  },
+  "Replace legacy ERP with cloud-native platform and data governance.": {
+    "fr": "Remplacer l’ancien ERP par une plateforme cloud et mettre en place une gouvernance des données.",
+    "en": "Replace the legacy ERP with a cloud platform and introduce data governance.",
+    "de": "Das alte ERP durch eine Cloud-Plattform ersetzen und Datenrichtlinien einführen.",
+    "zh": "用云平台替换旧版 ERP 并实施数据治理。",
+    "ja": "既存 ERP をクラウド基盤に移行し、データガバナンスを整備します。",
+    "ru": "Заменить прежнюю ERP облачной платформой и внедрить управление данными."
+  },
+  "AI Adoption Program": {
+    "fr": "Programme d’adoption de l’IA",
+    "en": "AI adoption program",
+    "de": "Programm zur KI-Einführung",
+    "zh": "AI 应用计划",
+    "ja": "AI 導入プログラム",
+    "ru": "Программа внедрения ИИ"
+  },
+  "Enterprise-wide AI enablement, copilots and governance framework.": {
+    "fr": "Former les équipes à l’IA, déployer les copilotes et définir des règles d’utilisation.",
+    "en": "Roll out AI training, copilots and governance across the organization.",
+    "de": "KI-Schulungen, Copiloten und Richtlinien unternehmensweit einführen.",
+    "zh": "在全公司开展 AI 培训，部署智能助手并制定治理规则。",
+    "ja": "全社で AI 研修を実施し、コパイロットと利用方針を導入します。",
+    "ru": "Внедрить обучение ИИ, помощников и правила работы с ними во всей организации."
+  },
+  "Data Governance Framework": {
+    "fr": "Gouvernance des données",
+    "en": "Data governance framework",
+    "de": "Rahmen für Datenmanagement",
+    "zh": "数据治理框架",
+    "ja": "データガバナンス体制",
+    "ru": "Система управления данными"
+  },
+  "Establish data quality, lineage and stewardship across departments.": {
+    "fr": "Définir les règles de qualité, la traçabilité et les responsabilités liées aux données dans chaque service.",
+    "en": "Establish data quality, lineage and ownership across departments.",
+    "de": "Datenqualität, Herkunft und Zuständigkeiten abteilungsübergreifend regeln.",
+    "zh": "在各部门建立数据质量、溯源和管理机制。",
+    "ja": "各部門でデータの品質、来歴、管理責任を明確にします。",
+    "ru": "Определить требования к качеству данных, их происхождению и ответственности в отделах."
+  },
+  "DevSecOps Pipeline": {
+    "fr": "Chaîne DevSecOps",
+    "en": "DevSecOps pipeline",
+    "de": "DevSecOps-Pipeline",
+    "zh": "DevSecOps 流水线",
+    "ja": "DevSecOps パイプライン",
+    "ru": "Конвейер DevSecOps"
+  },
+  "Shift-left security, automated scanning and compliance gates.": {
+    "fr": "Intégrer la sécurité dès la conception, automatiser les analyses et contrôler la conformité.",
+    "en": "Introduce early security checks, automated scanning and compliance gates.",
+    "de": "Sicherheitsprüfungen früh integrieren und Scans und Konformitätsprüfungen automatisieren.",
+    "zh": "从早期阶段引入安全检查、自动扫描和合规审核。",
+    "ja": "早期のセキュリティ検証、自動スキャン、コンプライアンス確認を導入します。",
+    "ru": "Ввести ранние проверки безопасности, автоматическое сканирование и контроль соответствия."
+  },
+  "RAG retrieval": {
+    "fr": "Recherche documentaire",
+    "en": "Document retrieval",
+    "de": "Dokumentensuche",
+    "zh": "文档检索",
+    "ja": "文書検索",
+    "ru": "Поиск по документам"
+  },
+  "mock mode": {
+    "fr": "Mode démo",
+    "en": "Demo mode",
+    "de": "Demomodus",
+    "zh": "演示模式",
+    "ja": "デモモード",
+    "ru": "Деморежим"
+  },
+  "Trop de tentatives. Réessayez plus tard.": {
+    "fr": "Trop de tentatives. Réessayez plus tard.",
+    "en": "Too many attempts. Try again later.",
+    "de": "Zu viele Versuche. Bitte später erneut versuchen.",
+    "zh": "尝试次数过多。请稍后重试。",
+    "ja": "試行回数が多すぎます。しばらくしてからお試しください。",
+    "ru": "Слишком много попыток. Повторите позже."
+  }
+}

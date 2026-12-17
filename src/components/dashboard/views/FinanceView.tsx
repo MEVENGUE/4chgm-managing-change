@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import Link from 'next/link'
 import { useState } from 'react'
 import { useProjects } from '@/providers/ProjectsProvider'
@@ -8,6 +10,7 @@ import { forecastMethod, projectCost } from '@/lib/insights'
 import { dollars, projectLink } from '@/lib/portfolioDerived'
 
 export default function FinanceView() {
+  const { copy, locale } = useTranslation()
   const { initiatives } = useProjects()
   const { forecast } = useIntelligence()
   const [overOnly, setOverOnly] = useState(false)
@@ -17,10 +20,10 @@ export default function FinanceView() {
     .filter((item) => !overOnly || item.budgetSpent > item.budgetPlanned)
     .sort((a, b) => (b.budgetSpent - b.budgetPlanned) - (a.budgetSpent - a.budgetPlanned))
   const stats = [
-    { label: 'Budget prévu', amount: totalPlanned },
-    { label: 'Dépenses enregistrées', amount: totalSpent },
-    { label: 'Coût final estimé', amount: projectedTotal },
-    { label: 'Écart prévisionnel', amount: gap, tone: gap > 0 ? 'var(--danger)' : 'var(--text-primary)' },
+    { label: copy('Budget prévu'), amount: totalPlanned },
+    { label: copy('Dépenses enregistrées'), amount: totalSpent },
+    { label: copy('Coût final estimé'), amount: projectedTotal },
+    { label: copy('Écart prévisionnel'), amount: gap, tone: gap > 0 ? 'var(--danger)' : 'var(--text-primary)' },
   ]
   return (
     <div className="space-y-5">
@@ -29,27 +32,27 @@ export default function FinanceView() {
           <div key={s.label} className="pf-card pf-metric">
             <p className="pf-metric-label">{s.label}</p>
             <p className="mt-2 break-words text-xl font-bold tabular-nums [overflow-wrap:anywhere]" style={{ color: s.tone }}>
-              {initiatives.length ? dollars(s.amount) : '—'}
+              {initiatives.length ? dollars(s.amount, locale) : '—'}
             </p>
           </div>
         ))}
       </section>
       <section className="glass-panel-strong rounded-3xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="section-title">Suivi des dépenses · USD</h2>
+          <h2 className="section-title">{copy('Suivi des dépenses · USD')}</h2>
           <label className="flex cursor-pointer items-center gap-2 text-xs">
             <input type="checkbox" checked={overOnly} onChange={(e) => setOverOnly(e.target.checked)} />
-            Dépassements constatés seulement
+            {copy('Dépassements constatés seulement')}
           </label>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{forecastMethod}</p>
+        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{copy(forecastMethod)}</p>
         <div className="mt-4 overflow-x-auto">
           <table className="pf-table min-w-[630px]">
-            <caption className="sr-only">Dépenses et prévisions par initiative, en dollars américains</caption>
+            <caption className="sr-only">{copy('Dépenses et prévisions par initiative, en dollars américains')}</caption>
             <thead className="text-[var(--text-muted)]">
               <tr>
-                <th scope="col" className="py-3 text-left">Initiative</th>
-                {['Budget', 'Dépensé', 'Solde', 'Coût final estimé'].map((title) => <th scope="col" key={title} className="px-2">{title}</th>)}
+                <th scope="col" className="py-3 text-left">{copy('Initiative')}</th>
+                {[copy('Budget'), copy('Dépensé'), copy('Solde'), copy('Coût final estimé')].map((title) => <th scope="col" key={title} className="px-2">{title}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -67,17 +70,17 @@ export default function FinanceView() {
                         }} />
                       </div>
                     </th>
-                    <td className="px-2">{dollars(item.budgetPlanned)}</td>
-                    <td className="px-2">{dollars(item.budgetSpent)}</td>
-                    <td className="px-2 font-semibold" style={{ color: remaining < 0 ? 'var(--danger)' : undefined }}>{dollars(remaining)}</td>
-                    <td className="px-2">{dollars(projectCost(item))}</td>
+                    <td className="px-2">{dollars(item.budgetPlanned, locale)}</td>
+                    <td className="px-2">{dollars(item.budgetSpent, locale)}</td>
+                    <td className="px-2 font-semibold" style={{ color: remaining < 0 ? 'var(--danger)' : undefined }}>{dollars(remaining, locale)}</td>
+                    <td className="px-2">{dollars(projectCost(item), locale)}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
         </div>
-        {!sorted.length && <p className="py-8 text-center text-sm text-[var(--text-muted)]">{initiatives.length ? 'Aucun dépassement constaté.' : 'Aucune initiative enregistrée.'}</p>}
+        {!sorted.length && <p className="py-8 text-center text-sm text-[var(--text-muted)]">{initiatives.length ? copy('Aucun dépassement constaté.') : copy('Aucune initiative enregistrée.')}</p>}
       </section>
     </div>
   )

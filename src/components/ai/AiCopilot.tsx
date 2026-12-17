@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -31,13 +33,14 @@ function TypingDots() {
 }
 
 function AttachmentChip({ att, onRemove }: { att: ChatAttachment; onRemove?: () => void }) {
+  const { copy } = useTranslation()
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-2.5 py-1 text-[10px] font-medium text-[var(--text-primary)]">
       <FileText className="h-3 w-3 text-[var(--primary)]" />
       <span className="max-w-[120px] truncate">{att.fileName}</span>
-      <span className="text-[var(--text-muted)]">({att.wordCount} mots)</span>
+      <span className="text-[var(--text-muted)]">({att.wordCount} {copy('mots)')}</span>
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label="Retirer" className="text-[var(--text-muted)] hover:text-[var(--danger)]">
+        <button type="button" onClick={onRemove} aria-label={copy('Retirer')} className="text-[var(--text-muted)] hover:text-[var(--danger)]">
           <X className="h-3 w-3" />
         </button>
       )}
@@ -46,6 +49,7 @@ function AttachmentChip({ att, onRemove }: { att: ChatAttachment; onRemove?: () 
 }
 
 function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAction) => void }) {
+  const { copy } = useTranslation()
   const isUser = message.role === 'user'
   return (
     <motion.div
@@ -68,7 +72,7 @@ function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAct
           }`}
           style={isUser ? { boxShadow: '0 4px 16px -6px var(--glow-primary)' } : undefined}
         >
-          <span className="whitespace-pre-wrap">{message.content}</span>
+          <span className="whitespace-pre-wrap">{!isUser && message.id === 'm-welcome' ? copy(message.content) : message.content}</span>
         </div>
 
         {!isUser && message.artifact && <ArtifactCard artifact={message.artifact} />}
@@ -76,11 +80,11 @@ function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAct
         {!isUser && message.contextUsed && message.contextUsed.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-              <BookOpen className="h-3 w-3" /> Sources
+              <BookOpen className="h-3 w-3" /> {copy('Sources')}
             </span>
             {message.contextUsed.slice(0, 5).map((c) => (
               <span key={c} className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[9px] text-[var(--text-secondary)]">
-                {c}
+                {['RAG retrieval', 'mock mode', 'Organization profile', 'Document upload', 'Document understanding'].includes(c) ? copy(c) : c}
               </span>
             ))}
           </div>
@@ -109,7 +113,7 @@ function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAct
                 onClick={() => onAction(a)}
                 className="flex items-center gap-1 rounded-full border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:gap-1.5"
               >
-                {a.label} <ArrowRight className="h-3 w-3" />
+                {copy(a.label)} <ArrowRight className="h-3 w-3" />
               </button>
             ))}
           </div>
@@ -120,6 +124,7 @@ function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAct
 }
 
 export default function AiCopilot({ compact = false }: { compact?: boolean }) {
+  const { copy } = useTranslation()
   const router = useRouter()
   const { session } = useAuth()
   const readOnly = session?.user.accessRole === 'viewer'
@@ -147,7 +152,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
     e.preventDefault()
     if (!input.trim() && attachments.length === 0) return
     if (!ready || readOnly || ((isApiEnabled() || attachments.length > 0) && !hasDataConsent())) {
-      setFileError(readOnly ? 'Votre compte est en lecture seule.' : 'Confirmez le traitement des données avant de continuer.')
+      setFileError(readOnly ? copy('Votre compte est en lecture seule.') : copy('Confirmez le traitement des données avant de continuer.'))
       return
     }
     setFileError('')
@@ -158,7 +163,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
   async function handleFileUpload(file: File) {
     setFileError('')
     if (!hasDataConsent()) {
-      setFileError('Acceptez la politique de traitement des données IA.')
+      setFileError(copy('Acceptez la politique de traitement des données IA.'))
       return
     }
     setFileLoading(true)
@@ -168,13 +173,13 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
 
       if (isApiEnabled()) {
         const uploaded = await uploadDocumentToApi(file)
-        if (!uploaded) throw new Error('L’import a échoué. Vérifiez le format et vos droits.')
+        if (!uploaded) throw new Error(copy('L’import a échoué. Vérifiez le format et vos droits.'))
         void refreshKnowledgeSources(session?.workspaceId).catch(() => undefined)
-        if (uploaded.status === 'failed') throw new Error('Le traitement du document a échoué. Consultez les traitements.')
+        if (uploaded.status === 'failed') throw new Error(copy('Le traitement du document a échoué. Consultez les traitements.'))
         if (uploaded.extracted_text) {
           text = uploaded.extracted_text
         } else {
-          setFileError('Indexation en cours. Consultez la base de connaissances après traitement.')
+          setFileError(copy('Indexation en cours. Consultez la base de connaissances après traitement.'))
           return
         }
       }
@@ -183,7 +188,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         try {
           text = await readFileAsText(file)
         } catch {
-          setFileError('Format non supporté en local. Connectez l\'API pour PDF/DOCX.')
+          setFileError(copy('Format non supporté en local. Connectez l\'API pour PDF/DOCX.'))
           return
         }
       }
@@ -198,7 +203,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
       })
       if (!isApiEnabled()) ingestDocument(title, text.slice(0, 50000), 'Copilot upload')
     } catch (e) {
-      setFileError(e instanceof Error ? e.message : 'Import impossible')
+      setFileError(e instanceof Error ? e.message : copy('Import impossible'))
     } finally {
       setFileLoading(false)
     }
@@ -206,9 +211,9 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
 
   const docPrompts = attachments.length > 0
     ? [
-        'Résume ce document',
-        'Quels sont les risques ?',
-        'Propose un plan d\'action',
+        copy('Résume ce document'),
+        copy('Quels sont les risques ?'),
+        copy('Propose un plan d\'action'),
       ]
     : []
 
@@ -219,10 +224,10 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)]">
             <Sparkles className="h-3.5 w-3.5 text-white" />
           </span>
-          <p className="section-title">AI Copilot</p>
+          <p className="section-title">{copy('Copilote IA')}</p>
         </div>
         <span className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--primary)]">
-          {attachments.length > 0 ? `${attachments.length} DOC` : 'CHAT'}
+          {attachments.length > 0 ? `${attachments.length} ${copy('DOC')}` : copy('Discussion')}
         </span>
       </div>
 
@@ -250,10 +255,10 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
               <button
                 key={s.id}
                 disabled={streaming}
-                onClick={() => sendMessage(s.prompt)}
+                onClick={() => sendMessage(copy(s.prompt))}
                 className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-medium)] hover:text-[var(--text-primary)]"
               >
-                {s.prompt}
+                {copy(s.prompt)}
               </button>
             ))}
           </motion.div>
@@ -279,10 +284,10 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
         <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
           <div className="mb-1.5 flex items-center justify-between">
             <span className="flex items-center gap-1 text-[10px] font-semibold text-[var(--text-secondary)]">
-              <Paperclip className="h-3 w-3" /> Documents actifs dans le chat
+              <Paperclip className="h-3 w-3" /> {copy('Documents actifs dans le chat')}
             </span>
             <button type="button" onClick={clearAttachments} className="text-[10px] text-[var(--text-muted)] hover:text-[var(--danger)]">
-              Tout retirer
+              {copy('Tout retirer')}
             </button>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -291,7 +296,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
             ))}
           </div>
           <p className="mt-1.5 text-[9px] text-[var(--text-muted)]">
-            Posez des questions libres — l&apos;IA utilise le contenu de ces documents pour chaque réponse.
+            {copy('Posez des questions libres — l’IA utilise le contenu de ces documents pour chaque réponse.')}
           </p>
         </div>
       )}
@@ -314,29 +319,29 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
           className="hidden"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f); e.target.value = '' }}
         />
-        <button type="button" onClick={() => fileRef.current?.click()} disabled={readOnly || !ready || fileLoading} className="text-[var(--text-muted)] transition hover:text-[var(--primary)]" aria-label="Joindre un fichier">
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={readOnly || !ready || fileLoading} className="text-[var(--text-muted)] transition hover:text-[var(--primary)]" aria-label={copy('Joindre un fichier')}>
           {fileLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
         </button>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          aria-label="Question au copilote"
+          aria-label={copy('Question au copilote')}
           disabled={readOnly || !ready}
-          placeholder={attachments.length ? 'Posez une question sur le document…' : 'Posez une question au copilote…'}
+          placeholder={attachments.length ? copy('Posez une question sur le document…') : copy('Posez une question au copilote…')}
           className="flex-1 bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
         <button
           type="submit"
           disabled={readOnly || !ready || (!input.trim() && attachments.length === 0) || streaming}
           className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] text-white transition disabled:opacity-40"
-          aria-label="Envoyer"
+          aria-label={copy('Envoyer')}
         >
           <Send className="h-3.5 w-3.5" />
         </button>
       </form>
-      {readOnly && <p className="text-sm">Votre accès est en lecture seule.</p>}
-      {error && <p role="alert" className="mt-1 text-xs text-[var(--danger)]">{error}</p>}
-      {fileError && <p className="mt-1 text-[10px] text-[var(--danger)]">{fileError}</p>}
+      {readOnly && <p className="text-sm">{copy('Votre accès est en lecture seule.')}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-[var(--danger)]">{copy(error)}</p>}
+      {fileError && <p className="mt-1 text-[10px] text-[var(--danger)]">{copy(fileError)}</p>}
     </div>
   )
 }

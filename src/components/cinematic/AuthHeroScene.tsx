@@ -6,6 +6,7 @@ import LogoFull from '@/components/brand/LogoFull'
 import FloatingInsightCards from '@/components/cinematic/FloatingInsightCards'
 import ParallaxDepth from '@/components/cinematic/ParallaxDepth'
 import { useTranslation } from '@/i18n/I18nProvider'
+import { publicCopy } from '@/i18n/public'
 
 const NeuralGlobe = dynamic(() => import('@/components/3d/NeuralGlobe'), {
   ssr: false,
@@ -17,7 +18,7 @@ const NeuralGlobe = dynamic(() => import('@/components/3d/NeuralGlobe'), {
 })
 
 export default function AuthHeroScene() {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
 
   return (
     <div className="relative flex h-full flex-col justify-between overflow-hidden p-12">
@@ -54,7 +55,7 @@ export default function AuthHeroScene() {
         transition={{ delay: 0.8 }}
         className="relative z-10 text-[10px] text-[var(--text-muted)]"
       >
-        © {new Date().getFullYear()} 4CHGM · {t('brand.tagline')}
+        © {new Date().getFullYear()} 4CHGM · {publicCopy[locale].home.category}
       </motion.p>
     </div>
   )

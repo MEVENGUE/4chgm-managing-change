@@ -1,0 +1,386 @@
+{
+  "Dépassement de {amount} sur {budget} prévus.": {
+    "fr": "Dépassement de {amount} sur {budget} prévus.",
+    "en": "Spending exceeds the planned budget of {budget} by {amount}.",
+    "de": "Das geplante Budget von {budget} wurde um {amount} überschritten.",
+    "zh": "计划预算为 {budget}，实际支出超出预算 {amount}。",
+    "ja": "予算額 {budget} を {amount} 超過しています。",
+    "ru": "При плановом бюджете {budget} перерасход составил {amount}."
+  },
+  "{amount} dépensés sans budget prévu.": {
+    "fr": "{amount} dépensés sans budget prévu.",
+    "en": "Spending reached {amount} with no budget allocated.",
+    "de": "Ohne vorgesehenes Budget wurden {amount} ausgegeben.",
+    "zh": "未安排预算，已支出 {amount}。",
+    "ja": "予算が設定されていない状態で {amount} を支出しています。",
+    "ru": "При отсутствии планового бюджета потрачено {amount}."
+  },
+  "Au moins 95 % du budget consommé pour {progress} % d’avancement.": {
+    "fr": "Au moins 95 % du budget consommé pour {progress} % d’avancement.",
+    "en": "At least 95% of the budget has been spent with {progress}% of the work complete.",
+    "de": "Bei einem Fortschritt von {progress} % sind bereits mindestens 95 % des Budgets verbraucht.",
+    "zh": "当前进度为 {progress}%，已使用至少 95% 的预算。",
+    "ja": "進捗率が {progress}% の時点で、予算の 95% 以上を使っています。",
+    "ru": "При прогрессе {progress} % израсходовано не менее 95 % бюджета."
+  },
+  "Échéance du {date} dépassée. Confirmer le planning avec {owner}.": {
+    "fr": "Échéance du {date} dépassée. Confirmer le planning avec {owner}.",
+    "en": "The {date} deadline has passed. Confirm the schedule with {owner}.",
+    "de": "Die Frist vom {date} ist verstrichen. Stimmen Sie den Zeitplan mit {owner} ab.",
+    "zh": "已超过截止日期 {date}。请与 {owner} 确认时间安排。",
+    "ja": "期限の {date} を過ぎています。{owner} とスケジュールを確認してください。",
+    "ru": "Срок истёк {date}. Согласуйте график с ответственным ({owner})."
+  },
+  "Risque déclaré de {riskScore}/100. Examiner le plan d’action avec {owner}.": {
+    "fr": "Risque déclaré de {riskScore}/100. Examiner le plan d’action avec {owner}.",
+    "en": "The reported risk score is {riskScore}/100. Review the action plan with {owner}.",
+    "de": "Der gemeldete Risikowert beträgt {riskScore}/100. Prüfen Sie den Maßnahmenplan gemeinsam mit {owner}.",
+    "zh": "已报告的风险评分为 {riskScore}/100。请与 {owner} 一起审查行动计划。",
+    "ja": "報告されたリスクスコアは {riskScore}/100 です。{owner} と対応計画を確認してください。",
+    "ru": "Заявленная оценка риска составляет {riskScore}/100. Обсудите план действий с ответственным ({owner})."
+  },
+  "Initiatives ouvertes dépendantes · {count}. Vérifier les dates avec {owner}.": {
+    "fr": "Initiatives ouvertes dépendantes · {count}. Vérifier les dates avec {owner}.",
+    "en": "Open initiatives depending on this one · {count}. Check the dates with {owner}.",
+    "de": "Davon abhängige offene Initiativen · {count}. Prüfen Sie die Termine gemeinsam mit {owner}.",
+    "zh": "有 {count} 项未完成的举措依赖于此举措。请与 {owner} 核对日期。",
+    "ja": "この取り組みに依存する未完了の取り組みは {count} 件です。{owner} と日程を確認してください。",
+    "ru": "Зависимых незавершённых инициатив · {count}. Уточните даты у ответственного ({owner})."
+  },
+  "Indice de santé de {score}/100 pour {progress} % d’avancement.": {
+    "fr": "Indice de santé de {score}/100 pour {progress} % d’avancement.",
+    "en": "The health score is {score}/100 with {progress}% of the work complete.",
+    "de": "Bei einem Fortschritt von {progress} % liegt der Gesamtzustand bei {score}/100 Punkten.",
+    "zh": "当前进度为 {progress}%，健康度评分为 {score}/100。",
+    "ja": "進捗率は {progress}%、健全性スコアは {score}/100 です。",
+    "ru": "Оценка состояния составляет {score}/100 при прогрессе {progress} %."
+  },
+  "La projection retient les dépenses finales pour les initiatives terminées. Pour les autres, elle extrapole les dépenses au prorata de l’avancement. Jusqu’à 5 % d’avancement ou sans dépense, elle retient le plus élevé du budget et des dépenses.": {
+    "fr": "La projection retient les dépenses finales pour les initiatives terminées. Pour les autres, elle extrapole les dépenses au prorata de l’avancement. Jusqu’à 5 % d’avancement ou sans dépense, elle retient le plus élevé du budget et des dépenses.",
+    "en": "For completed initiatives, the forecast uses final spending. For others, it divides spending to date by the fraction of work completed. If progress is 5% or less or there has been no spending, it uses the higher of the planned budget and actual spending.",
+    "de": "Für abgeschlossene Initiativen verwendet die Prognose die endgültigen Ausgaben. Für alle anderen rechnet sie die bisherigen Ausgaben anhand des Fortschritts auf die Gesamtkosten hoch. Bei einem Fortschritt von höchstens 5 % oder wenn noch keine Ausgaben angefallen sind, gilt der höhere Wert aus geplantem Budget und tatsächlichen Ausgaben.",
+    "zh": "对于已完成的举措，预测采用最终实际支出。对于其他举措，系统根据当前进度和已发生的支出按比例推算最终成本。如果进度不超过 5% 或尚未发生支出，则取计划预算和实际支出中的较高值。",
+    "ja": "完了した取り組みには、最終的な支出額を使用します。その他の取り組みでは、現在の進捗率とこれまでの支出額を基に、完了時の費用を比例計算で見積もります。進捗率が 5% 以下の場合や支出がない場合は、予算額と実際の支出額のうち高い方を採用します。",
+    "ru": "Для завершённых инициатив прогноз учитывает итоговые расходы. Для остальных текущие расходы делят на долю выполненной работы. Если выполнено не более 5 % работ или расходов ещё не было, в прогноз берут большую из двух сумм — плановый бюджет или фактические расходы."
+  },
+  "Revoir les échéances dépassées avec les responsables concernés ({late}).": {
+    "fr": "Revoir les échéances dépassées avec les responsables concernés ({late}).",
+    "en": "Review the missed deadlines ({late}) with the relevant owners.",
+    "de": "Prüfen Sie die verstrichenen Fristen ({late}) gemeinsam mit den zuständigen Personen.",
+    "zh": "请与相关负责人一起复核已逾期的事项（{late} 项）。",
+    "ja": "期限を過ぎた {late} 件について、各担当者と期限を見直してください。",
+    "ru": "Обсудите с ответственными пропущенные сроки ({late})."
+  },
+  "Préparer un plan d’action pour les initiatives à risque ou dont le score atteint 70/100.": {
+    "fr": "Préparer un plan d’action pour les initiatives à risque ou dont le score atteint 70/100.",
+    "en": "Prepare an action plan for initiatives marked as at risk or with a risk score of 70/100 or higher.",
+    "de": "Erstellen Sie einen Maßnahmenplan für als gefährdet eingestufte Initiativen und für Initiativen mit einem Risikowert von mindestens 70/100.",
+    "zh": "请为标记为存在风险或风险评分达到 70/100 及以上的举措制定行动计划。",
+    "ja": "リスクありと報告された取り組み、またはリスクスコアが 100 点中 70 点以上の取り組みについて、対応計画を作成してください。",
+    "ru": "Подготовьте план действий для инициатив под угрозой или с оценкой риска не ниже 70/100."
+  },
+  "Vérifier les dépassements ligne par ligne avant toute réallocation.": {
+    "fr": "Vérifier les dépassements ligne par ligne avant toute réallocation.",
+    "en": "Review overruns line by line before reallocating funds.",
+    "de": "Prüfen Sie die Budgetüberschreitungen für jeden Posten, bevor Sie Mittel umverteilen.",
+    "zh": "重新分配资金前，请逐项核查超支情况。",
+    "ja": "予算を再配分する前に、各項目の超過額を確認してください。",
+    "ru": "Проверьте перерасход по каждой статье, прежде чем перераспределять средства."
+  },
+  "Examiner un dépassement potentiel de {amount} à terminaison.": {
+    "fr": "Examiner un dépassement potentiel de {amount} à terminaison.",
+    "en": "Review the potential budget overrun of {amount} at completion.",
+    "de": "Prüfen Sie, ob das Budget bei Abschluss um {amount} überschritten werden könnte.",
+    "zh": "请评估完工时可能出现的 {amount} 超支。",
+    "ja": "完了時に予算を {amount} 超過する可能性があります。見積もりを確認してください。",
+    "ru": "Оцените возможный перерасход в размере {amount} к моменту завершения работ."
+  },
+  "Ajouter les premières initiatives avec leurs responsables et échéances.": {
+    "fr": "Ajouter les premières initiatives avec leurs responsables et échéances.",
+    "en": "Add the first initiatives, their owners, and due dates.",
+    "de": "Fügen Sie die ersten Initiativen mit den zuständigen Personen und Fälligkeitsterminen hinzu.",
+    "zh": "请添加首批举措，并指定负责人和截止日期。",
+    "ja": "最初の取り組みを追加し、担当者と期限を設定してください。",
+    "ru": "Добавьте первые инициативы, укажите ответственных и сроки."
+  },
+  "Total · {total}. Terminées · {done}. Ouvertes · {open}. En bonne voie · {onTrack}. À risque · {risk}. Échéances dépassées · {late}.": {
+    "fr": "Total · {total}. Terminées · {done}. Ouvertes · {open}. En bonne voie · {onTrack}. À risque · {risk}. Échéances dépassées · {late}.",
+    "en": "Total · {total}. Completed · {done}. Open · {open}. On track · {onTrack}. At risk · {risk}. Overdue · {late}.",
+    "de": "Gesamt · {total}. Abgeschlossen · {done}. Offen · {open}. Im Plan · {onTrack}. Gefährdet · {risk}. Überfällig · {late}.",
+    "zh": "共 {total} 项。已完成 {done} 项。未完成 {open} 项。进展正常 {onTrack} 项。存在风险 {risk} 项。已逾期 {late} 项。",
+    "ja": "全 {total} 件。完了 {done} 件。未完了 {open} 件。順調 {onTrack} 件。リスクあり {risk} 件。期限超過 {late} 件。",
+    "ru": "Всего · {total}. Завершено · {done}. Открыто · {open}. По плану · {onTrack}. Под угрозой · {risk}. Просрочено · {late}."
+  },
+  "Ce portefeuille ne contient aucune initiative.": {
+    "fr": "Ce portefeuille ne contient aucune initiative.",
+    "en": "There are no initiatives in this portfolio.",
+    "de": "Dieses Portfolio enthält keine Initiativen.",
+    "zh": "此项目组合中暂无举措。",
+    "ja": "このポートフォリオに取り組みはありません。",
+    "ru": "В этом портфеле нет инициатив."
+  },
+  "Élevé · 70 à 100": {
+    "fr": "Élevé · 70 à 100",
+    "en": "High · 70–100",
+    "de": "Hoch · 70–100",
+    "zh": "高 · 70–100",
+    "ja": "高 · 70～100",
+    "ru": "Высокий · 70–100"
+  },
+  "Modéré · 40 à 69": {
+    "fr": "Modéré · 40 à 69",
+    "en": "Moderate · 40–69",
+    "de": "Mittel · 40–69",
+    "zh": "中 · 40–69",
+    "ja": "中 · 40～69",
+    "ru": "Умеренный · 40–69"
+  },
+  "Faible · 0 à 39": {
+    "fr": "Faible · 0 à 39",
+    "en": "Low · 0–39",
+    "de": "Niedrig · 0–39",
+    "zh": "低 · 0–39",
+    "ja": "低 · 0～39",
+    "ru": "Низкий · 0–39"
+  },
+  "Initiatives": {
+    "fr": "Initiatives",
+    "en": "Initiatives",
+    "de": "Initiativen",
+    "zh": "举措",
+    "ja": "取り組み",
+    "ru": "Инициативы"
+  },
+  "{completed} terminées · {paused} en pause": {
+    "fr": "{completed} terminées · {paused} en pause",
+    "en": "{completed} completed · {paused} on hold",
+    "de": "Abgeschlossen · {completed} · Pausiert · {paused}",
+    "zh": "已完成 {completed} 项 · 已暂停 {paused} 项",
+    "ja": "完了 {completed} 件 · 保留中 {paused} 件",
+    "ru": "Завершено · {completed} · Приостановлено · {paused}"
+  },
+  "Avancement moyen": {
+    "fr": "Avancement moyen",
+    "en": "Average progress",
+    "de": "Durchschnittlicher Fortschritt",
+    "zh": "平均进度",
+    "ja": "平均進捗率",
+    "ru": "Средний прогресс"
+  },
+  "Moyenne des avancements déclarés": {
+    "fr": "Moyenne des avancements déclarés",
+    "en": "Average of reported progress values",
+    "de": "Durchschnitt der gemeldeten Fortschrittswerte",
+    "zh": "各项已报告进度的平均值",
+    "ja": "報告された進捗率の平均",
+    "ru": "Среднее по заявленным значениям прогресса"
+  },
+  "Déclarées à risque": {
+    "fr": "Déclarées à risque",
+    "en": "Reported at risk",
+    "de": "Als gefährdet gemeldet",
+    "zh": "已标记为存在风险",
+    "ja": "リスクありと報告",
+    "ru": "Отмечены как рисковые"
+  },
+  "Échéances dépassées": {
+    "fr": "Échéances dépassées",
+    "en": "Missed deadlines",
+    "de": "Überschrittene Fristen",
+    "zh": "已逾期",
+    "ja": "期限超過",
+    "ru": "Пропущенные сроки"
+  },
+  "Budget consommé": {
+    "fr": "Budget consommé",
+    "en": "Budget used",
+    "de": "Budgetverbrauch",
+    "zh": "预算使用率",
+    "ja": "予算消化率",
+    "ru": "Использовано бюджета"
+  },
+  "Dépassements de budget": {
+    "fr": "Dépassements de budget",
+    "en": "Budget overruns",
+    "de": "Budgetüberschreitungen",
+    "zh": "超预算项目数",
+    "ja": "予算超過件数",
+    "ru": "Превышения бюджета"
+  },
+  "Synthèse": {
+    "fr": "Synthèse",
+    "en": "Executive summary",
+    "de": "Zusammenfassung",
+    "zh": "摘要",
+    "ja": "概要",
+    "ru": "Сводка"
+  },
+  "Situation financière": {
+    "fr": "Situation financière",
+    "en": "Financial overview",
+    "de": "Finanzübersicht",
+    "zh": "财务概况",
+    "ja": "財務状況",
+    "ru": "Финансовое положение"
+  },
+  "Budget prévu": {
+    "fr": "Budget prévu",
+    "en": "Planned budget",
+    "de": "Geplantes Budget",
+    "zh": "计划预算",
+    "ja": "予算額",
+    "ru": "Плановый бюджет"
+  },
+  "Dépenses enregistrées": {
+    "fr": "Dépenses enregistrées",
+    "en": "Recorded spending",
+    "de": "Erfasste Ausgaben",
+    "zh": "已记录的支出",
+    "ja": "計上済みの支出",
+    "ru": "Учтённые расходы"
+  },
+  "Coût final estimé": {
+    "fr": "Coût final estimé",
+    "en": "Estimated final cost",
+    "de": "Geschätzte Gesamtkosten",
+    "zh": "预计最终成本",
+    "ja": "完了時の見積費用",
+    "ru": "Оценка итоговой стоимости"
+  },
+  "Écart prévisionnel": {
+    "fr": "Écart prévisionnel",
+    "en": "Forecast variance",
+    "de": "Prognostizierte Abweichung",
+    "zh": "预计预算偏差",
+    "ja": "予算との差額見込み",
+    "ru": "Прогнозное отклонение"
+  },
+  "Risques des initiatives ouvertes": {
+    "fr": "Risques des initiatives ouvertes",
+    "en": "Risks for open initiatives",
+    "de": "Risiken offener Initiativen",
+    "zh": "未完成举措的风险",
+    "ja": "未完了の取り組みのリスク",
+    "ru": "Риски незавершённых инициатив"
+  },
+  "Modéré · 45 à 69": {
+    "fr": "Modéré · 45 à 69",
+    "en": "Moderate · 45–69",
+    "de": "Mittel · 45–69",
+    "zh": "中 · 45–69",
+    "ja": "中 · 45～69",
+    "ru": "Умеренный · 45–69"
+  },
+  "Faible · 0 à 44": {
+    "fr": "Faible · 0 à 44",
+    "en": "Low · 0–44",
+    "de": "Niedrig · 0–44",
+    "zh": "低 · 0–44",
+    "ja": "低 · 0～44",
+    "ru": "Низкий · 0–44"
+  },
+  "Avancement moyen par phase": {
+    "fr": "Avancement moyen par phase",
+    "en": "Average progress by phase",
+    "de": "Durchschnittlicher Fortschritt je Phase",
+    "zh": "各阶段平均进度",
+    "ja": "フェーズ別の平均進捗率",
+    "ru": "Средний прогресс по этапам"
+  },
+  "Points prioritaires": {
+    "fr": "Points prioritaires",
+    "en": "Priority items",
+    "de": "Vorrangige Themen",
+    "zh": "优先事项",
+    "ja": "優先事項",
+    "ru": "Приоритетные вопросы"
+  },
+  "Aucune alerte prioritaire détectée.": {
+    "fr": "Aucune alerte prioritaire détectée.",
+    "en": "No high-priority alerts detected.",
+    "de": "Keine Warnungen mit hoher Priorität festgestellt.",
+    "zh": "未检测到高优先级警报。",
+    "ja": "優先度の高いアラートはありません。",
+    "ru": "Оповещений высокого приоритета нет."
+  },
+  "Actions proposées": {
+    "fr": "Actions proposées",
+    "en": "Suggested actions",
+    "de": "Vorgeschlagene Maßnahmen",
+    "zh": "建议措施",
+    "ja": "推奨する対応",
+    "ru": "Предлагаемые действия"
+  },
+  "Rapport de pilotage": {
+    "fr": "Rapport de pilotage",
+    "en": "Management report",
+    "de": "Managementbericht",
+    "zh": "管理报告",
+    "ja": "管理レポート",
+    "ru": "Управленческий отчёт"
+  },
+  "Impression du rapport": {
+    "fr": "Impression du rapport",
+    "en": "Print report",
+    "de": "Bericht drucken",
+    "zh": "打印报告",
+    "ja": "レポートの印刷",
+    "ru": "Печать отчёта"
+  },
+  "Risque": {
+    "fr": "Risque",
+    "en": "Risk",
+    "de": "Risiko",
+    "zh": "风险",
+    "ja": "リスク",
+    "ru": "Риск"
+  },
+  "Budget": {
+    "fr": "Budget",
+    "en": "Budget",
+    "de": "Budget",
+    "zh": "预算",
+    "ja": "予算",
+    "ru": "Бюджет"
+  },
+  "Dépendance": {
+    "fr": "Dépendance",
+    "en": "Dependency",
+    "de": "Abhängigkeit",
+    "zh": "依赖关系",
+    "ja": "依存関係",
+    "ru": "Зависимость"
+  },
+  "Échéance": {
+    "fr": "Échéance",
+    "en": "Due date",
+    "de": "Fälligkeit",
+    "zh": "截止日期",
+    "ja": "期限",
+    "ru": "Срок"
+  },
+  "Point fort": {
+    "fr": "Point fort",
+    "en": "Strength",
+    "de": "Stärke",
+    "zh": "亮点",
+    "ja": "強み",
+    "ru": "Сильная сторона"
+  },
+  "Organisation": {
+    "fr": "Organisation",
+    "en": "Organization",
+    "de": "Organisation",
+    "zh": "组织",
+    "ja": "組織",
+    "ru": "Организация"
+  },
+  "Impression indisponible": {
+    "fr": "Impression indisponible",
+    "en": "Printing unavailable",
+    "de": "Drucken nicht verfügbar",
+    "zh": "打印功能不可用",
+    "ja": "印刷できません",
+    "ru": "Печать недоступна"
+  }
+}

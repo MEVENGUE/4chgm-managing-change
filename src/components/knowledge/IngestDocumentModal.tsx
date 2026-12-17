@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import { useEffect, useRef, useState } from 'react'
 import { Upload, X, FileText, Loader2 } from 'lucide-react'
 import DataProcessingConsent from '@/components/legal/DataProcessingConsent'
@@ -20,6 +22,7 @@ export default function IngestDocumentModal({ open, onClose, onIngested }: Props
 }
 
 function ImportDialog({ onClose, onIngested }: Omit<Props, 'open'>) {
+  const { copy } = useTranslation()
   const api = isApiEnabled()
   const formats = api ? SERVER_FORMATS : TEXT_FORMATS
   const ref = useRef<HTMLDialogElement>(null)
@@ -40,15 +43,15 @@ function ImportDialog({ onClose, onIngested }: Omit<Props, 'open'>) {
     event.preventDefault()
     if (loading) return
     if (!hasDataConsent()) {
-      setError('Acceptez la politique de traitement des données avant cet import.')
+      setError(copy('Acceptez la politique de traitement des données avant cet import.'))
       return
     }
     if (!file && (!title.trim() || !content.trim())) {
-      setError('Indiquez un titre et un contenu ou choisissez un fichier.')
+      setError(copy('Indiquez un titre et un contenu ou choisissez un fichier.'))
       return
     }
     if (!file && new Blob([content]).size > MAX_DOCUMENT_BYTES) {
-      setError('La note dépasse la limite de 4 Mo.')
+      setError(copy('La note dépasse la limite de 4 Mo.'))
       return
     }
 
@@ -59,19 +62,19 @@ function ImportDialog({ onClose, onIngested }: Omit<Props, 'open'>) {
         const name = title.trim().replace(/[^\p{L}\p{N} _.-]/gu, '_')
         const upload = file ?? new File([content], name + '.txt', { type: 'text/plain' })
         const result = await uploadDocumentToApi(upload)
-        if (!result) throw new Error('Import indisponible.')
+        if (!result) throw new Error(copy('Import indisponible.'))
       } else {
         const text = file ? await readFileAsText(file) : content
         if (!ref.current || !hasDataConsent()) return
-        ingestDocument(file?.name ?? title.trim(), text, file ? 'Fichier local' : 'Note locale')
+        ingestDocument(file?.name ?? title.trim(), text, file ? copy('Fichier local') : copy('Note locale'))
       }
     } catch (reason) {
       const status = (reason as { status?: number } | null)?.status
-      setError(status === 403 ? 'Votre rôle ne permet pas cet import.'
-        : status === 413 ? 'Le fichier dépasse la limite de 4 Mo.'
-        : status === 415 || status === 422 ? 'Le serveur a refusé le format ou le contenu du document.'
+      setError(status === 403 ? copy('Votre rôle ne permet pas cet import.')
+        : status === 413 ? copy('Le fichier dépasse la limite de 4 Mo.')
+        : status === 415 || status === 422 ? copy('Le serveur a refusé le format ou le contenu du document.')
         : !api && reason instanceof Error ? reason.message
-        : 'Import non confirmé. Vérifiez la liste des documents avant de réessayer.')
+        : copy('Import non confirmé. Vérifiez la liste des documents avant de réessayer.'))
       return
     } finally {
       setLoading(false)
@@ -83,16 +86,16 @@ function ImportDialog({ onClose, onIngested }: Omit<Props, 'open'>) {
   return (
     <dialog
       ref={ref}
-      aria-label="Importer un document"
+      aria-label={copy('Importer un document')}
       className="m-auto max-h-[92dvh] w-full max-w-[min(34rem,94vw)] overflow-auto rounded-3xl border border-[var(--border-medium)] bg-[var(--bg-base)] p-6 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--bg-overlay)] backdrop:backdrop-blur-sm"
       onCancel={(event) => { event.preventDefault(); if (!loading) onClose() }}
     >
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Importer un document</h2>
-        <button type="button" disabled={loading} onClick={onClose} aria-label="Fermer"><X className="h-5 w-5" /></button>
+        <h2 className="text-lg font-semibold">{copy('Importer un document')}</h2>
+        <button type="button" disabled={loading} onClick={onClose} aria-label={copy('Fermer')}><X className="h-5 w-5" /></button>
       </div>
       <p className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-        {api ? 'Les membres de votre espace pourront consulter ce document.' : 'Cette copie reste dans le stockage de votre navigateur.'}
+        {api ? copy('Les membres de votre espace pourront consulter ce document.') : copy('Cette copie reste dans le stockage de votre navigateur.')}
       </p>
       <DataProcessingConsent compact />
       <form className="mt-4" onSubmit={submit} aria-busy={loading}>
@@ -100,13 +103,13 @@ function ImportDialog({ onClose, onIngested }: Omit<Props, 'open'>) {
           {file ? (
             <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-medium)] p-3">
               <FileText className="h-4 w-4 shrink-0" />
-              <span className="min-w-0 flex-1 break-words">{file.name} · {Math.ceil(file.size / 1024)} Ko</span>
-              <button type="button" className="text-xs text-[var(--text-secondary)]" onClick={() => { setFile(null); setError('') }}>Retirer</button>
+              <span className="min-w-0 flex-1 break-words">{file.name} · {Math.ceil(file.size / 1024)} {copy('Ko')}</span>
+              <button type="button" className="text-xs text-[var(--text-secondary)]" onClick={() => { setFile(null); setError('') }}>{copy('Retirer')}</button>
             </div>
           ) : (
             <>
               <label className="block">
-                Fichier
+                {copy('Fichier')}
                 <input
                   className={field}
                   type="file"
@@ -120,27 +123,29 @@ function ImportDialog({ onClose, onIngested }: Omit<Props, 'open'>) {
                       setError('')
                     } catch (reason) {
                       e.target.value = ''
-                      setError(reason instanceof Error ? reason.message : 'Fichier non accepté.')
+                      setError(reason instanceof Error ? reason.message : copy('Fichier non accepté.'))
                     }
                   }}
                 />
               </label>
-              <p className="text-xs text-[var(--text-muted)]">4 Mo maximum · {formats.join(', ')}</p>
-              <p className="border-t border-[var(--border-medium)] pt-3 font-semibold">Ou rédiger une note</p>
+              <p className="text-xs text-[var(--text-muted)]">{copy('4 Mo maximum ·')} {formats.join(', ')}</p>
+              <p className="border-t border-[var(--border-medium)] pt-3 font-semibold">{copy('Ou rédiger une note')}</p>
               <label className="block">
-                Titre
+                {copy('Titre')}
                 <input className={field} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
               </label>
               <label className="block">
-                Contenu
+                {copy('Contenu')}
                 <textarea className={field + ' min-h-28'} value={content} onChange={(e) => setContent(e.target.value)} />
               </label>
             </>
           )}
-          {error && <p role="alert" className="text-xs text-[var(--danger)]">{error}</p>}
+          {error && <p role="alert" className="text-xs text-[var(--danger)]">{error.startsWith('Choisissez un fichier au format ') ? copy('Choisissez un fichier au format {formats}.', {
+            formats: error.slice('Choisissez un fichier au format '.length, -1),
+          }) : copy(error)}</p>}
           <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-indigo)] py-2.5 font-semibold text-white disabled:opacity-50">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            {file ? 'Importer le fichier' : 'Enregistrer la note'}
+            {file ? copy('Importer le fichier') : copy('Enregistrer la note')}
           </button>
         </fieldset>
       </form>

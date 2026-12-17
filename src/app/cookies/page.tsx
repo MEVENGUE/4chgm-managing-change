@@ -1,19 +1,24 @@
 'use client'
 
 import LegalPage from '@/components/legal/LegalPage'
+import { CookiePreferences } from '@/components/legal/CookieConsent'
 import { useTranslation } from '@/i18n/I18nProvider'
+import { cookies } from '@/i18n/legal/cookies'
 
 export default function CookiesPage() {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
+  const copy = cookies[locale]
   return (
     <LegalPage title={t('legal.cookies')}>
-      <p>4CHGM uses cookies and local storage to maintain sessions, preferences, language selection, and anonymized usage analytics.</p>
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">Essential cookies</h2>
-      <p>Authentication session, theme, locale, and workspace context. Required for platform operation.</p>
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">Analytics cookies</h2>
-      <p>Optional usage metrics to improve product experience. You may decline via the cookie banner.</p>
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">Managing cookies</h2>
-      <p>Use browser settings or our cookie consent banner. Clearing cookies will sign you out and reset preferences.</p>
+      <p>{copy.introduction}</p>
+      <h2>{copy.essential}</h2>
+      <p>{copy.essentialDetails}</p>
+      <p>{copy.language}</p>
+      <h2>{copy.analytics}</h2>
+      <p>{copy.analyticsDetails}</p>
+      <h2>{copy.managing}</h2>
+      <p>{copy.managingDetails}</p>
+      <CookiePreferences />
     </LegalPage>
   )
 }

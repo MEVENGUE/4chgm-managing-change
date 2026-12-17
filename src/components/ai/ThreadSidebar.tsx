@@ -5,9 +5,8 @@ import { Plus, MessageSquare, Trash2 } from 'lucide-react'
 import { useCopilot } from '@/providers/CopilotProvider'
 
 export default function ThreadSidebar({ onChoose }: { onChoose?: () => void }) {
-  const { locale } = useTranslation()
-  const fr = locale === 'fr'
-  const createLabel = fr ? 'Nouvelle discussion' : 'New conversation'
+  const { copy } = useTranslation()
+  const createLabel = copy('Nouvelle discussion')
   const { threads, activeThreadId, newThread, selectThread, deleteThread } = useCopilot()
 
   return (
@@ -19,7 +18,7 @@ export default function ThreadSidebar({ onChoose }: { onChoose?: () => void }) {
         <Plus className="h-4 w-4" /> {createLabel}
       </button>
 
-      <p className="mb-2 mt-5 px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{fr ? 'Historique' : 'History'}</p>
+      <p className="mb-2 mt-5 px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{copy('Historique')}</p>
       <div className="flex-1 space-y-1 overflow-y-auto scrollbar-hide">
         {threads.map((t) => {
           const active = t.id === activeThreadId
@@ -32,13 +31,13 @@ export default function ThreadSidebar({ onChoose }: { onChoose?: () => void }) {
               <button onClick={() => { selectThread(t.id); onChoose?.() }} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                 <MessageSquare className="h-3.5 w-3.5 shrink-0" style={{ color: active ? 'var(--primary)' : 'var(--text-muted)' }} />
                 <span className={`truncate text-xs ${active ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
-                  {t.title || createLabel}
+                  {t.title && t.title !== 'New conversation' ? t.title : createLabel}
                 </span>
               </button>
               <button
                 onClick={() => deleteThread(t.id)}
                 className="p-1 opacity-70 transition hover:opacity-100 focus-visible:opacity-100"
-                aria-label="Supprimer la conversation"
+                aria-label={copy('Supprimer la conversation')}
               >
                 <Trash2 className="h-3.5 w-3.5 text-[var(--text-muted)] hover:text-[var(--danger)]" />
               </button>

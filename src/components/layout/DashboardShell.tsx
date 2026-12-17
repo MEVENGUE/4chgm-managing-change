@@ -21,8 +21,7 @@ function Workspace({ children }: { children: React.ReactNode }) {
   const { ready, error, reload, mode } = useProjects()
   const org = useOrganization()
   const path = usePathname()
-  const { locale } = useTranslation()
-  const fr = locale === 'fr'
+  const { locale, copy } = useTranslation()
   const main = useRef<HTMLElement>(null)
   const needsData = !['projects', 'settings', 'team', 'knowledge', 'integrations', 'pipelines'].includes(path.split('/')[2])
 
@@ -48,25 +47,24 @@ function Workspace({ children }: { children: React.ReactNode }) {
         <p className="wc-demo">
           <FlaskConical size={15} aria-hidden />
           <span>
-            <strong>{fr ? 'Démonstration locale' : 'Local demo'}</strong>
+            <strong>{copy('Démonstration locale')}</strong>
             <span className="mx-2 opacity-60">·</span>
-            {fr ? 'Données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.'
-              : 'Data stays in this browser. Use fictional information only.'}
+            {copy('Données enregistrées dans ce navigateur. Utilisez uniquement des données fictives.')}
           </span>
         </p>
       )}
       {org.error && (
         <p className="wc-demo" role="alert">
           <CircleAlert size={16} aria-hidden />{org.error}
-          <button className="underline" onClick={() => location.reload()}>{fr ? 'Recharger' : 'Reload'}</button>
+          <button className="underline" onClick={() => location.reload()}>{copy('Recharger')}</button>
         </p>
       )}
       <OnboardingBanner />
       {needsData && !ready ? (
         <div role={error ? 'alert' : 'status'} className="glass-panel-strong flex flex-wrap items-center justify-center gap-3 rounded-2xl p-8 text-sm">
           {!error && <LoaderCircle size={18} className="animate-spin text-[var(--primary)]" aria-hidden />}
-          {error || (fr ? 'Chargement du portefeuille…' : 'Loading portfolio…')}
-          {error && <button className="underline" onClick={reload}>{fr ? 'Réessayer' : 'Retry'}</button>}
+          {error || copy('Chargement du portefeuille…')}
+          {error && <button className="underline" onClick={reload}>{copy('Réessayer')}</button>}
         </div>
       ) : children}
       <CookieConsent inWorkspace />
@@ -75,7 +73,7 @@ function Workspace({ children }: { children: React.ReactNode }) {
 }
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
-  const { locale } = useTranslation()
+  const { copy } = useTranslation()
   return (
     <ShellProvider>
       <ProjectsProvider>
@@ -83,7 +81,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           <DashboardLayoutProvider>
             <CopilotProvider>
               <div className="dashboard-layout wc-shell">
-                <a href="#wc-main" className="wc-skip">{locale === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
+                <a href="#wc-main" className="wc-skip">{copy('Aller au contenu')}</a>
                 <Sidebar />
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                   <Topbar />

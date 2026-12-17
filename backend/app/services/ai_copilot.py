@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel
 
@@ -20,6 +20,7 @@ class PortfolioContext(BaseModel):
 
 
 class EngineContext(BaseModel):
+    locale: Optional[Literal["fr", "en", "de", "zh", "ja", "ru"]] = None
     orgName: Optional[str] = None
     industry: Optional[str] = None
     goals: Optional[List[str]] = None
@@ -37,6 +38,15 @@ def system_prompt(ctx: Optional[EngineContext] = None) -> str:
     if not ctx:
         return base
     parts = [base]
+    if ctx.locale:
+        languages = {
+            "fr": "French", "en": "English", "de": "German",
+            "zh": "Simplified Chinese", "ja": "Japanese", "ru": "Russian",
+        }
+        parts.append(
+            f"Respond in {languages[ctx.locale]} unless the user explicitly requests another language. "
+            "Keep document titles, proper names and direct quotations in their original language."
+        )
     if ctx.orgName:
         parts.append(f"Organization: {ctx.orgName}.")
     if ctx.workspace:

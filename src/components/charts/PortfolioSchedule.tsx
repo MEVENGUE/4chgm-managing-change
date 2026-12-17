@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import Link from 'next/link'
 import { useId, useMemo, useState } from 'react'
 import { ArrowUpRight, CalendarDays, ChartNoAxesCombined, Table2 } from 'lucide-react'
@@ -10,8 +12,7 @@ import { buildSchedule } from '@/lib/portfolioDerived'
 import type { Initiative } from '@/types/projects'
 import { useChartColors } from './useChartColors'
 
-const monthLabel = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' })
-const monthLong = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
 
 function monthIndex(day: number) {
   const date = new Date(day * 86_400_000)
@@ -25,7 +26,9 @@ function monthDate(index: number) {
 }
 
 // Use the calendar dates on the initiatives. A due date never counts as a completion.
-function groupEvents(items: Initiative[]) {
+function groupEvents(items: Initiative[], locale: string) {
+  const monthLabel = new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' })
+  const monthLong = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const { scheduled, first, last, undated } = buildSchedule(items)
   const start = monthIndex(first)
   const end = monthIndex(last)
@@ -56,15 +59,16 @@ function groupEvents(items: Initiative[]) {
 }
 
 export default function PortfolioSchedule({ initiatives }: { initiatives: Initiative[] }) {
+  const { copy, locale } = useTranslation()
   const colors = useChartColors()
   const id = useId().replace(/:/g, '')
-  const { data, cumulative, step, undated } = useMemo(() => groupEvents(initiatives), [initiatives])
+  const { data, cumulative, step, undated } = useMemo(() => groupEvents(initiatives, locale), [initiatives, locale])
   const [total, setTotal] = useState(true)
   const [table, setTable] = useState(false)
   const points = total ? cumulative : data
   const series = [
-    { key: 'starts', label: 'Débuts prévus', color: colors.primary },
-    { key: 'due', label: 'Échéances', color: colors.success },
+    { key: 'starts', label: copy('Débuts prévus'), color: colors.primary },
+    { key: 'due', label: copy('Échéances'), color: colors.success },
   ] as const
   const lines = total && points.length > 1
   const Chart = lines ? AreaChart : BarChart
@@ -72,11 +76,11 @@ export default function PortfolioSchedule({ initiatives }: { initiatives: Initia
   return (
     <section className="pf-card pf-schedule">
       <div className="pf-card-head">
-        <h2 className="pf-title">Calendrier des initiatives</h2>
-        {!!data.length && <div className="pf-tabs" role="group" aria-label="Mode de calcul">
-          <button aria-pressed={total} onClick={() => setTotal(true)}>Cumul</button>
+        <h2 className="pf-title">{copy('Calendrier des initiatives')}</h2>
+        {!!data.length && <div className="pf-tabs" role="group" aria-label={copy('Mode de calcul')}>
+          <button aria-pressed={total} onClick={() => setTotal(true)}>{copy('Cumul')}</button>
           <button aria-pressed={!total} onClick={() => setTotal(false)}>
-            {step === 1 ? 'Par mois' : step === 3 ? 'Par trimestre' : step === 6 ? 'Par semestre' : 'Par période'}
+            {step === 1 ? copy('Par mois') : step === 3 ? copy('Par trimestre') : step === 6 ? copy('Par semestre') : copy('Par période')}
           </button>
         </div>}
       </div>
@@ -90,16 +94,16 @@ export default function PortfolioSchedule({ initiatives }: { initiatives: Initia
             ))}
             <button type="button" onClick={() => setTable(!table)} className="pf-link ml-auto">
               {table ? <ChartNoAxesCombined size={15} aria-hidden /> : <Table2 size={15} aria-hidden />}
-              {table ? 'Graphique' : 'Tableau'}
+              {table ? copy('Graphique') : copy('Tableau')}
             </button>
           </div>
           <div className="pf-plot">
             {table ? (
               <div className="h-full overflow-auto">
                 <table className="pf-table">
-                  <caption className="sr-only">Calendrier des initiatives {total ? 'cumulé' : 'par période'}</caption>
+                  <caption className="sr-only">{copy('Calendrier des initiatives')} {total ? copy('cumulé') : copy('par période')}</caption>
                   <thead><tr>
-                    <th scope="col">Période</th>
+                    <th scope="col">{copy('Période')}</th>
                     {series.map((item) => <th scope="col" key={item.key}>{item.label}</th>)}
                   </tr></thead>
                   <tbody>
@@ -162,12 +166,12 @@ export default function PortfolioSchedule({ initiatives }: { initiatives: Initia
       ) : (
         <div className="pf-empty">
           <CalendarDays size={26} aria-hidden />
-          Ajoutez des dates de début et d’échéance pour afficher le calendrier.
+          {copy('Ajoutez des dates de début et d’échéance pour afficher le calendrier.')}
         </div>
       )}
       <div className="pf-chart-footer">
-        <span className="pf-note">{undated ? `${undated} sans dates valides` : 'Dates planifiées'}</span>
-        <Link className="pf-link" href="/dashboard/roadmap">Feuille de route <ArrowUpRight size={14} aria-hidden /></Link>
+        <span className="pf-note">{undated ? undated + ' ' + copy('sans dates valides') : copy('Dates planifiées')}</span>
+        <Link className="pf-link" href="/dashboard/roadmap">{copy('Feuille de route')} <ArrowUpRight size={14} aria-hidden /></Link>
       </div>
     </section>
   )

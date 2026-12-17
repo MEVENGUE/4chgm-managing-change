@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent,
 } from '@dnd-kit/core'
@@ -20,6 +22,7 @@ import type { WidgetId } from '@/lib/dashboardWidgets'
 import type { PortfolioDashboard } from '@/lib/portfolioDashboard'
 
 export default function ExecutiveView({ data }: { data: PortfolioDashboard }) {
+  const { copy } = useTranslation()
   const { visibleOrder, reorder, setEditMode } = useDashboardLayout()
   const intel = useIntelligence()
   const sensors = useSensors(
@@ -34,7 +37,7 @@ export default function ExecutiveView({ data }: { data: PortfolioDashboard }) {
 
   const widgets: Record<WidgetId, React.ReactNode> = {
     kpis: (
-      <section className="pf-metrics" aria-label="Indicateurs du portefeuille">
+      <section className="pf-metrics" aria-label={copy('Indicateurs du portefeuille')}>
         {data.kpis.map((kpi) => <KpiCard key={kpi.id} {...kpi} />)}
       </section>
     ),
@@ -46,7 +49,7 @@ export default function ExecutiveView({ data }: { data: PortfolioDashboard }) {
     ),
     'ai-assistant': <AiAssistant />,
     'system-status': <SystemStatus data={data} />,
-    insights: <InsightFeed title="Points à examiner" />,
+    insights: <InsightFeed title={copy('Points à examiner')} />,
     initiatives: <InitiativesPanel initiatives={data.initiatives} />,
     roadmap: <RoadmapTimeline roadmap={intel.roadmap} />,
     collaboration: <CollaborationPanel initiatives={data.initiatives} />,
@@ -54,8 +57,8 @@ export default function ExecutiveView({ data }: { data: PortfolioDashboard }) {
 
   if (!visibleOrder.length) return (
     <div className="pf-card pf-empty">
-      Aucun élément affiché.
-      <button className="pf-link" onClick={() => setEditMode(true)}>Choisir les éléments</button>
+      {copy('Aucun élément affiché.')}
+      <button className="pf-link" onClick={() => setEditMode(true)}>{copy('Choisir les éléments')}</button>
     </div>
   )
   return (

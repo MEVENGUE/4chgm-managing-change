@@ -83,10 +83,10 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
   }, [initiatives, search, sort, filter, phaseLabel])
 
   const summary = [
-    { icon: Layers, label: 'Initiatives', value: initiatives.length, color: 'var(--primary)' },
-    { icon: TriangleAlert, label: t('À risque', 'At risk'), value: stats.atRisk, color: stats.atRisk ? 'var(--danger)' : undefined },
-    { icon: Wallet, label: t('Dépenses / budget', 'Spent / planned'), value: money(stats.spent, true), total: money(stats.planned, true), color: stats.spent > stats.planned ? 'var(--danger)' : undefined },
-    { icon: Activity, label: t('Santé moyenne', 'Average health'), value: stats.health, total: '100', color: stats.health > 60 ? 'var(--success)' : 'var(--warning)' },
+    { icon: Layers, label: t('Initiatives'), value: initiatives.length, color: 'var(--primary)' },
+    { icon: TriangleAlert, label: t('À risque'), value: stats.atRisk, color: stats.atRisk ? 'var(--danger)' : undefined },
+    { icon: Wallet, label: t('Dépenses / budget'), value: money(stats.spent, true), total: money(stats.planned, true), color: stats.spent > stats.planned ? 'var(--danger)' : undefined },
+    { icon: Activity, label: t('Santé moyenne'), value: stats.health, total: '100', color: stats.health > 60 ? 'var(--success)' : 'var(--warning)' },
   ]
 
   function clearFilters() {
@@ -105,16 +105,16 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
     <div className="initiative-space flex flex-col gap-5">
       <PageHeader
         icon={FolderKanban}
-        title={t('Portefeuille de projets', 'Project portfolio')}
+        title={t('Portefeuille de projets')}
         subtitle={[
-          mode === 'api' ? t('Espace partagé', 'Shared workspace') : t('Démo · Données locales sur cet appareil', 'Demo · Local data on this device'),
-          !canEdit && t('Lecture seule', 'Read only'),
+          mode === 'api' ? t('Espace partagé') : t('Démo · Données locales sur cet appareil'),
+          !canEdit && t('Lecture seule'),
         ].filter(Boolean).join(' · ')}
         actions={
           <div className="flex flex-wrap gap-2">
             <button disabled={loading || saving} className="ip-btn" onClick={() => { setNotice(''); void reload() }}>
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              {t('Actualiser', 'Refresh')}
+              {t('Actualiser')}
             </button>
             {canEdit && (
               <button
@@ -122,17 +122,17 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
                 onClick={() => { setFormOpen(true); setNotice('') }}
                 className="ip-btn ip-primary"
               >
-                <Plus className="h-4 w-4" /> {t('Nouvelle initiative', 'New initiative')}
+                <Plus className="h-4 w-4" /> {t('Nouvelle initiative')}
               </button>
             )}
           </div>
         }
       />
-      {loading && <p role="status" className="text-sm text-[var(--text-secondary)]">{t('Chargement du portefeuille…', 'Loading portfolio…')}</p>}
+      {loading && <p role="status" className="text-sm text-[var(--text-secondary)]">{t('Chargement du portefeuille…')}</p>}
       {error && (
         <div role="alert" className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 text-sm">
           {error}
-          <button onClick={() => void reload()} className="ip-btn">{t('Réessayer', 'Retry')}</button>
+          <button onClick={() => void reload()} className="ip-btn">{t('Réessayer')}</button>
         </div>
       )}
       {ready && (
@@ -140,8 +140,8 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
           {notice && <p role="status" className="flex items-center gap-2 text-sm text-[var(--success)]"><CheckCircle2 size={16} aria-hidden />{notice}</p>}
           {selectedId && !selected && !editing && (
             <div role="alert" className="flex items-center gap-3 text-sm text-[var(--warning)]">
-              {t('Initiative introuvable dans cet espace.', 'Initiative unavailable in this workspace.')}
-              <button className="ip-btn" onClick={close}>{t('Fermer', 'Close')}</button>
+              {t('Initiative introuvable dans cet espace.')}
+              <button className="ip-btn" onClick={close}>{t('Fermer')}</button>
             </div>
           )}
           {initiatives.length > 0 && (
@@ -162,13 +162,13 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
                       type="search"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      aria-label={t('Rechercher une initiative', 'Search initiatives')}
-                      placeholder={t('Projet, responsable, étiquette…', 'Project, owner, tag…')}
+                      aria-label={t('Rechercher une initiative')}
+                      placeholder={t('Projet, responsable, étiquette…')}
                     />
                     {search && (
                       <button
                         type="button"
-                        aria-label={t('Effacer la recherche', 'Clear search')}
+                        aria-label={t('Effacer la recherche')}
                         onClick={(event) => {
                           event.currentTarget.parentElement?.querySelector('input')?.focus()
                           setSearch('')
@@ -180,53 +180,53 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
                     <ListFilter aria-hidden size={16} />
                     <select
                       value={filter}
-                      aria-label={t('Filtrer par statut', 'Filter by status')}
+                      aria-label={t('Filtrer par statut')}
                       onChange={(e) => setFilter(e.target.value as typeof filter)}
                     >
                       {FILTERS.map((f) => (
-                        <option key={f} value={f}>{f === 'all' ? t('Tous les statuts', 'All statuses') : statusLabel(f)} ({counts.get(f) ?? 0})</option>
+                        <option key={f} value={f}>{f === 'all' ? t('Tous les statuts') : statusLabel(f)} ({counts.get(f) ?? 0})</option>
                       ))}
                     </select>
                   </label>
                   <label className="ip-btn ip-select ip-sort">
                     <ArrowDownWideNarrow aria-hidden size={16} />
                     <select
-                      aria-label={t('Trier les initiatives', 'Sort initiatives')}
+                      aria-label={t('Trier les initiatives')}
                       value={sort}
                       onChange={(event) => setSort(event.target.value)}
                     >
-                      <option value="recent">{t('Ajout récent', 'Newest first')}</option>
-                      <option value="date">{t('Échéance proche', 'Earliest due date')}</option>
-                      <option value="risk">{t('Risque décroissant', 'Highest risk')}</option>
-                      <option value="budget">{t('Budget décroissant', 'Largest budget')}</option>
+                      <option value="recent">{t('Ajout récent')}</option>
+                      <option value="date">{t('Échéance proche')}</option>
+                      <option value="risk">{t('Risque décroissant')}</option>
+                      <option value="budget">{t('Budget décroissant')}</option>
                     </select>
                   </label>
                   <button disabled={!filtered.length} onClick={() => exportCsv(filtered)} className="ip-btn ip-export">
                     <Download size={15} aria-hidden /> CSV ({filtered.length})
                   </button>
-                  <div role="group" aria-label={t('Affichage', 'View')} className="ip-toggle">
-                    <button aria-pressed={!compact} aria-label={t('Vue en cartes', 'Card view')} title={t('Vue en cartes', 'Card view')} onClick={() => setCompact(false)}>
+                  <div role="group" aria-label={t('Affichage')} className="ip-toggle">
+                    <button aria-pressed={!compact} aria-label={t('Vue en cartes')} title={t('Vue en cartes')} onClick={() => setCompact(false)}>
                       <LayoutGrid size={16} aria-hidden />
                     </button>
-                    <button aria-pressed={compact} aria-label={t('Vue en liste', 'List view')} title={t('Vue en liste', 'List view')} onClick={() => setCompact(true)}>
+                    <button aria-pressed={compact} aria-label={t('Vue en liste')} title={t('Vue en liste')} onClick={() => setCompact(true)}>
                       <List size={17} aria-hidden />
                     </button>
                   </div>
                 </div>
-                <div role="group" aria-label={t('Filtrer par statut', 'Filter by status')} className="ip-tabs">
+                <div role="group" aria-label={t('Filtrer par statut')} className="ip-tabs">
                   {FILTERS.map((f) => (
                     <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                      {f === 'all' ? t('Toutes', 'All') : statusLabel(f)}
+                      {f === 'all' ? t('Toutes') : statusLabel(f)}
                       <span>{counts.get(f) ?? 0}</span>
                     </button>
                   ))}
                 </div>
-                <p className="sr-only" role="status">{t('Résultats', 'Results')} · {filtered.length}</p>
+                <p className="sr-only" role="status">{t('Résultats')} · {filtered.length}</p>
               </div>
             </>
           )}
           {filtered.length ? (
-            <section aria-label={t('Initiatives du portefeuille', 'Portfolio initiatives')} className={compact ? 'ip-list' : 'ip-grid'}>
+            <section aria-label={t('Initiatives du portefeuille')} className={compact ? 'ip-list' : 'ip-grid'}>
               {filtered.map((item) => (
                 <InitiativeCard key={item.id} initiative={item} compact={compact} onClick={() => { setSelectedId(item.id); setNotice('') }} />
               ))}
@@ -235,15 +235,15 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
             <div className="ip-blank">
               {initiatives.length ? <SearchX size={28} aria-hidden /> : <FolderKanban size={28} aria-hidden />}
               <h2>{initiatives.length
-                ? t('Aucune initiative trouvée', 'No matching initiatives')
-                : t('Aucune initiative dans cet espace', 'No initiatives in this workspace')}</h2>
+                ? t('Aucune initiative trouvée')
+                : t('Aucune initiative dans cet espace')}</h2>
               {initiatives.length ? (
-                <button className="ip-btn" onClick={clearFilters}>{t('Effacer les filtres', 'Clear filters')}</button>
+                <button className="ip-btn" onClick={clearFilters}>{t('Effacer les filtres')}</button>
               ) : canEdit ? (
                 <>
-                  <p>{t('Renseignez le nom du premier projet. Vous pourrez préciser le budget et les échéances ensuite.', 'Start with a project name. You can add the budget and deadlines later.')}</p>
+                  <p>{t('Renseignez le nom du premier projet. Vous pourrez préciser le budget et les échéances ensuite.')}</p>
                   <button className="ip-btn ip-primary" onClick={() => { setFormOpen(true); setNotice('') }}>
-                    <Plus size={16} aria-hidden />{t('Créer une initiative', 'Create initiative')}
+                    <Plus size={16} aria-hidden />{t('Créer une initiative')}
                   </button>
                 </>
               ) : null}
@@ -255,7 +255,7 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
               onClose={() => editing ? setEditing(undefined) : close()}
               onSaved={() => {
                 if (!editing) { clearFilters(); setSort('recent') }
-                setNotice(t('Initiative enregistrée.', 'Initiative saved.'))
+                setNotice(t('Initiative enregistrée.'))
                 close()
               }}
             />
@@ -266,7 +266,7 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
               onClose={close}
               onEdit={() => setEditing(selected)}
               onSelect={setSelectedId}
-              onDeleted={() => { setNotice(t('Initiative supprimée.', 'Initiative deleted.')); close() }}
+              onDeleted={() => { setNotice(t('Initiative supprimée.')); close() }}
             />
           ) : null}
         </>

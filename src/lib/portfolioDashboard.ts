@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/config'
+import { localize } from '../i18n/messages'
 import type { Initiative } from '@/types/projects'
 import type { KpiMetric, ImpactSegment } from '@/types/dashboard'
 import { forecastPortfolio } from './insights'
@@ -5,7 +7,8 @@ import { localToday, overdue } from './portfolioDerived'
 
 export type PortfolioDashboard = ReturnType<typeof buildDashboardFromPortfolio>
 
-export function buildDashboardFromPortfolio(initiatives: Initiative[], today = localToday()) {
+export function buildDashboardFromPortfolio(initiatives: Initiative[], today = localToday(), locale: Locale = 'fr') {
+  const copy = (label: string) => localize(locale, label)
   const total = initiatives.length
   const forecast = forecastPortfolio(initiatives)
   const onTrack = initiatives.filter((i) => i.status === 'on-track').length
@@ -16,19 +19,19 @@ export function buildDashboardFromPortfolio(initiatives: Initiative[], today = l
   const high = initiatives.filter((i) => i.impactScore >= 70).length
   const medium = initiatives.filter((i) => i.impactScore >= 40 && i.impactScore < 70).length
   const impactDistribution: ImpactSegment[] = [
-    { label: 'Élevé · 70 à 100', value: high, color: 'var(--danger)' },
-    { label: 'Modéré · 40 à 69', value: medium, color: 'var(--warning)' },
-    { label: 'Faible · 0 à 39', value: total - high - medium, color: 'var(--success)' },
+    { label: copy('Élevé · 70 à 100'), value: high, color: 'var(--danger)' },
+    { label: copy('Modéré · 40 à 69'), value: medium, color: 'var(--warning)' },
+    { label: copy('Faible · 0 à 39'), value: total - high - medium, color: 'var(--success)' },
   ]
   const kpis: KpiMetric[] = [
-    { id: 'projects', title: 'Initiatives', value: total, change: `${completed} terminées · ${paused} en pause` },
-    { id: 'progress', title: 'Avancement moyen', value: avgProgress === null ? '—' : `${avgProgress} %`, change: 'Moyenne des avancements déclarés' },
-    { id: 'risk', title: 'Déclarées à risque', value: forecast.atRiskCount, change: `${late} échéances dépassées` },
+    { id: 'projects', title: copy('Initiatives'), value: total, change: localize(locale, '{completed} terminées · {paused} en pause', { completed, paused }) },
+    { id: 'progress', title: copy('Avancement moyen'), value: avgProgress === null ? '—' : `${avgProgress} %`, change: copy('Moyenne des avancements déclarés') },
+    { id: 'risk', title: copy('Déclarées à risque'), value: forecast.atRiskCount, change: copy('Échéances dépassées') + ' · ' + late },
     {
       id: 'budget',
-      title: 'Budget consommé',
+      title: copy('Budget consommé'),
       value: forecast.totalPlanned ? `${Math.round(100 * forecast.totalSpent / forecast.totalPlanned)} %` : '—',
-      change: `${initiatives.filter((i) => i.budgetSpent > i.budgetPlanned).length} dépassements individuels`,
+      change: copy('Dépassements de budget') + ' · ' + initiatives.filter(i => i.budgetSpent > i.budgetPlanned).length,
     },
   ]
   return {

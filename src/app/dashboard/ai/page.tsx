@@ -12,13 +12,12 @@ import KnowledgePanel from '@/components/ai/KnowledgePanel'
 
 export default function AiPage() {
   const { session } = useAuth()
-  const { locale } = useTranslation()
-  const fr = locale === 'fr'
+  const { copy } = useTranslation()
   const [pane, setPane] = useState('chat')
   const sections = [
-    { id: 'chat', name: fr ? 'Discussion' : 'Chat', icon: MessagesSquare },
-    { id: 'threads', name: fr ? 'Historique' : 'History', icon: History },
-    { id: 'sources', name: fr ? 'Sources' : 'Sources', icon: BookOpen },
+    { id: 'chat', name: copy('Discussion'), icon: MessagesSquare },
+    { id: 'threads', name: copy('Historique'), icon: History },
+    { id: 'sources', name: copy('Sources'), icon: BookOpen },
   ]
   useEffect(() => {
     if (session?.mode === 'api') void refreshKnowledgeSources(session.workspaceId).catch(() => undefined)
@@ -27,8 +26,8 @@ export default function AiPage() {
     <div className="space-y-6">
       <PageHeader
         icon={Bot}
-        title={fr ? 'Copilote IA' : 'AI Copilot'}
-        subtitle={fr ? 'Retrouvez vos échanges et consultez les sources utilisées pour préparer vos décisions.' : 'Review your conversations and the sources behind your decisions.'}
+        title={copy('Copilote IA')}
+        subtitle={copy('Retrouvez vos échanges et consultez les sources utilisées pour préparer vos décisions.')}
       />
       <div className="copilot-area">
         <div className="copilot-modes">

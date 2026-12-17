@@ -27,14 +27,13 @@ export default function CommandPalette() {
   const { commandPaletteOpen, setCommandPaletteOpen, setMobileOpen } = useShell()
   const { theme, toggleTheme } = useTheme()
   const { workspaces, activeWorkspace, setActiveWorkspace } = useOrganization()
-  const { t, locale } = useTranslation()
+  const { t, copy } = useTranslation()
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const { canEdit, ready, initiatives } = useProjects()
-  const fr = locale === 'fr'
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -68,8 +67,8 @@ export default function CommandPalette() {
     { label: t('commandPalette.openCopilot'), icon: Sparkles, run: go('/dashboard/ai') },
     { label: t('commandPalette.generateDiagram'), icon: Workflow, run: go('/dashboard/mermaid') },
     { label: theme === 'dark' ? t('commandPalette.switchLight') : t('commandPalette.switchDark'), icon: theme === 'dark' ? Sun : Moon, run: toggleTheme },
-    { label: fr ? 'À propos de 4CHGM' : 'About 4CHGM', icon: Info, run: go('/about') },
-    { label: 'Contact', icon: Mail, run: go('/contact') },
+    { label: copy('À propos de 4CHGM'), icon: Info, run: go('/about') },
+    { label: copy('Contact'), icon: Mail, run: go('/contact') },
   ]
   const groups = [
     { title: t('nav.projects'), items: ready && needle ? initiatives
@@ -92,7 +91,7 @@ export default function CommandPalette() {
     if (commandPaletteOpen) dialog.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
   }, [commandPaletteOpen, selected, query])
 
-  const placeholder = fr ? 'Rechercher un projet, une page ou une action…' : t('commandPalette.placeholder')
+  const placeholder = copy('Rechercher un projet, une page ou une action…')
   return (
     <dialog
       className="wc-command"
@@ -140,9 +139,9 @@ export default function CommandPalette() {
             ))}
           </div>
           <div className="wc-command-hints" aria-hidden>
-            <ArrowUp size={13} /><ArrowDown size={13} /> {fr ? 'Parcourir' : 'Navigate'}
-            <CornerDownLeft size={13} className="ml-3" /> {fr ? 'Ouvrir' : 'Open'}
-            <span className="ml-auto">Esc</span> {fr ? 'Fermer' : 'Close'}
+            <ArrowUp size={13} /><ArrowDown size={13} /> {copy('Parcourir')}
+            <CornerDownLeft size={13} className="ml-3" /> {copy('Ouvrir')}
+            <span className="ml-auto">Esc</span> {copy('Fermer')}
           </div>
         </div>
       )}

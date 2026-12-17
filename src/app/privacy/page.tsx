@@ -2,44 +2,47 @@
 
 import LegalPage from '@/components/legal/LegalPage'
 import { useTranslation } from '@/i18n/I18nProvider'
-import { DATA_POLICY_SUMMARY } from '@/lib/dataPolicy'
+import { consent } from '@/i18n/legal/consent'
+import { privacy } from '@/i18n/legal/privacy'
 
 export default function PrivacyPage() {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
+  const copy = privacy[locale]
+  const policy = consent[locale]
   return (
     <LegalPage title={t('legal.privacy')}>
-      <p>4CHGM — Managing Change (&quot;4CHGM&quot;, &quot;we&quot;, &quot;us&quot;) is committed to protecting your personal data in accordance with GDPR and applicable privacy regulations.</p>
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">Data we collect</h2>
-      <p>Account information (name, email, company), usage analytics, workspace configuration, and AI interaction logs necessary to deliver enterprise intelligence services.</p>
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">How we use data</h2>
-      <p>To provide the platform, personalize dashboards, power the AI copilot, generate insights, and improve product quality. We do not sell personal data.</p>
+      <p>{copy.introduction}</p>
+      <h2>{copy.collection}</h2>
+      <p>{copy.collectionDetails}</p>
+      <h2>{copy.use}</h2>
+      <p>{copy.useDetails}</p>
 
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">{DATA_POLICY_SUMMARY.title}</h2>
-      <p>Les réponses IA sont adaptées aux données que vous fournissez (organisation, initiatives, documents). Le consentement est requis avant tout upload ou analyse IA.</p>
-      <h3 className="text-sm font-semibold text-[var(--text-primary)]">Finalités</h3>
+      <h2>{policy.policyTitle}</h2>
+      <p>{copy.aiDetails}</p>
+      <h3 className="text-sm font-semibold text-[var(--text-primary)]">{copy.purposes}</h3>
       <ul className="list-disc space-y-1 pl-5">
-        {DATA_POLICY_SUMMARY.purposes.map((p) => (
+        {policy.purposes.map((p) => (
           <li key={p}>{p}</li>
         ))}
       </ul>
-      <h3 className="mt-3 text-sm font-semibold text-[var(--text-primary)]">Données traitées</h3>
+      <h3 className="mt-3 text-sm font-semibold text-[var(--text-primary)]">{copy.processed}</h3>
       <ul className="list-disc space-y-1 pl-5">
-        {DATA_POLICY_SUMMARY.dataProcessed.map((d) => (
+        {copy.dataProcessed.map((d) => (
           <li key={d}>{d}</li>
         ))}
       </ul>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">{DATA_POLICY_SUMMARY.retention}</p>
-      <p className="text-sm text-[var(--text-secondary)]">Tiers : {DATA_POLICY_SUMMARY.thirdParties.join(' · ')}</p>
+      <p className="mt-2 text-sm text-[var(--text-secondary)]">{copy.retention}</p>
+      <p className="text-sm text-[var(--text-secondary)]">{copy.thirdParties}</p>
 
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">Your rights</h2>
-      <p>You may request access, correction, export, or deletion of your data. Contact your workspace administrator to make a request.</p>
+      <h2>{copy.rights}</h2>
+      <p>{copy.rightsDetails}</p>
       <ul className="list-disc space-y-1 pl-5">
-        {DATA_POLICY_SUMMARY.rights.map((r) => (
+        {copy.actions.map((r) => (
           <li key={r}>{r}</li>
         ))}
       </ul>
-      <h2 className="text-base font-semibold text-[var(--text-primary)]">Security</h2>
-      <p>In connected workspaces the browser uses HttpOnly session cookies. Workspace owners manage member permissions and can review the activity log.</p>
+      <h2>{copy.security}</h2>
+      <p>{copy.securityDetails}</p>
     </LegalPage>
   )
 }

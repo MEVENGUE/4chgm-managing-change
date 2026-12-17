@@ -197,7 +197,7 @@ function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
   api: boolean
   canEdit: boolean
 }) {
-  const { locale } = useTranslation()
+  const { copy } = useTranslation()
   const [initiatives, setInitiatives] = useState<Initiative[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -233,10 +233,9 @@ function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
   }, [api, reload, storageKey])
 
   const ready = !!storageKey && !failed && !loading
-  const fr = locale === 'fr'
   const error = !failed ? null : api
-    ? (fr ? 'Le portefeuille est indisponible. Vérifiez votre connexion et réessayez.' : 'The portfolio is unavailable. Check your connection and try again.')
-    : (fr ? 'Impossible de lire les projets de ce navigateur. Les données existantes sont conservées.' : 'Cannot read projects from this browser. Your saved data was left unchanged.')
+    ? copy('Le portefeuille est indisponible. Vérifiez votre connexion et réessayez.')
+    : copy('Impossible de lire les projets de ce navigateur. Les données existantes sont conservées.')
 
   const mutate = useCallback(async (change: Mutation) => {
     if (!canEdit) throw Object.assign(new Error('Read only'), { status: 403 })
@@ -269,13 +268,24 @@ function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
     }
   }, [api, ready, canEdit, initiatives, storageKey, workspaceId])
 
+  // Translate only the original demo fields. Edited and remote data keep their exact values.
+  const visible = useMemo(() => api ? initiatives : initiatives.map(item => {
+    const example = SEED.find(row => row.id === item.id)
+    if (!example) return item
+    return {
+      ...item,
+      name: item.name === example.name ? copy(example.name) : item.name,
+      description: item.description === example.description ? copy(example.description) : item.description,
+    }
+  }), [api, initiatives, copy])
+
   const value = useMemo<ProjectsContextValue>(() => ({
-    ready, loading, saving, error, mode: api ? 'api' : 'demo', canEdit, reload, initiatives,
+    ready, loading, saving, error, mode: api ? 'api' : 'demo', canEdit, reload, initiatives: visible,
     addInitiative: (data) => mutate({ kind: 'create', data }),
     updateInitiative: (id, patch) => mutate({ kind: 'update', id, patch }),
     removeInitiative: (id, version) => mutate({ kind: 'delete', id, version }),
-    getById: (id) => initiatives.find((p) => p.id === id),
-  }), [ready, loading, saving, error, api, canEdit, reload, initiatives, mutate])
+    getById: (id) => visible.find((p) => p.id === id),
+  }), [ready, loading, saving, error, api, canEdit, reload, visible, mutate])
 
   return <ProjectsContext.Provider value={value}>{children}</ProjectsContext.Provider>
 }

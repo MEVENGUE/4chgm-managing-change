@@ -54,36 +54,36 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
       <div className="ip-dialog-head">
         <StatusBadge status={initiative.status} />
         <span className="ip-phase">{phaseLabel(initiative.phase)}</span>
-        <button onClick={onClose} disabled={saving} aria-label={t('Fermer', 'Close')} className="ip-close">
+        <button onClick={onClose} disabled={saving} aria-label={t('Fermer')} className="ip-close">
           <X className="h-4 w-4 text-[var(--text-muted)]" />
         </button>
       </div>
 
       <div className="ip-dialog-body">
         <h2 className="break-words text-xl font-semibold text-[var(--text-primary)]">{initiative.name}</h2>
-        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-secondary)]">{initiative.description || t('Aucune description.', 'No description.')}</p>
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-secondary)]">{initiative.description || t('Aucune description.')}</p>
 
         <div className="mt-4 flex flex-wrap gap-3 break-words text-xs text-[var(--text-secondary)]">
-          <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><User className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" /> {initiative.owner || t('Non attribuée', 'Unassigned')}</span>
+          <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><User className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" /> {initiative.owner || t('Non attribuée')}</span>
           <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" /> {date(initiative.startDate)} → {date(initiative.dueDate)}</span>
         </div>
 
         <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-subtle)] p-4">
-          <ScoreRing value={healthScore(initiative)} label={t('Santé', 'Health')} color="var(--primary)" />
-          <ScoreRing value={initiative.riskScore} label={t('Risque', 'Risk')} color="var(--danger)" />
-          <ScoreRing value={initiative.impactScore} label="Impact" color="var(--success)" />
+          <ScoreRing value={healthScore(initiative)} label={t('Santé')} color="var(--primary)" />
+          <ScoreRing value={initiative.riskScore} label={t('Risque')} color="var(--danger)" />
+          <ScoreRing value={initiative.impactScore} label={t('Impact')} color="var(--success)" />
         </div>
 
         <div className="mt-4 space-y-3 rounded-xl border border-[var(--border-subtle)] p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">{t('Avancement', 'Progress')}</span>
+            <span className="text-[var(--text-muted)]">{t('Avancement')}</span>
             <span className="font-semibold text-[var(--text-primary)]">{initiative.progress}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
             <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${initiative.progress}%` }} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-            <span className="text-[var(--text-muted)]">Budget</span>
+            <span className="text-[var(--text-muted)]">{t('Budget')}</span>
             <span className="font-semibold" style={{ color: overBudget ? 'var(--danger)' : undefined }}>
                 {money(initiative.budgetSpent)} / {money(initiative.budgetPlanned)}
                 {initiative.budgetPlanned > 0 && ' (' + used + '%)'}
@@ -95,9 +95,9 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
         </div>
 
         <div className="mt-4 rounded-xl border border-[var(--border-subtle)] p-4">
-          <p className="mb-3 text-sm font-semibold">{t('Dépendances', 'Dependencies')}</p>
+          <p className="mb-3 text-sm font-semibold">{t('Dépendances')}</p>
           {initiative.dependencies.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">{t('Aucune dépendance.', 'No dependencies.')}</p>
+            <p className="text-xs text-[var(--text-muted)]">{t('Aucune dépendance.')}</p>
           ) : (
             <div className="space-y-2">
               {initiative.dependencies.map((depId) => {
@@ -105,7 +105,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
                 return (
                   <button key={depId} disabled={!dep} className="ip-dependency" onClick={() => onSelect(depId)}>
                     <Link2 aria-hidden className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
-                    <span>{dep?.name ?? t('Projet indisponible', 'Project unavailable')}</span>
+                    <span>{dep?.name ?? t('Projet indisponible')}</span>
                     {dep && <span className="ml-auto"><StatusBadge status={dep.status} /></span>}
                     {dep && <ChevronRight className="shrink-0" size={14} aria-hidden />}
                   </button>
@@ -129,31 +129,31 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
           {confirm ? (
             <div className="space-y-3">
               <p role="alert" className="break-words text-sm font-medium">
-                {t('Supprimer définitivement', 'Permanently delete')} « {confirm.name} » ?
+                {t('Supprimer définitivement « {name} » ?', { name: confirm.name })}
               </p>
               {dependents.length > 0 && (
                 <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {t('Les liens de dépendance seront retirés des initiatives suivantes.', 'Dependency links will be removed from the following initiatives.')}
+                  {t('Les liens de dépendance seront retirés des initiatives suivantes.')}
                   {' '}{dependents.map((i) => i.name).join(', ')}
                 </p>
               )}
               {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
               <div className="flex flex-wrap justify-between gap-2 text-sm">
                 <button autoFocus disabled={saving} className="ip-btn" onClick={() => { setConfirm(null); setError('') }}>
-                  {t('Annuler', 'Cancel')}
+                  {t('Annuler')}
                 </button>
                 <button disabled={saving} className="ip-btn ip-delete" onClick={remove}>
-                  {saving ? t('Suppression…', 'Deleting…') : t('Confirmer la suppression', 'Confirm deletion')}
+                  {saving ? t('Suppression…') : t('Confirmer la suppression')}
                 </button>
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap justify-between gap-2 text-sm">
               <button onClick={onEdit} className="ip-btn ip-primary">
-                <Pencil className="h-4 w-4" /> {t('Modifier', 'Edit')}
+                <Pencil className="h-4 w-4" /> {t('Modifier')}
               </button>
               <button onClick={() => setConfirm(initiative)} className="ip-btn ip-danger">
-                <Trash2 className="h-4 w-4" /> {t('Supprimer', 'Delete')}
+                <Trash2 className="h-4 w-4" /> {t('Supprimer')}
               </button>
             </div>
           )}

@@ -1,0 +1,1562 @@
+{
+  "mots)": {
+    "fr": "mots)",
+    "en": "words)",
+    "de": "Wörter)",
+    "zh": "个词)",
+    "ja": "語)",
+    "ru": "слов)"
+  },
+  "Retirer": {
+    "fr": "Retirer",
+    "en": "Remove",
+    "de": "Entfernen",
+    "zh": "移除",
+    "ja": "削除",
+    "ru": "Убрать"
+  },
+  "Sources": {
+    "fr": "Sources",
+    "en": "Sources",
+    "de": "Quellen",
+    "zh": "来源",
+    "ja": "出典",
+    "ru": "Источники"
+  },
+  "Votre compte est en lecture seule.": {
+    "fr": "Votre compte est en lecture seule.",
+    "en": "Your account has read-only access.",
+    "de": "Ihr Konto hat nur Leserechte.",
+    "zh": "您的账号只有查看权限。",
+    "ja": "お使いのアカウントは閲覧専用です。",
+    "ru": "У вашего аккаунта есть доступ только для чтения."
+  },
+  "Confirmez le traitement des données avant de continuer.": {
+    "fr": "Confirmez le traitement des données avant de continuer.",
+    "en": "Confirm data processing before continuing.",
+    "de": "Bestätigen Sie die Datenverarbeitung, bevor Sie fortfahren.",
+    "zh": "请先确认同意处理数据，再继续。",
+    "ja": "続行する前にデータ処理に同意してください。",
+    "ru": "Прежде чем продолжить, подтвердите согласие на обработку данных."
+  },
+  "Acceptez la politique de traitement des données IA.": {
+    "fr": "Acceptez la politique de traitement des données IA.",
+    "en": "Accept the AI data processing policy.",
+    "de": "Stimmen Sie der Richtlinie zur Datenverarbeitung durch KI zu.",
+    "zh": "请接受 AI 数据处理政策。",
+    "ja": "AI によるデータ処理ポリシーに同意してください。",
+    "ru": "Примите политику обработки данных с помощью ИИ."
+  },
+  "L’import a échoué. Vérifiez le format et vos droits.": {
+    "fr": "L’import a échoué. Vérifiez le format et vos droits.",
+    "en": "Import failed. Check the file format and your permissions.",
+    "de": "Import fehlgeschlagen. Prüfen Sie das Dateiformat und Ihre Berechtigungen.",
+    "zh": "导入失败，请检查文件格式和您的权限。",
+    "ja": "インポートに失敗しました。ファイル形式と権限を確認してください。",
+    "ru": "Не удалось импортировать файл. Проверьте формат и права доступа."
+  },
+  "Le traitement du document a échoué. Consultez les traitements.": {
+    "fr": "Le traitement du document a échoué. Consultez les traitements.",
+    "en": "Document processing failed. Check the processing jobs.",
+    "de": "Dokumentverarbeitung fehlgeschlagen. Prüfen Sie die Verarbeitungsaufträge.",
+    "zh": "文档处理失败，请查看处理任务。",
+    "ja": "文書の処理に失敗しました。処理ジョブを確認してください。",
+    "ru": "Не удалось обработать документ. Проверьте задания обработки."
+  },
+  "Indexation en cours. Consultez la base de connaissances après traitement.": {
+    "fr": "Indexation en cours. Consultez la base de connaissances après traitement.",
+    "en": "Indexing in progress. Check the knowledge base when processing is complete.",
+    "de": "Indexierung läuft. Prüfen Sie nach Abschluss der Verarbeitung die Wissensdatenbank.",
+    "zh": "正在编制索引。处理完成后，请查看知识库。",
+    "ja": "インデックスを作成しています。処理が完了したらナレッジベースを確認してください。",
+    "ru": "Идёт индексация. Проверьте базу знаний после завершения обработки."
+  },
+  "Format non supporté en local. Connectez l'API pour PDF/DOCX.": {
+    "fr": "Format non supporté en local. Connectez l'API pour PDF/DOCX.",
+    "en": "This format is unavailable locally. Connect to the API for PDF and DOCX files.",
+    "de": "Dieses Format wird lokal nicht unterstützt. Verbinden Sie die API für PDF- und DOCX-Dateien.",
+    "zh": "本地不支持此格式。请连接 API 以导入 PDF 或 DOCX 文件。",
+    "ja": "この形式はローカルではサポートされていません。PDF や DOCX には API 接続が必要です。",
+    "ru": "Этот формат не поддерживается локально. Для PDF и DOCX подключите API."
+  },
+  "Import impossible": {
+    "fr": "Import impossible",
+    "en": "Import failed",
+    "de": "Import fehlgeschlagen",
+    "zh": "导入失败",
+    "ja": "インポートできませんでした",
+    "ru": "Не удалось импортировать"
+  },
+  "Résume ce document": {
+    "fr": "Résume ce document",
+    "en": "Summarize this document",
+    "de": "Fasse dieses Dokument zusammen",
+    "zh": "总结这份文档",
+    "ja": "この文書を要約してください",
+    "ru": "Составь краткое содержание документа"
+  },
+  "Quels sont les risques ?": {
+    "fr": "Quels sont les risques ?",
+    "en": "What are the risks?",
+    "de": "Welche Risiken bestehen?",
+    "zh": "有哪些风险？",
+    "ja": "どのようなリスクがありますか？",
+    "ru": "Какие есть риски?"
+  },
+  "Propose un plan d'action": {
+    "fr": "Propose un plan d'action",
+    "en": "Suggest an action plan",
+    "de": "Schlage einen Aktionsplan vor",
+    "zh": "提出行动计划",
+    "ja": "行動計画を提案してください",
+    "ru": "Предложи план действий"
+  },
+  "Documents actifs dans le chat": {
+    "fr": "Documents actifs dans le chat",
+    "en": "Documents in use in this chat",
+    "de": "In diesem Chat verwendete Dokumente",
+    "zh": "当前对话中使用的文档",
+    "ja": "このチャットで使用中の文書",
+    "ru": "Документы, используемые в чате"
+  },
+  "Tout retirer": {
+    "fr": "Tout retirer",
+    "en": "Remove all",
+    "de": "Alle entfernen",
+    "zh": "全部移除",
+    "ja": "すべて削除",
+    "ru": "Убрать все"
+  },
+  "Joindre un fichier": {
+    "fr": "Joindre un fichier",
+    "en": "Attach a file",
+    "de": "Datei anhängen",
+    "zh": "附加文件",
+    "ja": "ファイルを添付",
+    "ru": "Прикрепить файл"
+  },
+  "Question au copilote": {
+    "fr": "Question au copilote",
+    "en": "Question for the copilot",
+    "de": "Frage an den Copiloten",
+    "zh": "向智能助手提问",
+    "ja": "コパイロットへの質問",
+    "ru": "Вопрос помощнику"
+  },
+  "Posez une question sur le document…": {
+    "fr": "Posez une question sur le document…",
+    "en": "Ask a question about the document…",
+    "de": "Stellen Sie eine Frage zum Dokument…",
+    "zh": "就此文档提问…",
+    "ja": "文書について質問する…",
+    "ru": "Задайте вопрос о документе…"
+  },
+  "Posez une question au copilote…": {
+    "fr": "Posez une question au copilote…",
+    "en": "Ask the copilot a question…",
+    "de": "Stellen Sie dem Copiloten eine Frage…",
+    "zh": "向智能助手提问…",
+    "ja": "コパイロットに質問する…",
+    "ru": "Задайте вопрос помощнику…"
+  },
+  "Envoyer": {
+    "fr": "Envoyer",
+    "en": "Send",
+    "de": "Senden",
+    "zh": "发送",
+    "ja": "送信",
+    "ru": "Отправить"
+  },
+  "Votre accès est en lecture seule.": {
+    "fr": "Votre accès est en lecture seule.",
+    "en": "You have read-only access.",
+    "de": "Sie haben nur Leserechte.",
+    "zh": "您只有查看权限。",
+    "ja": "閲覧権限のみ付与されています。",
+    "ru": "У вас есть доступ только для чтения."
+  },
+  "AI generated": {
+    "fr": "Généré par IA",
+    "en": "AI-generated",
+    "de": "KI-generiert",
+    "zh": "由 AI 生成",
+    "ja": "AI が生成",
+    "ru": "Создано ИИ"
+  },
+  "Highlights": {
+    "fr": "Points clés",
+    "en": "Key points",
+    "de": "Kernaussagen",
+    "zh": "要点",
+    "ja": "要点",
+    "ru": "Главное"
+  },
+  "Risks": {
+    "fr": "Risques",
+    "en": "Risks",
+    "de": "Risiken",
+    "zh": "风险",
+    "ja": "リスク",
+    "ru": "Риски"
+  },
+  "Sources disponibles": {
+    "fr": "Sources disponibles",
+    "en": "Available sources",
+    "de": "Verfügbare Quellen",
+    "zh": "可用来源",
+    "ja": "利用可能な出典",
+    "ru": "Доступные источники"
+  },
+  "Aucune source à afficher.": {
+    "fr": "Aucune source à afficher.",
+    "en": "No sources to display.",
+    "de": "Keine Quellen vorhanden.",
+    "zh": "暂无可显示的来源。",
+    "ja": "表示する出典はありません。",
+    "ru": "Нет источников для отображения."
+  },
+  "Indexé": {
+    "fr": "Indexé",
+    "en": "Indexed",
+    "de": "Indexiert",
+    "zh": "已编入索引",
+    "ja": "インデックス作成済み",
+    "ru": "Проиндексировано"
+  },
+  "Local": {
+    "fr": "Local",
+    "en": "Local",
+    "de": "Lokal",
+    "zh": "本地",
+    "ja": "ローカル",
+    "ru": "Локально"
+  },
+  "Exemple": {
+    "fr": "Exemple",
+    "en": "Example",
+    "de": "Beispiel",
+    "zh": "示例",
+    "ja": "例",
+    "ru": "Пример"
+  },
+  "Questions à poser": {
+    "fr": "Questions à poser",
+    "en": "Suggested questions",
+    "de": "Vorgeschlagene Fragen",
+    "zh": "推荐问题",
+    "ja": "質問の例",
+    "ru": "Примеры вопросов"
+  },
+  "Nouvelle discussion": {
+    "fr": "Nouvelle discussion",
+    "en": "New chat",
+    "de": "Neuer Chat",
+    "zh": "新建对话",
+    "ja": "新しいチャット",
+    "ru": "Новый чат"
+  },
+  "Historique": {
+    "fr": "Historique",
+    "en": "History",
+    "de": "Verlauf",
+    "zh": "历史记录",
+    "ja": "履歴",
+    "ru": "История"
+  },
+  "Supprimer la conversation": {
+    "fr": "Supprimer la conversation",
+    "en": "Delete conversation",
+    "de": "Unterhaltung löschen",
+    "zh": "删除对话",
+    "ja": "会話を削除",
+    "ru": "Удалить диалог"
+  },
+  "Invalid diagram syntax": {
+    "fr": "Syntaxe du diagramme incorrecte",
+    "en": "Invalid diagram syntax",
+    "de": "Ungültige Diagrammsyntax",
+    "zh": "图表语法无效",
+    "ja": "図の構文に誤りがあります",
+    "ru": "Ошибка синтаксиса диаграммы"
+  },
+  "Confirmez le traitement des données avant de générer un diagramme.": {
+    "fr": "Confirmez le traitement des données avant de générer un diagramme.",
+    "en": "Confirm data processing before generating a diagram.",
+    "de": "Bestätigen Sie die Datenverarbeitung, bevor Sie ein Diagramm erstellen.",
+    "zh": "请先确认同意处理数据，再生成图表。",
+    "ja": "図を生成する前にデータ処理に同意してください。",
+    "ru": "Перед созданием диаграммы подтвердите согласие на обработку данных."
+  },
+  "Service IA non configuré. Vous pouvez utiliser les modèles locaux.": {
+    "fr": "Service IA non configuré. Vous pouvez utiliser les modèles locaux.",
+    "en": "The AI service is not configured. You can use local templates.",
+    "de": "Der KI-Dienst ist nicht eingerichtet. Sie können lokale Vorlagen verwenden.",
+    "zh": "尚未配置 AI 服务。您可以使用本地模板。",
+    "ja": "AI サービスが設定されていません。ローカルのテンプレートを使用できます。",
+    "ru": "Сервис ИИ не настроен. Можно использовать локальные шаблоны."
+  },
+  "Génération impossible.": {
+    "fr": "Génération impossible.",
+    "en": "Could not generate the diagram.",
+    "de": "Das Diagramm konnte nicht erstellt werden.",
+    "zh": "无法生成图表。",
+    "ja": "図を生成できませんでした。",
+    "ru": "Не удалось создать диаграмму."
+  },
+  "Generate": {
+    "fr": "Générer",
+    "en": "Generate",
+    "de": "Erstellen",
+    "zh": "生成",
+    "ja": "生成",
+    "ru": "Создать"
+  },
+  "From initiatives": {
+    "fr": "À partir des initiatives",
+    "en": "From initiatives",
+    "de": "Aus Initiativen",
+    "zh": "从举措生成",
+    "ja": "施策から作成",
+    "ru": "На основе инициатив"
+  },
+  "Explain": {
+    "fr": "Expliquer",
+    "en": "Explain",
+    "de": "Erklären",
+    "zh": "解释",
+    "ja": "説明",
+    "ru": "Объяснить"
+  },
+  "Plein écran": {
+    "fr": "Plein écran",
+    "en": "Full screen",
+    "de": "Vollbild",
+    "zh": "全屏",
+    "ja": "全画面表示",
+    "ru": "На весь экран"
+  },
+  "Discussion": {
+    "fr": "Discussion",
+    "en": "Chat",
+    "de": "Chat",
+    "zh": "对话",
+    "ja": "チャット",
+    "ru": "Чат"
+  },
+  "Copilote IA": {
+    "fr": "Copilote IA",
+    "en": "AI Copilot",
+    "de": "KI-Copilot",
+    "zh": "AI 助手",
+    "ja": "AI コパイロット",
+    "ru": "ИИ-помощник"
+  },
+  "Retrouvez vos échanges et consultez les sources utilisées pour préparer vos décisions.": {
+    "fr": "Retrouvez vos échanges et consultez les sources utilisées pour préparer vos décisions.",
+    "en": "Review your conversations and the sources used to inform your decisions.",
+    "de": "Sehen Sie Ihre Gespräche und die Quellen für Ihre Entscheidungen ein.",
+    "zh": "回顾对话并查看为您提供决策依据的来源。",
+    "ja": "過去の会話や意思決定の参考にした出典を確認できます。",
+    "ru": "Просмотрите свои диалоги и источники, которые помогут принять решение."
+  },
+  "Quelles décisions les documents mentionnent-ils ? Cite les sources disponibles.": {
+    "fr": "Quelles décisions les documents mentionnent-ils ? Cite les sources disponibles.",
+    "en": "What decisions do the documents mention? Cite the available sources.",
+    "de": "Welche Entscheidungen werden in den Dokumenten erwähnt? Nenne die verfügbaren Quellen.",
+    "zh": "文档中提到了哪些决策？请引用可用来源。",
+    "ja": "文書にはどのような決定事項が記載されていますか？利用可能な出典を示してください。",
+    "ru": "Какие решения упоминаются в документах? Укажи доступные источники."
+  },
+  "Quels risques sont documentés et lesquels restent à confirmer ?": {
+    "fr": "Quels risques sont documentés et lesquels restent à confirmer ?",
+    "en": "Which risks are documented and which still need confirmation?",
+    "de": "Welche Risiken sind dokumentiert und welche müssen noch bestätigt werden?",
+    "zh": "哪些风险已有记录，哪些仍需确认？",
+    "ja": "文書に記載されたリスクと、まだ確認が必要なリスクを教えてください。",
+    "ru": "Какие риски зафиксированы в документах, а какие ещё предстоит подтвердить?"
+  },
+  "Quelles actions ont un responsable et une échéance explicites ?": {
+    "fr": "Quelles actions ont un responsable et une échéance explicites ?",
+    "en": "Which actions have an explicitly named owner and deadline?",
+    "de": "Für welche Maßnahmen sind Verantwortliche und Fristen ausdrücklich angegeben?",
+    "zh": "哪些行动明确指定了负责人和截止日期？",
+    "ja": "担当者と期限が明記されている対策はどれですか？",
+    "ru": "Для каких действий явно указаны ответственные и сроки?"
+  },
+  "Historique indisponible. Rechargez la page pour réessayer.": {
+    "fr": "Historique indisponible. Rechargez la page pour réessayer.",
+    "en": "History is unavailable. Reload the page to try again.",
+    "de": "Der Verlauf ist nicht verfügbar. Laden Sie die Seite neu.",
+    "zh": "无法访问历史记录，请重新加载页面后重试。",
+    "ja": "履歴を表示できません。ページを再読み込みしてください。",
+    "ru": "История недоступна. Обновите страницу, чтобы повторить попытку."
+  },
+  "Confirmez le traitement des données avant d’utiliser le copilote.": {
+    "fr": "Confirmez le traitement des données avant d’utiliser le copilote.",
+    "en": "Confirm data processing before using the copilot.",
+    "de": "Bestätigen Sie die Datenverarbeitung, bevor Sie den Copiloten verwenden.",
+    "zh": "请先确认同意处理数据，再使用智能助手。",
+    "ja": "コパイロットを使用する前にデータ処理に同意してください。",
+    "ru": "Прежде чем использовать помощника, подтвердите согласие на обработку данных."
+  },
+  "Aucune réponse du copilote. Réessayez dans quelques instants.": {
+    "fr": "Aucune réponse du copilote. Réessayez dans quelques instants.",
+    "en": "No response from the copilot. Try again in a moment.",
+    "de": "Der Copilot antwortet nicht. Versuchen Sie es gleich noch einmal.",
+    "zh": "智能助手未响应，请稍后重试。",
+    "ja": "コパイロットから応答がありません。しばらくしてからお試しください。",
+    "ru": "Помощник не ответил. Повторите попытку чуть позже."
+  },
+  "Réponse de démonstration · IA non configurée": {
+    "fr": "Réponse de démonstration · IA non configurée",
+    "en": "Demo response · AI is not configured",
+    "de": "Demoantwort · KI nicht eingerichtet",
+    "zh": "演示回复 · 尚未配置 AI",
+    "ja": "デモの回答 · AI 未設定",
+    "ru": "Демонстрационный ответ · ИИ не настроен"
+  },
+  "Le copilote est indisponible.": {
+    "fr": "Le copilote est indisponible.",
+    "en": "The copilot is unavailable.",
+    "de": "Der Copilot ist nicht verfügbar.",
+    "zh": "智能助手暂时不可用。",
+    "ja": "コパイロットを利用できません。",
+    "ru": "Помощник недоступен."
+  },
+  "Confirmez le traitement des documents avant de continuer.": {
+    "fr": "Confirmez le traitement des documents avant de continuer.",
+    "en": "Confirm document processing before continuing.",
+    "de": "Bestätigen Sie die Dokumentverarbeitung, bevor Sie fortfahren.",
+    "zh": "请先确认同意处理文档，再继续。",
+    "ja": "続行する前に文書の処理に同意してください。",
+    "ru": "Прежде чем продолжить, подтвердите согласие на обработку документов."
+  },
+  "Analyse le(s) document(s) joint(s) : {documents}": {
+    "fr": "Analyse les documents joints ({documents}).",
+    "en": "Analyze the attached files ({documents}).",
+    "de": "Analysiere die angehängten Dokumente ({documents}).",
+    "zh": "请分析所附文档（{documents}）。",
+    "ja": "添付文書（{documents}）を分析してください。",
+    "ru": "Проанализируй вложенные документы ({documents})."
+  },
+  "Analyse les documents joints. Résume les points clés, les risques et propose des actions.": {
+    "fr": "Analyse les documents joints. Résume les points clés, les risques et propose des actions.",
+    "en": "Analyze the attached documents. Summarize the key points and risks, then suggest actions.",
+    "de": "Analysiere die angehängten Dokumente. Fasse die wichtigsten Punkte und Risiken zusammen und schlage Maßnahmen vor.",
+    "zh": "请分析所附文档，概括要点和风险，并提出行动建议。",
+    "ja": "添付文書を分析し、要点とリスクをまとめて対応策を提案してください。",
+    "ru": "Проанализируй вложенные документы. Кратко изложи основные положения и риски, предложи меры."
+  },
+  "Document": {
+    "fr": "Document",
+    "en": "Document",
+    "de": "Dokument",
+    "zh": "文档",
+    "ja": "文書",
+    "ru": "Документ"
+  },
+  "Résume ce document et identifie les risques et actions prioritaires.": {
+    "fr": "Résume ce document et identifie les risques et actions prioritaires.",
+    "en": "Summarize this document and identify the key risks and priority actions.",
+    "de": "Fasse dieses Dokument zusammen und nenne die wichtigsten Risiken und vorrangigen Maßnahmen.",
+    "zh": "请总结这份文档，并指出主要风险和优先行动。",
+    "ja": "この文書を要約し、主なリスクと優先すべき対応を示してください。",
+    "ru": "Кратко изложи содержание документа, выдели основные риски и первоочередные действия."
+  },
+  "Supprimer cette conversation et ses messages ?": {
+    "fr": "Supprimer cette conversation et ses messages ?",
+    "en": "Delete this conversation and all its messages?",
+    "de": "Diese Unterhaltung und alle Nachrichten darin löschen?",
+    "zh": "要删除此对话及其所有消息吗？",
+    "ja": "この会話とすべてのメッセージを削除しますか？",
+    "ru": "Удалить этот диалог и все его сообщения?"
+  },
+  "La suppression de la conversation a échoué.": {
+    "fr": "La suppression de la conversation a échoué.",
+    "en": "Could not delete the conversation.",
+    "de": "Die Unterhaltung konnte nicht gelöscht werden.",
+    "zh": "无法删除对话。",
+    "ja": "会話を削除できませんでした。",
+    "ru": "Не удалось удалить диалог."
+  },
+  "Bonjour — je suis votre copilot 4CHGM. Importez un document (📎), posez vos questions en continu : résumé, risques, plan d'action… Le document reste actif dans la conversation.": {
+    "fr": "Bonjour, je suis votre copilote 4CHGM. Joignez un document (📎) pour en demander un résumé, repérer les risques ou préparer un plan d’action. Vous pourrez continuer à poser des questions sur ce document dans la conversation.",
+    "en": "Hello, I’m your 4CHGM copilot. Attach a document (📎) to get a summary, identify risks or plan next steps. The document stays in this chat so you can ask follow-up questions.",
+    "de": "Hallo, ich bin Ihr 4CHGM-Copilot. Hängen Sie ein Dokument an (📎), um es zusammenzufassen, Risiken zu erkennen oder Maßnahmen zu planen. Das Dokument bleibt im Chat für weitere Fragen verfügbar.",
+    "zh": "您好，我是您的 4CHGM 智能助手。请添加文档附件（📎），我可以为您总结内容、识别风险或制定行动计划。文档会保留在本次对话中，方便您继续提问。",
+    "ja": "こんにちは。4CHGM のコパイロットです。文書を添付すると（📎）、要約やリスクの洗い出し、行動計画の作成を依頼できます。文書はこの会話に残るので、続けて質問できます。",
+    "ru": "Здравствуйте! Я ваш помощник 4CHGM. Прикрепите документ (📎), чтобы получить краткое содержание, выявить риски или составить план действий. Документ останется в чате, и вы сможете задать дополнительные вопросы."
+  },
+  "New conversation": {
+    "fr": "Nouvelle discussion",
+    "en": "New conversation",
+    "de": "Neuer Chat",
+    "zh": "新建对话",
+    "ja": "新しいチャット",
+    "ru": "Новый чат"
+  },
+  "CHAT": {
+    "fr": "DISCUSSION",
+    "en": "CHAT",
+    "de": "CHAT",
+    "zh": "对话",
+    "ja": "チャット",
+    "ru": "ЧАТ"
+  },
+  "DOC": {
+    "fr": "DOC",
+    "en": "DOC",
+    "de": "DOK.",
+    "zh": "份文档",
+    "ja": "件の文書",
+    "ru": "ДОК."
+  },
+  "Mermaid Studio": {
+    "fr": "Studio Mermaid",
+    "en": "Mermaid Studio",
+    "de": "Mermaid-Studio",
+    "zh": "Mermaid 工作室",
+    "ja": "Mermaid スタジオ",
+    "ru": "Студия Mermaid"
+  },
+  "Generate AWS migration architecture": {
+    "fr": "Générer une architecture de migration vers AWS",
+    "en": "Generate an AWS migration architecture",
+    "de": "Architektur für die AWS-Migration erstellen",
+    "zh": "生成 AWS 迁移架构",
+    "ja": "AWS 移行用のアーキテクチャを生成",
+    "ru": "Создать архитектуру миграции в AWS"
+  },
+  "Generate a Scrum workflow": {
+    "fr": "Générer un flux de travail Scrum",
+    "en": "Generate a Scrum workflow",
+    "de": "Scrum-Workflow erstellen",
+    "zh": "生成 Scrum 工作流",
+    "ja": "スクラムのワークフローを生成",
+    "ru": "Создать рабочий процесс Scrum"
+  },
+  "Generate a DevOps CI/CD pipeline": {
+    "fr": "Générer un pipeline CI/CD DevOps",
+    "en": "Generate a DevOps CI/CD pipeline",
+    "de": "CI/CD-Pipeline für DevOps erstellen",
+    "zh": "生成 DevOps CI/CD 流水线",
+    "ja": "DevOps の CI/CD パイプラインを生成",
+    "ru": "Создать конвейер CI/CD для DevOps"
+  },
+  "Generate a transformation roadmap": {
+    "fr": "Générer une feuille de route de transformation",
+    "en": "Generate a transformation roadmap",
+    "de": "Roadmap für die Transformation erstellen",
+    "zh": "生成转型路线图",
+    "ja": "変革のロードマップを生成",
+    "ru": "Создать дорожную карту трансформации"
+  },
+  "Generate a dependency map from my initiatives": {
+    "fr": "Cartographier les dépendances entre mes initiatives",
+    "en": "Map dependencies between my initiatives",
+    "de": "Abhängigkeiten zwischen meinen Initiativen darstellen",
+    "zh": "为我的举措生成依赖关系图",
+    "ja": "施策間の依存関係図を生成",
+    "ru": "Построить карту зависимостей между моими инициативами"
+  },
+  "Generate an org chart": {
+    "fr": "Générer un organigramme",
+    "en": "Generate an org chart",
+    "de": "Organigramm erstellen",
+    "zh": "生成组织结构图",
+    "ja": "組織図を生成",
+    "ru": "Создать схему организации"
+  },
+  "Transformation Flow": {
+    "fr": "Processus de transformation",
+    "en": "Transformation flow",
+    "de": "Transformationsprozess",
+    "zh": "转型流程",
+    "ja": "変革の流れ",
+    "ru": "Процесс трансформации"
+  },
+  "Cloud Architecture": {
+    "fr": "Architecture cloud",
+    "en": "Cloud architecture",
+    "de": "Cloud-Architektur",
+    "zh": "云架构",
+    "ja": "クラウドアーキテクチャ",
+    "ru": "Облачная архитектура"
+  },
+  "Scrum Workflow": {
+    "fr": "Flux de travail Scrum",
+    "en": "Scrum workflow",
+    "de": "Scrum-Workflow",
+    "zh": "Scrum 工作流",
+    "ja": "スクラムのワークフロー",
+    "ru": "Рабочий процесс Scrum"
+  },
+  "DevOps Pipeline": {
+    "fr": "Pipeline DevOps",
+    "en": "DevOps pipeline",
+    "de": "DevOps-Pipeline",
+    "zh": "DevOps 流水线",
+    "ja": "DevOps パイプライン",
+    "ru": "Конвейер DevOps"
+  },
+  "Auth Sequence": {
+    "fr": "Séquence d’authentification",
+    "en": "Authentication sequence",
+    "de": "Authentifizierungsablauf",
+    "zh": "身份验证时序",
+    "ja": "認証シーケンス",
+    "ru": "Последовательность аутентификации"
+  },
+  "Initiative Journey": {
+    "fr": "Parcours d’une initiative",
+    "en": "Initiative journey",
+    "de": "Ablauf einer Initiative",
+    "zh": "举措实施历程",
+    "ja": "施策の進め方",
+    "ru": "Этапы инициативы"
+  },
+  "Strategy": {
+    "fr": "Stratégie",
+    "en": "Strategy",
+    "de": "Strategie",
+    "zh": "战略",
+    "ja": "戦略",
+    "ru": "Стратегия"
+  },
+  "Architecture": {
+    "fr": "Architecture",
+    "en": "Architecture",
+    "de": "Architektur",
+    "zh": "架构",
+    "ja": "アーキテクチャ",
+    "ru": "Архитектура"
+  },
+  "Agile": {
+    "fr": "Agilité",
+    "en": "Agile",
+    "de": "Agiles Arbeiten",
+    "zh": "敏捷开发",
+    "ja": "アジャイル",
+    "ru": "Гибкая разработка"
+  },
+  "DevOps": {
+    "fr": "DevOps",
+    "en": "DevOps",
+    "de": "DevOps",
+    "zh": "DevOps",
+    "ja": "DevOps",
+    "ru": "DevOps"
+  },
+  "Describe a diagram — e.g. 'Generate AWS migration architecture'": {
+    "fr": "Décrivez un diagramme, par exemple « Architecture de migration vers AWS »",
+    "en": "Describe a diagram, e.g. “AWS migration architecture”",
+    "de": "Beschreiben Sie ein Diagramm, z. B. „Architektur für die AWS-Migration“",
+    "zh": "描述图表，例如“AWS 迁移架构”",
+    "ja": "図の内容を入力してください（例「AWS 移行アーキテクチャ」）",
+    "ru": "Опишите диаграмму, например «Архитектура миграции в AWS»"
+  },
+  "Dependency map built from {count} live initiatives.": {
+    "fr": "Carte des dépendances créée à partir des initiatives du portefeuille ({count}).",
+    "en": "Dependency map created from your current initiatives ({count}).",
+    "de": "Abhängigkeiten der aktuellen Initiativen dargestellt ({count}).",
+    "zh": "已根据当前 {count} 项举措生成依赖关系图。",
+    "ja": "現在の施策 {count} 件から依存関係図を作成しました。",
+    "ru": "Карта зависимостей построена по текущим инициативам ({count})."
+  },
+  "Roadmap generated from your live portfolio.": {
+    "fr": "Feuille de route générée à partir de votre portefeuille actuel.",
+    "en": "Roadmap generated from your current portfolio.",
+    "de": "Roadmap aus Ihrem aktuellen Portfolio erstellt.",
+    "zh": "已根据当前项目组合生成路线图。",
+    "ja": "現在のポートフォリオからロードマップを生成しました。",
+    "ru": "Дорожная карта создана на основе текущего портфеля."
+  },
+  "Transformation flow generated.": {
+    "fr": "Processus de transformation généré.",
+    "en": "Transformation flow generated.",
+    "de": "Transformationsprozess erstellt.",
+    "zh": "已生成转型流程。",
+    "ja": "変革のフローを生成しました。",
+    "ru": "Схема процесса трансформации создана."
+  },
+  "Cloud architecture generated.": {
+    "fr": "Architecture cloud générée.",
+    "en": "Cloud architecture generated.",
+    "de": "Cloud-Architektur erstellt.",
+    "zh": "已生成云架构。",
+    "ja": "クラウドアーキテクチャを生成しました。",
+    "ru": "Облачная архитектура создана."
+  },
+  "Scrum workflow generated.": {
+    "fr": "Flux de travail Scrum généré.",
+    "en": "Scrum workflow generated.",
+    "de": "Scrum-Workflow erstellt.",
+    "zh": "已生成 Scrum 工作流。",
+    "ja": "スクラムのワークフローを生成しました。",
+    "ru": "Схема рабочего процесса Scrum создана."
+  },
+  "DevOps pipeline generated.": {
+    "fr": "Pipeline DevOps généré.",
+    "en": "DevOps pipeline generated.",
+    "de": "DevOps-Pipeline erstellt.",
+    "zh": "已生成 DevOps 流水线。",
+    "ja": "DevOps パイプラインを生成しました。",
+    "ru": "Конвейер DevOps создан."
+  },
+  "Sequence diagram generated.": {
+    "fr": "Diagramme de séquence généré.",
+    "en": "Sequence diagram generated.",
+    "de": "Sequenzdiagramm erstellt.",
+    "zh": "已生成时序图。",
+    "ja": "シーケンス図を生成しました。",
+    "ru": "Диаграмма последовательности создана."
+  },
+  "Org chart generated.": {
+    "fr": "Organigramme généré.",
+    "en": "Org chart generated.",
+    "de": "Organigramm erstellt.",
+    "zh": "已生成组织结构图。",
+    "ja": "組織図を生成しました。",
+    "ru": "Схема организации создана."
+  },
+  "Generated a transformation flow. Try mentioning cloud, scrum, devops, roadmap or dependency map.": {
+    "fr": "Processus de transformation généré. Essayez les mots-clés cloud, Scrum, DevOps, roadmap ou dependency map.",
+    "en": "Transformation flow generated. Try mentioning cloud, Scrum, DevOps, roadmap or dependency map.",
+    "de": "Transformationsprozess erstellt. Probieren Sie Stichwörter wie Cloud, Scrum, DevOps, Roadmap oder Dependency Map aus.",
+    "zh": "已生成转型流程。可尝试使用 cloud、Scrum、DevOps、roadmap 或 dependency map 等关键词。",
+    "ja": "変革のフローを生成しました。cloud、Scrum、DevOps、roadmap、dependency map などのキーワードもお試しください。",
+    "ru": "Схема трансформации создана. Попробуйте указать ключевые слова cloud, Scrum, DevOps, roadmap или dependency map."
+  },
+  "Quels projets dépassent leur budget ?": {
+    "fr": "Quels projets dépassent leur budget ?",
+    "en": "Which projects are over budget?",
+    "de": "Welche Projekte überschreiten ihr Budget?",
+    "zh": "哪些项目超出了预算？",
+    "ja": "予算を超過しているプロジェクトはどれですか？",
+    "ru": "Какие проекты вышли за рамки бюджета?"
+  },
+  "Quels sont les risques du portefeuille ?": {
+    "fr": "Quels sont les risques du portefeuille ?",
+    "en": "What are the portfolio risks?",
+    "de": "Welche Risiken bestehen im Portfolio?",
+    "zh": "项目组合面临哪些风险？",
+    "ja": "ポートフォリオにはどのようなリスクがありますか？",
+    "ru": "Какие риски есть в портфеле?"
+  },
+  "Résume les priorités de cette semaine": {
+    "fr": "Résume les priorités de cette semaine",
+    "en": "Summarize this week’s priorities",
+    "de": "Fasse die Prioritäten dieser Woche zusammen",
+    "zh": "总结本周的优先事项",
+    "ja": "今週の優先事項をまとめてください",
+    "ru": "Кратко опиши приоритеты этой недели"
+  },
+  "Propose une feuille de route": {
+    "fr": "Propose une feuille de route",
+    "en": "Suggest a roadmap",
+    "de": "Schlage eine Roadmap vor",
+    "zh": "拟定一份路线图",
+    "ja": "ロードマップを提案してください",
+    "ru": "Предложи дорожную карту"
+  },
+  "sequence diagram": {
+    "fr": "Diagramme de séquence",
+    "en": "Sequence diagram",
+    "de": "Sequenzdiagramm",
+    "zh": "时序图",
+    "ja": "シーケンス図",
+    "ru": "Диаграмма последовательности"
+  },
+  "user journey": {
+    "fr": "Parcours utilisateur",
+    "en": "User journey",
+    "de": "Nutzerreise",
+    "zh": "用户旅程",
+    "ja": "ユーザージャーニー",
+    "ru": "Путь пользователя"
+  },
+  "top-down flowchart": {
+    "fr": "Diagramme de flux vertical",
+    "en": "Top-down flowchart",
+    "de": "Flussdiagramm von oben nach unten",
+    "zh": "自上而下的流程图",
+    "ja": "上から下に進むフローチャート",
+    "ru": "Блок-схема сверху вниз"
+  },
+  "left-right flowchart": {
+    "fr": "Diagramme de flux horizontal",
+    "en": "Left-to-right flowchart",
+    "de": "Flussdiagramm von links nach rechts",
+    "zh": "从左向右的流程图",
+    "ja": "左から右に進むフローチャート",
+    "ru": "Блок-схема слева направо"
+  },
+  "diagram": {
+    "fr": "Diagramme",
+    "en": "Diagram",
+    "de": "Diagramm",
+    "zh": "图表",
+    "ja": "図",
+    "ru": "Диаграмма"
+  },
+  "This is a {type} with roughly {nodes} nodes and {edges} connections.": {
+    "fr": "{type} · Environ {nodes} nœuds et {edges} liens.",
+    "en": "{type} · Approximately {nodes} nodes and {edges} connections.",
+    "de": "{type} · Etwa {nodes} Knoten und {edges} Verbindungen.",
+    "zh": "{type} · 约有 {nodes} 个节点和 {edges} 条连接。",
+    "ja": "{type} · 約 {nodes} 個のノードと {edges} 本の接続があります。",
+    "ru": "{type} · Примерное число узлов — {nodes}, связей — {edges}."
+  },
+  "It is densely connected — consider grouping related nodes into subgraphs for clarity.": {
+    "fr": "Les liens sont nombreux. Regroupez les nœuds liés en sous-graphes pour faciliter la lecture.",
+    "en": "There are many connections. Try grouping related nodes into subgraphs for clarity.",
+    "de": "Es gibt viele Verbindungen. Gruppieren Sie zusammengehörige Knoten in Teilgraphen, um die Lesbarkeit zu verbessern.",
+    "zh": "连接较为密集，建议将相关节点归入子图，便于阅读。",
+    "ja": "接続が多いため、関連するノードをサブグラフにまとめると読みやすくなります。",
+    "ru": "Связей много. Для наглядности объедините связанные узлы в подграфы."
+  },
+  "The structure is clean and readable.": {
+    "fr": "La structure est claire et lisible.",
+    "en": "The structure is clear and easy to read.",
+    "de": "Die Struktur ist übersichtlich und gut lesbar.",
+    "zh": "结构清晰，易于阅读。",
+    "ja": "構成が明確で読みやすい図です。",
+    "ru": "Структура понятна и легко читается."
+  },
+  "AI Copilot": {
+    "fr": "Copilote IA",
+    "en": "AI Copilot",
+    "de": "KI-Copilot",
+    "zh": "AI 助手",
+    "ja": "AI コパイロット",
+    "ru": "ИИ-помощник"
+  },
+  "Dependency map generated from {count} live initiatives.": {
+    "fr": "Carte des dépendances créée à partir des initiatives du portefeuille ({count}).",
+    "en": "Dependency map created from your current initiatives ({count}).",
+    "de": "Abhängigkeiten der aktuellen Initiativen dargestellt ({count}).",
+    "zh": "已根据当前 {count} 项举措生成依赖关系图。",
+    "ja": "現在の施策 {count} 件から依存関係図を作成しました。",
+    "ru": "Карта зависимостей построена по текущим инициативам ({count})."
+  },
+  "Réponse de démonstration · IA non configurée\n\n": {
+    "fr": "Réponse de démonstration · IA non configurée\n\n",
+    "en": "Demo response · AI is not configured\n\n",
+    "de": "Demoantwort · KI nicht eingerichtet\n\n",
+    "zh": "演示回复 · 尚未配置 AI\n\n",
+    "ja": "デモの回答 · AI 未設定\n\n",
+    "ru": "Демонстрационный ответ · ИИ не настроен\n\n"
+  },
+  "Posez des questions libres — l’IA utilise le contenu de ces documents pour chaque réponse.": {
+    "fr": "Posez vos questions. L’IA s’appuie sur ces documents pour chaque réponse.",
+    "en": "Ask any question. The AI uses these documents for every answer.",
+    "de": "Stellen Sie Ihre Fragen. Die KI bezieht diese Dokumente in jede Antwort ein.",
+    "zh": "您可以自由提问。AI 会参考这些文档回答每个问题。",
+    "ja": "自由に質問してください。AI は毎回これらの文書を参照して回答します。",
+    "ru": "Задавайте любые вопросы. ИИ использует эти документы при каждом ответе."
+  },
+  "Cloud Migration Plan — Phase 2": {
+    "fr": "Plan de migration vers le cloud — Phase 2",
+    "en": "Cloud migration plan — Phase 2",
+    "de": "Plan für die Cloud-Migration — Phase 2",
+    "zh": "云迁移计划 — 第二阶段",
+    "ja": "クラウド移行計画 — 第 2 フェーズ",
+    "ru": "План миграции в облако — этап 2"
+  },
+  "Q3 Budget & Forecast": {
+    "fr": "Budget et prévisions du 3ᵉ trimestre",
+    "en": "Q3 budget and forecast",
+    "de": "Budget und Prognose für das 3. Quartal",
+    "zh": "第三季度预算与预测",
+    "ja": "第 3 四半期の予算と予測",
+    "ru": "Бюджет и прогноз на III квартал"
+  },
+  "Sprint 24 Report": {
+    "fr": "Rapport du sprint 24",
+    "en": "Sprint 24 report",
+    "de": "Bericht zu Sprint 24",
+    "zh": "第 24 次冲刺报告",
+    "ja": "スプリント 24 レポート",
+    "ru": "Отчёт по спринту 24"
+  },
+  "Security & Dependency Audit": {
+    "fr": "Audit de sécurité et des dépendances",
+    "en": "Security and dependency audit",
+    "de": "Sicherheits- und Abhängigkeitsprüfung",
+    "zh": "安全与依赖项审计",
+    "ja": "セキュリティと依存関係の監査",
+    "ru": "Аудит безопасности и зависимостей"
+  },
+  "ERP Modernization Charter": {
+    "fr": "Charte de modernisation de l’ERP",
+    "en": "ERP modernization charter",
+    "de": "Projektauftrag zur ERP-Modernisierung",
+    "zh": "ERP 现代化项目章程",
+    "ja": "ERP 刷新プロジェクト憲章",
+    "ru": "Устав проекта модернизации ERP"
+  },
+  "ADKAR Change Model Rollout": {
+    "fr": "Déploiement du modèle de changement ADKAR",
+    "en": "ADKAR change model rollout",
+    "de": "Einführung des ADKAR-Veränderungsmodells",
+    "zh": "推行 ADKAR 变革模型",
+    "ja": "ADKAR 変革モデルの導入",
+    "ru": "Внедрение модели изменений ADKAR"
+  },
+  "Cloud Migration Wave Planning": {
+    "fr": "Planification des vagues de migration vers le cloud",
+    "en": "Cloud migration wave planning",
+    "de": "Planung der Cloud-Migrationswellen",
+    "zh": "分批云迁移规划",
+    "ja": "クラウドへの段階的な移行計画",
+    "ru": "Планирование этапов миграции в облако"
+  },
+  "ERP Cutover Readiness": {
+    "fr": "Préparation de la bascule vers l’ERP",
+    "en": "ERP cutover readiness",
+    "de": "Bereitschaft für die ERP-Umstellung",
+    "zh": "ERP 系统切换准备情况",
+    "ja": "ERP 切り替えの準備状況",
+    "ru": "Готовность к переходу на ERP"
+  },
+  "AI Adoption Playbook": {
+    "fr": "Guide d’adoption de l’IA",
+    "en": "AI adoption playbook",
+    "de": "Leitfaden zur KI-Einführung",
+    "zh": "AI 应用指南",
+    "ja": "AI 導入ガイド",
+    "ru": "Руководство по внедрению ИИ"
+  },
+  "Open Mermaid Studio": {
+    "fr": "Ouvrir le studio Mermaid",
+    "en": "Open Mermaid Studio",
+    "de": "Mermaid-Studio öffnen",
+    "zh": "打开 Mermaid 工作室",
+    "ja": "Mermaid スタジオを開く",
+    "ru": "Открыть студию Mermaid"
+  },
+  "Generate roadmap": {
+    "fr": "Générer une feuille de route",
+    "en": "Generate roadmap",
+    "de": "Roadmap erstellen",
+    "zh": "生成路线图",
+    "ja": "ロードマップを生成",
+    "ru": "Создать дорожную карту"
+  },
+  "Open Roadmap": {
+    "fr": "Ouvrir la feuille de route",
+    "en": "Open roadmap",
+    "de": "Roadmap öffnen",
+    "zh": "打开路线图",
+    "ja": "ロードマップを開く",
+    "ru": "Открыть дорожную карту"
+  },
+  "Generate sprint plan": {
+    "fr": "Générer un plan de sprint",
+    "en": "Generate sprint plan",
+    "de": "Sprintplan erstellen",
+    "zh": "生成冲刺计划",
+    "ja": "スプリント計画を生成",
+    "ru": "Создать план спринта"
+  },
+  "Open Scrum Hub": {
+    "fr": "Ouvrir le hub Scrum",
+    "en": "Open Scrum Hub",
+    "de": "Scrum-Hub öffnen",
+    "zh": "打开 Scrum 中心",
+    "ja": "スクラムハブを開く",
+    "ru": "Открыть центр Scrum"
+  },
+  "Explain the risks": {
+    "fr": "Expliquer les risques",
+    "en": "Explain the risks",
+    "de": "Risiken erklären",
+    "zh": "解释风险",
+    "ja": "リスクを説明",
+    "ru": "Объяснить риски"
+  },
+  "Open Risks & Impact": {
+    "fr": "Ouvrir Risques et impact",
+    "en": "Open risks and impact",
+    "de": "Risiken und Auswirkungen öffnen",
+    "zh": "打开风险与影响",
+    "ja": "リスクと影響を開く",
+    "ru": "Открыть раздел рисков и последствий"
+  },
+  "Draft mitigation plan": {
+    "fr": "Préparer un plan d’atténuation",
+    "en": "Draft mitigation plan",
+    "de": "Plan zur Risikominderung entwerfen",
+    "zh": "拟定风险缓解计划",
+    "ja": "リスク軽減計画を作成",
+    "ru": "Составить план снижения рисков"
+  },
+  "Open Cost Forecast": {
+    "fr": "Ouvrir les prévisions de coûts",
+    "en": "Open cost forecast",
+    "de": "Kostenprognose öffnen",
+    "zh": "打开成本预测",
+    "ja": "コスト予測を開く",
+    "ru": "Открыть прогноз затрат"
+  },
+  "Build savings roadmap": {
+    "fr": "Planifier les économies",
+    "en": "Plan cost savings",
+    "de": "Einsparungen planen",
+    "zh": "规划成本节省方案",
+    "ja": "コスト削減計画を作成",
+    "ru": "Составить план экономии"
+  },
+  "Open Analytics": {
+    "fr": "Ouvrir les analyses",
+    "en": "Open analytics",
+    "de": "Analysen öffnen",
+    "zh": "打开分析",
+    "ja": "分析を開く",
+    "ru": "Открыть аналитику"
+  },
+  "Extraire les risques": {
+    "fr": "Extraire les risques",
+    "en": "Extract risks",
+    "de": "Risiken erfassen",
+    "zh": "提取风险",
+    "ja": "リスクを抽出",
+    "ru": "Выделить риски"
+  },
+  "Plan d'action": {
+    "fr": "Plan d’action",
+    "en": "Action plan",
+    "de": "Aktionsplan",
+    "zh": "行动计划",
+    "ja": "行動計画",
+    "ru": "План действий"
+  },
+  "Extract action items": {
+    "fr": "Extraire les actions à mener",
+    "en": "Extract action items",
+    "de": "Aufgaben herausarbeiten",
+    "zh": "提取待办事项",
+    "ja": "対応項目を抽出",
+    "ru": "Выделить задачи"
+  },
+  "Organization profile": {
+    "fr": "Profil de l’organisation",
+    "en": "Organization profile",
+    "de": "Organisationsprofil",
+    "zh": "组织资料",
+    "ja": "組織プロフィール",
+    "ru": "Профиль организации"
+  },
+  "Document upload": {
+    "fr": "Import de document",
+    "en": "Document upload",
+    "de": "Dokumentenupload",
+    "zh": "文档上传",
+    "ja": "文書のアップロード",
+    "ru": "Загрузка документа"
+  },
+  "Document understanding": {
+    "fr": "Analyse de document",
+    "en": "Document analysis",
+    "de": "Dokumentenanalyse",
+    "zh": "文档分析",
+    "ja": "文書の分析",
+    "ru": "Анализ документа"
+  },
+  "AI-generated Transformation Roadmap": {
+    "fr": "Feuille de route de transformation générée par IA",
+    "en": "AI-generated transformation roadmap",
+    "de": "KI-generierte Transformationsroadmap",
+    "zh": "AI 生成的转型路线图",
+    "ja": "AI が生成した変革ロードマップ",
+    "ru": "Дорожная карта трансформации, созданная ИИ"
+  },
+  "Assess & Align": {
+    "fr": "Évaluer et harmoniser",
+    "en": "Assess and align",
+    "de": "Bewerten und abstimmen",
+    "zh": "评估与协调",
+    "ja": "評価と合意形成",
+    "ru": "Оценка и согласование"
+  },
+  "4 weeks": {
+    "fr": "4 semaines",
+    "en": "4 weeks",
+    "de": "4 Wochen",
+    "zh": "4 周",
+    "ja": "4 週間",
+    "ru": "4 недели"
+  },
+  "Baseline, KPIs, stakeholder alignment": {
+    "fr": "Situation initiale, indicateurs clés et accord des parties prenantes",
+    "en": "Baseline, KPIs and stakeholder alignment",
+    "de": "Ausgangslage, Kennzahlen und Abstimmung mit Beteiligten",
+    "zh": "基准、关键绩效指标和利益相关方共识",
+    "ja": "現状把握、KPI、関係者の合意形成",
+    "ru": "Исходные показатели, KPI и согласование с заинтересованными сторонами"
+  },
+  "Foundation": {
+    "fr": "Fondations",
+    "en": "Foundation",
+    "de": "Grundlagen",
+    "zh": "基础建设",
+    "ja": "基盤整備",
+    "ru": "Базовая подготовка"
+  },
+  "8 weeks": {
+    "fr": "8 semaines",
+    "en": "8 weeks",
+    "de": "8 Wochen",
+    "zh": "8 周",
+    "ja": "8 週間",
+    "ru": "8 недель"
+  },
+  "Scale": {
+    "fr": "Déploiement à grande échelle",
+    "en": "Scale up",
+    "de": "Skalierung",
+    "zh": "规模化推广",
+    "ja": "規模拡大",
+    "ru": "Масштабирование"
+  },
+  "10 weeks": {
+    "fr": "10 semaines",
+    "en": "10 weeks",
+    "de": "10 Wochen",
+    "zh": "10 周",
+    "ja": "10 週間",
+    "ru": "10 недель"
+  },
+  "Platform rollout": {
+    "fr": "Déploiement de la plateforme",
+    "en": "Platform rollout",
+    "de": "Plattformeinführung",
+    "zh": "平台部署",
+    "ja": "プラットフォームの展開",
+    "ru": "Внедрение платформы"
+  },
+  "Optimize": {
+    "fr": "Optimisation",
+    "en": "Optimization",
+    "de": "Optimierung",
+    "zh": "优化",
+    "ja": "最適化",
+    "ru": "Оптимизация"
+  },
+  "6 weeks": {
+    "fr": "6 semaines",
+    "en": "6 weeks",
+    "de": "6 Wochen",
+    "zh": "6 周",
+    "ja": "6 週間",
+    "ru": "6 недель"
+  },
+  "Cost & value realization": {
+    "fr": "Maîtrise des coûts et concrétisation des bénéfices",
+    "en": "Cost management and value realization",
+    "de": "Kostensteuerung und Nutzenrealisierung",
+    "zh": "成本管理与价值实现",
+    "ja": "コスト管理と価値の実現",
+    "ru": "Управление затратами и достижение ожидаемых выгод"
+  },
+  "Sprint 24 — Intelligence Summary": {
+    "fr": "Synthèse du sprint 24",
+    "en": "Sprint 24 summary",
+    "de": "Zusammenfassung von Sprint 24",
+    "zh": "第 24 次冲刺摘要",
+    "ja": "スプリント 24 の概要",
+    "ru": "Сводка по спринту 24"
+  },
+  "Completion": {
+    "fr": "Avancement",
+    "en": "Completion",
+    "de": "Fortschritt",
+    "zh": "完成度",
+    "ja": "達成率",
+    "ru": "Выполнение"
+  },
+  "Velocity": {
+    "fr": "Vélocité",
+    "en": "Velocity",
+    "de": "Velocity",
+    "zh": "迭代速率",
+    "ja": "ベロシティ",
+    "ru": "Скорость"
+  },
+  "Trend": {
+    "fr": "Tendance",
+    "en": "Trend",
+    "de": "Trend",
+    "zh": "趋势",
+    "ja": "傾向",
+    "ru": "Динамика"
+  },
+  "342 / 500 story points delivered": {
+    "fr": "342 points d’effort réalisés sur 500",
+    "en": "342 of 500 story points delivered",
+    "de": "342 von 500 Story Points abgeschlossen",
+    "zh": "已完成 342/500 个故事点",
+    "ja": "500 ストーリーポイントのうち 342 を完了",
+    "ru": "Выполнено 342 из 500 баллов сложности"
+  },
+  "3-sprint velocity up 7.3%": {
+    "fr": "Vélocité en hausse de 7,3 % sur 3 sprints",
+    "en": "Velocity up 7.3% over 3 sprints",
+    "de": "Velocity in 3 Sprints um 7,3 % gestiegen",
+    "zh": "过去 3 次冲刺的速率提升了 7.3%",
+    "ja": "3 スプリントでベロシティが 7.3% 向上",
+    "ru": "Скорость выросла на 7,3 % за 3 спринта"
+  },
+  "Review cycle time +12%": {
+    "fr": "Durée du cycle de revue en hausse de 12 %",
+    "en": "Review cycle time up 12%",
+    "de": "Dauer der Prüfung um 12 % gestiegen",
+    "zh": "评审周期延长了 12%",
+    "ja": "レビュー期間が 12% 増加",
+    "ru": "Срок проверки вырос на 12 %"
+  },
+  "2 stories at risk of slipping": {
+    "fr": "2 récits utilisateurs risquent de prendre du retard",
+    "en": "2 stories risk falling behind",
+    "de": "2 Storys drohen sich zu verzögern",
+    "zh": "2 个用户故事可能延期",
+    "ja": "ユーザーストーリー 2 件に遅延の恐れ",
+    "ru": "Есть риск задержки 2 пользовательских историй"
+  },
+  "Portfolio Risk Assessment": {
+    "fr": "Évaluation des risques du portefeuille",
+    "en": "Portfolio risk assessment",
+    "de": "Risikobewertung des Portfolios",
+    "zh": "项目组合风险评估",
+    "ja": "ポートフォリオのリスク評価",
+    "ru": "Оценка рисков портфеля"
+  },
+  "Dependency vulnerabilities": {
+    "fr": "Vulnérabilités des dépendances",
+    "en": "Dependency vulnerabilities",
+    "de": "Schwachstellen in Abhängigkeiten",
+    "zh": "依赖项漏洞",
+    "ja": "依存関係の脆弱性",
+    "ru": "Уязвимости зависимостей"
+  },
+  "Version bumps this sprint + CI scanning": {
+    "fr": "Mettre à jour les versions pendant ce sprint et analyser les dépendances en intégration continue",
+    "en": "Update versions this sprint and add CI scans",
+    "de": "Versionen in diesem Sprint aktualisieren und CI-Prüfungen einführen",
+    "zh": "在本次冲刺中升级版本并添加持续集成扫描",
+    "ja": "今スプリントでバージョンを更新し、CI スキャンを導入",
+    "ru": "Обновить версии в этом спринте и добавить сканирование в CI"
+  },
+  "ERP schedule slip": {
+    "fr": "Retard sur le calendrier ERP",
+    "en": "ERP schedule delay",
+    "de": "Verzögerung im ERP-Zeitplan",
+    "zh": "ERP 进度延误",
+    "ja": "ERP のスケジュール遅延",
+    "ru": "Отставание от графика внедрения ERP"
+  },
+  "Add 2 data engineers to governance workstream": {
+    "fr": "Affecter deux ingénieurs de données au volet gouvernance",
+    "en": "Assign two data engineers to governance",
+    "de": "Zwei Data Engineers für die Governance einsetzen",
+    "zh": "为治理工作增派两名数据工程师",
+    "ja": "ガバナンス業務にデータエンジニア 2 名を追加",
+    "ru": "Привлечь к работе по управлению данными двух инженеров данных"
+  },
+  "Cloud cost variance": {
+    "fr": "Écart sur les coûts cloud",
+    "en": "Cloud cost variance",
+    "de": "Abweichung der Cloud-Kosten",
+    "zh": "云成本偏差",
+    "ja": "クラウドコストの差異",
+    "ru": "Отклонение облачных расходов"
+  },
+  "Reserved instances + dev consolidation": {
+    "fr": "Réserver des instances et regrouper les environnements de développement",
+    "en": "Use reserved instances and consolidate development environments",
+    "de": "Reservierte Instanzen nutzen und Entwicklungsumgebungen bündeln",
+    "zh": "使用预留实例并整合开发环境",
+    "ja": "予約インスタンスを使用して開発環境を統合",
+    "ru": "Зарезервировать инстансы и объединить среды разработки"
+  },
+  "high": {
+    "fr": "Élevé",
+    "en": "High",
+    "de": "Hoch",
+    "zh": "高",
+    "ja": "高",
+    "ru": "Высокий"
+  },
+  "medium": {
+    "fr": "Moyen",
+    "en": "Medium",
+    "de": "Mittel",
+    "zh": "中",
+    "ja": "中",
+    "ru": "Средний"
+  },
+  "low": {
+    "fr": "Faible",
+    "en": "Low",
+    "de": "Niedrig",
+    "zh": "低",
+    "ja": "低",
+    "ru": "Низкий"
+  },
+  "Sources consultées · {sources}": {
+    "fr": "Sources consultées · {sources}",
+    "en": "Sources consulted · {sources}",
+    "de": "Verwendete Quellen · {sources}",
+    "zh": "参考来源 · {sources}",
+    "ja": "参照した出典 · {sources}",
+    "ru": "Использованные источники · {sources}"
+  },
+  "Espace de travail · {workspace}": {
+    "fr": "Espace de travail · {workspace}",
+    "en": "Workspace · {workspace}",
+    "de": "Arbeitsbereich · {workspace}",
+    "zh": "工作区 · {workspace}",
+    "ja": "ワークスペース · {workspace}",
+    "ru": "Рабочее пространство · {workspace}"
+  },
+  "Vue · {role}": {
+    "fr": "Vue · {role}",
+    "en": "View · {role}",
+    "de": "Ansicht · {role}",
+    "zh": "视图 · {role}",
+    "ja": "表示 · {role}",
+    "ru": "Представление · {role}"
+  },
+  "Votre organisation": {
+    "fr": "Votre organisation",
+    "en": "Your organization",
+    "de": "Ihre Organisation",
+    "zh": "您的组织",
+    "ja": "組織",
+    "ru": "Ваша организация"
+  },
+  "Portefeuille · {total} initiatives, dont {risk} à risque. Indice de santé moyen de {health}. Écart prévu par rapport au budget initial de {variance}.": {
+    "fr": "Portefeuille · {total} initiatives, dont {risk} à risque. Indice de santé moyen de {health}. Écart prévu par rapport au budget initial de {variance}.",
+    "en": "Portfolio · {total} initiatives, {risk} at risk. Average health score of {health}. Forecast budget variance of {variance}.",
+    "de": "Portfolio · Initiativen insgesamt {total}, davon gefährdet {risk}. Der durchschnittliche Zustandswert liegt bei {health}. Die erwartete Budgetabweichung beträgt {variance}.",
+    "zh": "项目组合共包含 {total} 项举措，其中 {risk} 项存在风险。平均健康评分为 {health}，预计预算偏差为 {variance}。",
+    "ja": "ポートフォリオには施策が {total} 件あり、うち {risk} 件にリスクがあります。平均健全性スコアは {health}、予算の予測差異は {variance} です。",
+    "ru": "Всего инициатив в портфеле — {total}, из них под угрозой — {risk}. Средняя оценка состояния — {health}. Ожидаемое отклонение от бюджета — {variance}."
+  },
+  "Dans le studio Mermaid, sélectionnez « À partir des initiatives » pour cartographier les dépendances du portefeuille. Vous pouvez aussi demander une architecture de migration vers AWS.": {
+    "fr": "Dans le studio Mermaid, sélectionnez « À partir des initiatives » pour cartographier les dépendances du portefeuille. Vous pouvez aussi demander une architecture de migration vers AWS.",
+    "en": "In Mermaid Studio, select “From initiatives” to map your portfolio dependencies. You can also ask for an AWS migration architecture.",
+    "de": "Wählen Sie im Mermaid-Studio „Aus Initiativen“, um die Abhängigkeiten im Portfolio darzustellen. Sie können auch eine Architektur für die AWS-Migration anfordern.",
+    "zh": "在 Mermaid 工作室中选择“从举措生成”，即可绘制项目组合的依赖关系图。您也可以要求生成 AWS 迁移架构。",
+    "ja": "Mermaid スタジオで「施策から作成」を選ぶと、ポートフォリオの依存関係図を作成できます。AWS 移行アーキテクチャの作成も依頼できます。",
+    "ru": "В студии Mermaid выберите «На основе инициатив», чтобы построить карту зависимостей портфеля. Можно также запросить архитектуру миграции в AWS."
+  },
+  "{who} · Cette feuille de route organise la transformation par étapes pour réduire les risques de livraison. La première priorité est « {goal} ».": {
+    "fr": "{who} · Cette feuille de route organise la transformation par étapes pour réduire les risques de livraison. La première priorité est « {goal} ».",
+    "en": "{who} · This roadmap breaks the transformation into phases to reduce delivery risks. The first priority is “{goal}”.",
+    "de": "{who} · Diese Roadmap teilt die Transformation in Phasen ein, um Lieferrisiken zu verringern. „{goal}“ hat dabei Vorrang.",
+    "zh": "{who} · 这份路线图将转型分为多个阶段，以降低交付风险。首要目标是“{goal}”。",
+    "ja": "{who} · このロードマップは、提供時のリスクを抑えるため変革を段階に分けています。最優先の目標は「{goal}」です。",
+    "ru": "{who} · Дорожная карта делит трансформацию на этапы, чтобы снизить риски поставки. Главный приоритет — «{goal}»."
+  },
+  "Bilan du sprint 24 · La vélocité progresse. Les délais de revue ralentissent encore la livraison et méritent une attention prioritaire.": {
+    "fr": "Bilan du sprint 24 · La vélocité progresse. Les délais de revue ralentissent encore la livraison et méritent une attention prioritaire.",
+    "en": "Sprint 24 summary · Velocity is improving. Long review times are still slowing delivery and deserve attention.",
+    "de": "Bilanz von Sprint 24 · Die Velocity steigt. Lange Prüfzeiten bremsen weiterhin die Auslieferung und sollten vorrangig verkürzt werden.",
+    "zh": "第 24 次冲刺总结 · 团队速率正在提高，但评审耗时过长仍会拖慢交付，建议优先缩短评审周期。",
+    "ja": "スプリント 24 の概要 · ベロシティは上昇しています。レビューにかかる時間が引き続き提供の遅れにつながっているため、優先的に改善してください。",
+    "ru": "Итоги спринта 24 · Скорость команды растёт. Долгие проверки по-прежнему замедляют поставку, поэтому стоит в первую очередь сократить их сроки."
+  },
+  "{who} · J’ai examiné le registre des risques en cours.": {
+    "fr": "{who} · J’ai examiné le registre des risques en cours.",
+    "en": "{who} · I reviewed the current risk register.",
+    "de": "{who} · Ich habe das aktuelle Risikoregister geprüft.",
+    "zh": "{who} · 我已查看当前的风险登记表。",
+    "ja": "{who} · 現在のリスク登録簿を確認しました。",
+    "ru": "{who} · Я изучил текущий реестр рисков."
+  },
+  "La priorité est de corriger une vulnérabilité grave dans une dépendance. L’équipe peut intervenir dès ce sprint.": {
+    "fr": "La priorité est de corriger une vulnérabilité grave dans une dépendance. L’équipe peut intervenir dès ce sprint.",
+    "en": "The top priority is to fix a high-severity vulnerability in a dependency. The team can address it this sprint.",
+    "de": "Höchste Priorität hat die Behebung einer schwerwiegenden Schwachstelle in einer Abhängigkeit. Das Team kann sie noch in diesem Sprint beheben.",
+    "zh": "首要任务是修复依赖项中的一个高危漏洞。团队可以在本次冲刺中完成修复。",
+    "ja": "最優先事項は依存関係にある重大な脆弱性の修正です。今スプリント中に対応できます。",
+    "ru": "Главный приоритет — устранить серьёзную уязвимость в зависимости. Команда может исправить её уже в этом спринте."
+  },
+  "{who} · Regrouper les ressources de calcul inutilisées et transférer trois charges de travail vers des instances réservées pourrait réduire les coûts cloud de 18 à 22 %, soit environ 680 000 $ par an, tout en respectant le taux de disponibilité de 99,95 % prévu au contrat. Commencez par les clusters hors production.": {
+    "fr": "{who} · Regrouper les ressources de calcul inutilisées et transférer trois charges de travail vers des instances réservées pourrait réduire les coûts cloud de 18 à 22 %, soit environ 680 000 $ par an, tout en respectant le taux de disponibilité de 99,95 % prévu au contrat. Commencez par les clusters hors production.",
+    "en": "{who} · Consolidating idle computing resources and moving three workloads to reserved instances could cut cloud costs by 18–22%, or about $680,000 per year, while meeting the 99.95% availability target. Start with non-production clusters.",
+    "de": "{who} · Ungenutzte Rechenressourcen zu bündeln und drei Workloads auf reservierte Instanzen zu verlagern, könnte die Cloud-Kosten um 18–22 % senken. Das entspricht etwa 680.000 US-Dollar pro Jahr bei Einhaltung der vereinbarten Verfügbarkeit von 99,95 %. Beginnen Sie mit Clustern außerhalb der Produktion.",
+    "zh": "{who} · 整合闲置计算资源并将三项工作负载转移到预留实例，可望在保持 99.95% 可用性的同时，将云成本降低 18% 至 22%，每年约节省 68 万美元。建议先从非生产集群入手。",
+    "ja": "{who} · 未使用の計算リソースを集約し、3 つのワークロードを予約インスタンスに移すと、契約上の可用性 99.95% を維持しながら、クラウド費用を 18～22%（年間約 68 万米ドル）削減できる可能性があります。まずは非本番環境のクラスターから始めてください。",
+    "ru": "{who} · Если объединить простаивающие вычислительные ресурсы и перенести три рабочие нагрузки на зарезервированные инстансы, расходы на облако могут снизиться на 18–22 %, или примерно на 680 000 долларов США в год. При этом можно сохранить согласованную доступность 99,95 %. Начните с кластеров вне производственной среды."
+  },
+  "{who} · Voici mon analyse.": {
+    "fr": "{who} · Voici mon analyse.",
+    "en": "{who} · Here is my analysis.",
+    "de": "{who} · Hier ist meine Analyse.",
+    "zh": "{who} · 以下是我的分析。",
+    "ja": "{who} · 分析結果をお伝えします。",
+    "ru": "{who} · Вот результаты анализа."
+  },
+  "Je peux préparer une feuille de route, un bilan de sprint, une analyse des risques ou un diagramme Mermaid.": {
+    "fr": "Je peux préparer une feuille de route, un bilan de sprint, une analyse des risques ou un diagramme Mermaid.",
+    "en": "I can prepare a roadmap, sprint summary, risk analysis or Mermaid diagram.",
+    "de": "Ich kann eine Roadmap, eine Sprintauswertung, eine Risikoanalyse oder ein Mermaid-Diagramm erstellen.",
+    "zh": "我可以为您准备路线图、冲刺总结、风险分析或 Mermaid 图表。",
+    "ja": "ロードマップ、スプリントの要約、リスク分析、Mermaid 図を作成できます。",
+    "ru": "Я могу составить дорожную карту, подвести итоги спринта, проанализировать риски или построить диаграмму Mermaid."
+  },
+  "{who} · Documents analysés · {count}": {
+    "fr": "{who} · Documents analysés · {count}",
+    "en": "{who} · Documents analyzed · {count}",
+    "de": "{who} · Analysierte Dokumente · {count}",
+    "zh": "{who} · 已分析 {count} 份文档",
+    "ja": "{who} · 文書を {count} 件分析しました",
+    "ru": "{who} · Проанализировано документов · {count}"
+  },
+  "Documents joints · {documents}": {
+    "fr": "Documents joints · {documents}",
+    "en": "Attached documents · {documents}",
+    "de": "Angehängte Dokumente · {documents}",
+    "zh": "所附文档 · {documents}",
+    "ja": "添付文書 · {documents}",
+    "ru": "Вложенные документы · {documents}"
+  },
+  "Voici les points clés du document partagé.": {
+    "fr": "Voici les points clés du document partagé.",
+    "en": "Here are the key points from the document you shared.",
+    "de": "Hier sind die wichtigsten Punkte aus Ihrem Dokument.",
+    "zh": "以下是您所分享文档的要点。",
+    "ja": "共有された文書の要点は次のとおりです。",
+    "ru": "Вот основные положения из вашего документа."
+  },
+  "Generate a transformation roadmap from my initiatives": {
+    "fr": "Génère une feuille de route de transformation à partir de mes initiatives.",
+    "en": "Generate a transformation roadmap from my initiatives.",
+    "de": "Erstelle eine Transformationsroadmap aus meinen Initiativen.",
+    "zh": "根据我的举措生成转型路线图。",
+    "ja": "私の施策をもとに変革ロードマップを作成してください。",
+    "ru": "Создай дорожную карту трансформации на основе моих инициатив."
+  },
+  "Summarize Sprint 24 performance": {
+    "fr": "Résume les résultats du sprint 24.",
+    "en": "Summarize Sprint 24 performance.",
+    "de": "Fasse die Ergebnisse von Sprint 24 zusammen.",
+    "zh": "总结第 24 次冲刺的成果。",
+    "ja": "スプリント 24 の成果をまとめてください。",
+    "ru": "Подведи итоги спринта 24."
+  },
+  "Explain our current portfolio risks": {
+    "fr": "Explique les risques actuels de notre portefeuille.",
+    "en": "Explain our current portfolio risks.",
+    "de": "Erkläre die aktuellen Risiken unseres Portfolios.",
+    "zh": "说明我们项目组合当前面临的风险。",
+    "ja": "ポートフォリオの現時点のリスクを説明してください。",
+    "ru": "Объясни текущие риски нашего портфеля."
+  },
+  "Generate a transformation roadmap to address risks": {
+    "fr": "Génère une feuille de route de transformation pour réduire les risques.",
+    "en": "Generate a transformation roadmap to address risks.",
+    "de": "Erstelle eine Transformationsroadmap zur Risikominderung.",
+    "zh": "生成降低风险的转型路线图。",
+    "ja": "リスクに対処する変革ロードマップを作成してください。",
+    "ru": "Создай дорожную карту трансформации для снижения рисков."
+  },
+  "Generate a transformation roadmap focused on cost reduction": {
+    "fr": "Génère une feuille de route de transformation axée sur la réduction des coûts.",
+    "en": "Generate a transformation roadmap focused on cost reduction.",
+    "de": "Erstelle eine Transformationsroadmap zur Kostensenkung.",
+    "zh": "生成以降低成本为重点的转型路线图。",
+    "ja": "コスト削減を重視した変革ロードマップを作成してください。",
+    "ru": "Создай дорожную карту трансформации с упором на сокращение затрат."
+  },
+  "Quels sont les risques identifiés dans le document ?": {
+    "fr": "Quels sont les risques identifiés dans le document ?",
+    "en": "Which risks does the document identify?",
+    "de": "Welche Risiken nennt das Dokument?",
+    "zh": "文档指出了哪些风险？",
+    "ja": "文書で指摘されているリスクは何ですか？",
+    "ru": "Какие риски указаны в документе?"
+  },
+  "Propose un plan d'action basé sur le document": {
+    "fr": "Propose un plan d’action à partir du document.",
+    "en": "Suggest an action plan based on the document.",
+    "de": "Schlage auf Grundlage des Dokuments einen Aktionsplan vor.",
+    "zh": "根据文档提出行动计划。",
+    "ja": "文書に基づいて行動計画を提案してください。",
+    "ru": "Предложи план действий на основе документа."
+  },
+  "What are the key risks and action items in that document?": {
+    "fr": "Quels sont les principaux risques et les actions à mener d’après ce document ?",
+    "en": "What are the key risks and action items in that document?",
+    "de": "Welche Hauptrisiken und Aufgaben ergeben sich aus dem Dokument?",
+    "zh": "这份文档中有哪些主要风险和待办事项？",
+    "ja": "この文書の主なリスクと対応項目を教えてください。",
+    "ru": "Какие основные риски и задачи указаны в документе?"
+  },
+  "Cloud migration": {
+    "fr": "Migration vers le cloud",
+    "en": "Cloud migration",
+    "de": "Cloud-Migration",
+    "zh": "云迁移",
+    "ja": "クラウド移行",
+    "ru": "Миграция в облако"
+  },
+  "AI adoption": {
+    "fr": "Adoption de l’IA",
+    "en": "AI adoption",
+    "de": "Einführung von KI",
+    "zh": "应用 AI",
+    "ja": "AI の導入",
+    "ru": "Внедрение ИИ"
+  },
+  "Cost reduction": {
+    "fr": "Réduction des coûts",
+    "en": "Cost reduction",
+    "de": "Kostensenkung",
+    "zh": "降低成本",
+    "ja": "コスト削減",
+    "ru": "Снижение затрат"
+  },
+  "Reduce cost": {
+    "fr": "Réduire les coûts",
+    "en": "Reduce costs",
+    "de": "Kosten senken",
+    "zh": "降低成本",
+    "ja": "コスト削減",
+    "ru": "Снизить затраты"
+  },
+  "Accelerate delivery": {
+    "fr": "Accélérer les livraisons",
+    "en": "Accelerate delivery",
+    "de": "Auslieferung beschleunigen",
+    "zh": "加快交付",
+    "ja": "提供の迅速化",
+    "ru": "Ускорить поставку"
+  },
+  "Risk reduction": {
+    "fr": "Réduire les risques",
+    "en": "Reduce risks",
+    "de": "Risiken reduzieren",
+    "zh": "降低风险",
+    "ja": "リスク低減",
+    "ru": "Снизить риски"
+  },
+  "Team enablement": {
+    "fr": "Renforcer les compétences des équipes",
+    "en": "Build team skills",
+    "de": "Kompetenzen der Teams stärken",
+    "zh": "提升团队能力",
+    "ja": "チームのスキル向上",
+    "ru": "Развить навыки команды"
+  },
+  "Data governance": {
+    "fr": "Améliorer la gouvernance des données",
+    "en": "Improve data governance",
+    "de": "Datenmanagement verbessern",
+    "zh": "加强数据治理",
+    "ja": "データガバナンスの強化",
+    "ru": "Улучшить управление данными"
+  }
+}

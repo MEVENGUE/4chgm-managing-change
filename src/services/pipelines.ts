@@ -40,11 +40,11 @@ export async function retryJob(job: Job) {
   return jobOf(doc)
 }
 
-export function formatTimestamp(value: string | null) {
+export function formatTimestamp(value: string | null, locale = 'fr') {
   if (!value) return '—'
   const timestamp = Date.parse(value)
   if (!Number.isFinite(timestamp)) return '—'
-  return new Date(timestamp).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+  return new Date(timestamp).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 export type FieldMapping = { id: string; source: string; sample: string; target: string }

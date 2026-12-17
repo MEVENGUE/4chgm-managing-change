@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from '@/i18n/I18nProvider'
+
 import { Suspense, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import * as auth from '@/services/auth'
@@ -21,6 +23,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 function AuthProviderInner({ children }: { children: React.ReactNode }) {
+  const { copy } = useTranslation()
   const router = useRouter()
   const path = usePathname()
   const protectedPage = /^\/(dashboard|onboarding)(\/|$)/.test(path)
@@ -104,12 +107,12 @@ function AuthProviderInner({ children }: { children: React.ReactNode }) {
 
   if (protectedPage && error) return (
     <main role="alert" className="mx-auto mt-24 max-w-md space-y-4 rounded-3xl border border-[var(--border-subtle)] p-8">
-      <h1 className="text-xl font-semibold">Espace indisponible</h1><p>{error}</p>
-      <button onClick={validate} className="rounded-xl bg-[var(--primary)] px-4 py-2 text-white">Réessayer</button>
-      <button onClick={logout} className="ml-4 underline">Se déconnecter</button>
+      <h1 className="text-xl font-semibold">{copy('Espace indisponible')}</h1><p>{copy(error)}</p>
+      <button onClick={validate} className="rounded-xl bg-[var(--primary)] px-4 py-2 text-white">{copy('Réessayer')}</button>
+      <button onClick={logout} className="ml-4 underline">{copy('Se déconnecter')}</button>
     </main>
   )
-  if (protectedPage && (!ready || !session)) return <main className="p-8" role="status">Ouverture de l’espace…</main>
+  if (protectedPage && (!ready || !session)) return <main className="p-8" role="status">{copy('Ouverture de l’espace…')}</main>
 
   return (
     <AuthContext.Provider value={{

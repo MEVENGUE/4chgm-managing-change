@@ -6,52 +6,54 @@ import { Loader2 } from 'lucide-react'
 import AuthLayout from '@/components/auth/AuthLayout'
 import AuthInput from '@/components/auth/AuthInput'
 import Sandbox from '@/components/auth/Sandbox'
-import { apiGet, apiPost, isApiEnabled, ApiError } from '@/lib/apiClient'
+import { apiGet, apiPost, isApiEnabled } from '@/lib/apiClient'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
+import { publicCopy } from '@/i18n/public'
+import useAuthError from '@/components/auth/useAuthError'
 
 export default function LoginPage() {
   const { t, locale } = useTranslation()
-  const fr = locale === 'fr'
+  const { auth } = publicCopy[locale]
   const [providers, setProviders] = useState<{ google: boolean; microsoft: boolean }>()
   const { login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const { error, setError, report } = useAuthError()
 
   useEffect(() => {
     if (!isApiEnabled()) return
     if (new URLSearchParams(location.search).get('oauth') === 'failed') {
-      setError(fr ? 'Connexion externe interrompue. Vérifiez la liaison du compte dans Paramètres.' : 'External sign-in failed. Check your linked accounts in Settings.')
+      setError('oauth')
       history.replaceState(history.state, '', location.pathname)
     }
     void apiGet<{ google: boolean; microsoft: boolean }>('/api/v1/auth/oauth/providers').then(setProviders).catch(() => {})
-  }, [fr])
+  }, [setError])
 
   async function signIn(provider: 'google' | 'microsoft') {
     setLoading(true)
-    setError('')
+    setError(null)
     try {
       const result = await apiPost<{ authorizationUrl: string }>('/api/v1/auth/oauth/' + provider + '/start', { mode: 'login', remember })
       const expected = provider === 'google' ? 'https://accounts.google.com' : 'https://login.microsoftonline.com'
       if (new URL(result.authorizationUrl).origin !== expected) throw new Error()
       location.assign(result.authorizationUrl)
     } catch {
-      setError(fr ? 'Connexion au fournisseur indisponible.' : 'Sign-in provider unavailable.')
+      setError('provider')
       setLoading(false)
     }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setError('')
+    setError(null)
     setLoading(true)
     try {
       await login({ email, password, remember })
     } catch (e) {
-      setError(e instanceof ApiError && e.status === 401 ? t('auth.invalidCredentials') : e instanceof Error ? e.message : 'Connexion indisponible.')
+      report(e, 'login')
     } finally {
       setLoading(false)
     }
@@ -81,11 +83,11 @@ export default function LoginPage() {
         </button>
         {(providers?.google || providers?.microsoft) && (
           <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
-            <p className="text-center text-xs text-[var(--text-muted)]">{fr ? 'Utiliser un compte déjà lié dans Paramètres' : 'Use an account previously linked in Settings'}</p>
+            <p className="text-center text-xs text-[var(--text-muted)]">{auth.linked}</p>
             {(['google', 'microsoft'] as const).map(provider => providers[provider] === true && (
               <button type="button" key={provider} disabled={loading} onClick={() => signIn(provider)}
                 className="w-full rounded-xl border border-[var(--border-medium)] py-2.5 text-sm font-medium hover:bg-[var(--bg-surface-hover)]">
-                {fr ? 'Continuer avec' : 'Continue with'} {provider === 'google' ? 'Google' : 'Microsoft'}
+                {auth.continueWith.replace('{provider}', t(`auth.${provider}`))}
               </button>
             ))}
           </div>

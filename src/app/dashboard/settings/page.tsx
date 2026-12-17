@@ -7,6 +7,7 @@ import MotionCard from '@/components/motion/MotionCard'
 import { useTheme } from '@/providers/ThemeProvider'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTranslation } from '@/i18n/I18nProvider'
+import { profileText, type ProfileKey } from '@/i18n/settings/profile'
 import { apiGet, apiPost, apiResponse, ApiError } from '@/lib/apiClient'
 import { hasDataConsent, revokeDataConsent } from '@/lib/dataPolicy'
 import type { OAuthProvider, UserProfile } from '@/services/auth/types'
@@ -26,8 +27,20 @@ const panel = 'glass-panel-strong space-y-4 rounded-3xl p-5 sm:p-6'
 
 function useText() {
   const { t, locale } = useTranslation()
-  const text = (fr: string, en: string) => locale === 'fr' ? fr : en
-  return { t, text }
+  return { t, locale, text: profileText[locale] }
+}
+
+function failure(reason: unknown, fallback: ProfileKey): ProfileKey {
+  if (!(reason instanceof ApiError)) return fallback
+  switch (reason.status) {
+    case 0: return 'offline'
+    case 400: return reason.detail === 'Mot de passe actuel incorrect.' ? 'wrongPassword' : fallback
+    case 401: return 'sessionExpired'
+    case 403: return 'forbidden'
+    case 422: return 'invalid'
+    case 429: return 'tooMany'
+    default: return fallback
+  }
 }
 
 function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
@@ -59,15 +72,15 @@ function profileFields(user: UserProfile) {
 
 function Profile({ user }: { user: UserProfile }) {
   const { refresh, session } = useAuth()
-  const { t, text } = useText()
+  const { t, locale, text } = useText()
   const [values, setValues] = useState(() => profileFields(user))
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ProfileKey | ''>('')
   const [saved, setSaved] = useState(false)
   const fields = [
     { key: 'firstName', label: t('auth.firstName'), max: 100 },
     { key: 'lastName', label: t('auth.lastName'), max: 100 },
-    { key: 'role', label: text('Fonction', 'Job title'), max: 64 },
+    { key: 'role', label: text.job, max: 64 },
     { key: 'department', label: t('settings.department'), max: 120 },
     { key: 'phone', label: t('settings.phone'), max: 48 },
     { key: 'timezone', label: t('settings.timezone'), max: 64 },
@@ -85,7 +98,7 @@ function Profile({ user }: { user: UserProfile }) {
     setError('')
     setSaved(false)
     if (!values.firstName.trim() || !values.lastName.trim()) {
-      setError(text('Le prénom et le nom sont obligatoires.', 'First and last names are required.'))
+      setError('required')
       return
     }
     setSaving(true)
@@ -93,13 +106,13 @@ function Profile({ user }: { user: UserProfile }) {
       const updated = await updateProfile({
         firstName: values.firstName.trim(), lastName: values.lastName.trim(),
         department: values.department.trim(), role: values.role.trim(), phone: values.phone.trim(),
-        timezone: values.timezone.trim(), bio: values.bio.trim(), language: user.language,
+        timezone: values.timezone.trim(), bio: values.bio.trim(), language: locale,
       })
       refresh()
       setValues(profileFields(updated))
       setSaved(true)
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : text('Enregistrement impossible. Réessayez.', 'Cannot save your profile. Try again.'))
+      setError(failure(reason, 'saveError'))
     } finally {
       setSaving(false)
     }
@@ -147,14 +160,14 @@ function Profile({ user }: { user: UserProfile }) {
         </label>
       </fieldset>
       {session?.mode === 'demo' && (
-        <p className="text-xs text-[var(--text-secondary)]">{text('Ces modifications restent dans la démonstration locale.', 'These edits apply only to your local demo.')}</p>
+        <p className="text-xs text-[var(--text-secondary)]">{text.local}</p>
       )}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={saving} className={primary}>
-          {saving ? text('Enregistrement…', 'Saving…') : t('common.save')}
+          {saving ? text.saving : t('common.save')}
         </button>
-        {saved && <p role="status" className="text-sm text-[var(--success)]">{text('Profil enregistré.', 'Profile saved.')}</p>}
-        {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+        {saved && <p role="status" className="text-sm text-[var(--success)]">{text.saved}</p>}
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{text[error]}</p>}
       </div>
     </form>
   )
@@ -175,13 +188,13 @@ async function providerFlags(path: 'providers' | 'links') {
 }
 
 function ConnectedAccounts({ email, result }: { email: string; result: OAuthResult }) {
-  const { t, text } = useText()
+  const { t, text, locale } = useText()
   const [accounts, setAccounts] = useState<{ enabled: ProviderFlags; linked: ProviderFlags } | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [retry, setRetry] = useState(0)
   const [selected, setSelected] = useState<OAuthProvider | null>(null)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ProfileKey | ''>('')
   const [notice, setNotice] = useState<OAuthResult>(result)
   const [removed, setRemoved] = useState('')
   const mounted = useRef(false)
@@ -244,49 +257,49 @@ function ConnectedAccounts({ email, result }: { email: string; result: OAuthResu
       if (!mounted.current) return
       const status = reason instanceof ApiError ? reason.status : 0
       if (status === 401 || status === 403) {
-        setError(text('Vérifiez votre mot de passe 4CHGM ou reconnectez-vous.', 'Check your 4CHGM password or sign in again.'))
+        setError('checkPassword')
       } else if (status === 429) {
-        setError(text('Trop de tentatives. Réessayez plus tard.', 'Too many attempts. Try again later.'))
+        setError('tooMany')
       } else {
-        setError(text('Action non confirmée. Actualisez la page pour vérifier vos comptes liés.', 'Could not confirm the action. Refresh to check your linked accounts.'))
+        setError('unconfirmed')
       }
     }
     setSaving(false)
   }
 
   const enabled = providers.some(({ id }) => accounts?.enabled[id])
-  const linkedNames = providers.filter(({ id }) => accounts?.linked[id]).map(({ name }) => name).join(', ')
+  const linkedNames = providers.filter(({ id }) => accounts?.linked[id]).map(({ name }) => name).join(locale === 'ja' || locale === 'zh' ? '、' : ', ')
   return (
     <div className={panel + ' lg:col-span-2'} aria-busy={saving || (!accounts && !loadError)}>
-      <h2 className="section-title">{text('Comptes liés', 'Linked accounts')}</h2>
+      <h2 className="section-title">{text.accounts}</h2>
       {notice === 'failed' && <p role="alert" className="text-sm text-[var(--danger)]">
-        {text('La liaison a échoué ou a été annulée. Vérifiez le compte choisi et réessayez.', 'Linking failed or was cancelled. Check the selected account and try again.')}
+        {text.linkFailed}
       </p>}
       {loadError ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <p role="alert">{text('Impossible de vérifier les comptes liés.', 'Could not verify linked accounts.')}</p>
+          <p role="alert">{text.verifyError}</p>
           <button type="button" className="underline" onClick={() => { setLoadError(false); setRetry((n) => n + 1) }}>
-            {text('Réessayer', 'Try again')}
+            {text.retry}
           </button>
         </div>
       ) : !accounts ? <p role="status" className="text-sm">{t('common.loading')}</p> : (
         <>
           {notice === 'linked' && <p role="status" className="text-sm">
             {linkedNames
-              ? text('Comptes liés confirmés par 4CHGM', 'Linked accounts confirmed by 4CHGM') + ' · ' + linkedNames
-              : text('Aucune liaison confirmée par 4CHGM.', 'No linked account confirmed by 4CHGM.')}
+              ? text.confirmed + ' · ' + linkedNames
+              : text.noneConfirmed}
           </p>}
-          {removed && <p role="status" className="text-sm text-[var(--success)]">{text('Compte dissocié', 'Account unlinked')} · {removed}</p>}
+          {removed && <p role="status" className="text-sm text-[var(--success)]">{text.removed} · {removed}</p>}
           <p className="text-sm text-[var(--text-secondary)]">
             {enabled
-              ? text('Associez un compte pour vous connecter à 4CHGM avec ce fournisseur.', 'Link an account to sign in to 4CHGM with that provider.')
-              : text('La connexion via Google ou Microsoft n’est pas configurée sur ce serveur.', 'Google and Microsoft sign-in are not configured on this server.')}
+              ? text.linkHelp
+              : text.noProviders}
           </p>
           <div className="grid items-start gap-3 md:grid-cols-2">
             {providers.map(({ id, name }) => {
               const linked = accounts.linked[id]
               const available = accounts.enabled[id]
-              const action = linked ? text('Dissocier', 'Unlink') : text('Lier', 'Link')
+              const action = linked ? text.unlink : text.link
               const open = selected === id && available
               return (
                 <div key={id} className="min-w-0 space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
@@ -294,8 +307,8 @@ function ConnectedAccounts({ email, result }: { email: string; result: OAuthResu
                     <div>
                       <h3 className="font-semibold">{name}</h3>
                       <p className="text-xs text-[var(--text-secondary)]">
-                        {linked ? text('Compte lié', 'Linked') : text('Non lié', 'Not linked')}
-                        {!available && text(' · Indisponible', ' · Unavailable')}
+                        {linked ? text.linked : text.notLinked}
+                        {!available && ' · ' + text.unavailable}
                       </p>
                     </div>
                     {available && (
@@ -308,19 +321,19 @@ function ConnectedAccounts({ email, result }: { email: string; result: OAuthResu
                     <form onSubmit={submit} className="space-y-3">
                       <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                         {linked
-                          ? text(`Vous ne pourrez plus vous connecter à 4CHGM avec ${name}. Votre mot de passe 4CHGM restera valide.`, `You will no longer be able to sign in with ${name}. Your 4CHGM password will still work.`)
-                          : text(`Confirmez votre identité avant de choisir votre compte chez ${name}.`, `Confirm your identity before selecting your ${name} account.`)}
+                          ? text.unlinkHelp.replace('{name}', name)
+                          : text.linkIdentity.replace('{name}', name)}
                       </p>
                       <input type="text" autoComplete="username" value={email} readOnly hidden />
                       <label className="block text-xs text-[var(--text-secondary)]">
-                        {text('Mot de passe actuel de 4CHGM', 'Current 4CHGM password')}
+                        {text.currentPassword}
                         <input type="password" required name="currentPassword" autoComplete="current-password" maxLength={1024}
                           className={field} disabled={saving} onChange={() => setError('')} />
                       </label>
-                      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+                      {error && <p role="alert" className="text-sm text-[var(--danger)]">{text[error]}</p>}
                       <div className="flex flex-wrap items-center gap-3">
                         <button type="submit" disabled={saving} className={primary}>
-                          {saving ? t('common.loading') : linked ? text('Confirmer la dissociation', 'Confirm unlinking') : text('Continuer avec ', 'Continue with ') + name}
+                          {saving ? t('common.loading') : linked ? text.confirmUnlink : text.continueWith.replace('{name}', name)}
                         </button>
                         <button type="button" className="text-sm underline" disabled={saving} onClick={() => choose(null)}>{t('common.cancel')}</button>
                       </div>
@@ -340,10 +353,10 @@ function AccountSecurity({ result }: { result: OAuthResult }) {
   const { session, logout } = useAuth()
   const { t, text } = useText()
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ProfileKey | 'passwordMismatch' | ''>('')
   const [changed, setChanged] = useState(false)
   const [consent, setConsent] = useState(() => hasDataConsent())
-  const [privacyError, setPrivacyError] = useState('')
+  const [privacyError, setPrivacyError] = useState(false)
 
   useEffect(() => {
     const sync = () => setConsent(hasDataConsent())
@@ -352,13 +365,13 @@ function AccountSecurity({ result }: { result: OAuthResult }) {
   }, [])
 
   function revoke() {
-    setPrivacyError('')
+    setPrivacyError(false)
     try {
       revokeDataConsent()
       if (hasDataConsent()) throw new Error()
       setConsent(false)
     } catch {
-      setPrivacyError(text('Retrait non confirmé. Vérifiez le stockage du navigateur.', 'Unable to confirm withdrawal. Check browser storage.'))
+      setPrivacyError(true)
     }
   }
 
@@ -371,15 +384,15 @@ function AccountSecurity({ result }: { result: OAuthResult }) {
     const password = String(data.get('password') ?? '')
     const size = Array.from(password).length
     if (!password.trim() || size < 12 || size > 512) {
-      setError(text('Utilisez entre 12 et 512 caractères.', 'Use 12 to 512 characters.'))
+      setError('lengthError')
       return
     }
     if (password === currentPassword) {
-      setError(text('Choisissez un mot de passe différent de l’actuel.', 'Choose a different password from your current one.'))
+      setError('differentError')
       return
     }
     if (password !== data.get('confirmPassword')) {
-      setError(t('auth.passwordMismatch'))
+      setError('passwordMismatch')
       return
     }
     setError('')
@@ -388,7 +401,7 @@ function AccountSecurity({ result }: { result: OAuthResult }) {
       const result = await apiPost<{ ok: boolean }>('/api/v1/auth/change-password', { currentPassword, password })
       if (result?.ok !== true) throw new Error()
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : text('Modification non confirmée. Réessayez.', 'Could not confirm the change. Try again.'))
+      setError(failure(reason, 'changeError'))
       setSaving(false)
       return
     }
@@ -405,7 +418,7 @@ function AccountSecurity({ result }: { result: OAuthResult }) {
         {session?.mode === 'api' ? (
           <form onSubmit={changePassword} aria-busy={saving} className="space-y-4">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              {text('Choisissez entre 12 et 512 caractères. Après la modification, reconnectez-vous avec votre nouveau mot de passe.', 'Choose 12 to 512 characters. Sign in again with your new password after the change.')}
+              {text.passwordHelp}
             </p>
             <input type="text" autoComplete="username" value={session.user.email} readOnly hidden />
             <fieldset disabled={saving} className="min-w-0 space-y-3">
@@ -428,32 +441,32 @@ function AccountSecurity({ result }: { result: OAuthResult }) {
                 </label>
               ))}
             </fieldset>
-            {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
-            {changed && <p role="status" className="text-sm text-[var(--success)]">{text('Mot de passe modifié. Déconnexion en cours…', 'Password changed. Signing out…')}</p>}
+            {error && <p role="alert" className="text-sm text-[var(--danger)]">{error === 'passwordMismatch' ? t('auth.passwordMismatch') : text[error]}</p>}
+            {changed && <p role="status" className="text-sm text-[var(--success)]">{text.changed}</p>}
             <button type="submit" disabled={saving} className={primary}>
-              {saving ? text('Modification…', 'Updating…') : t('settings.changePassword')}
+              {saving ? text.updating : t('settings.changePassword')}
             </button>
           </form>
         ) : (
-          <p className="text-sm text-[var(--text-secondary)]">{text('La démonstration locale ne possède pas de mot de passe.', 'The local demo does not have a password.')}</p>
+          <p className="text-sm text-[var(--text-secondary)]">{text.noPassword}</p>
         )}
       </div>
       <div className={panel}>
-        <h2 className="section-title">{text('Consentement au traitement IA', 'AI data processing consent')}</h2>
+        <h2 className="section-title">{text.consent}</h2>
         <p role="status" className="text-sm text-[var(--text-secondary)]">
-          {consent ? text('Consentement actif dans ce navigateur.', 'Consent is active in this browser.') : text('Aucun consentement actif dans ce navigateur.', 'Consent is inactive in this browser.')}
+          {consent ? text.consentOn : text.consentOff}
         </p>
         {consent && (
           <>
             <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-              {text('Le retrait bloque les nouveaux imports IA sur cet appareil. Les documents déjà enregistrés restent disponibles dans le centre de connaissances.', 'Withdrawal blocks new AI imports on this device. Existing documents remain available in the knowledge center.')}
+              {text.consentHelp}
             </p>
             <button type="button" onClick={revoke} className="rounded-xl border border-[var(--border-medium)] px-4 py-2 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]">
-              {text('Retirer mon consentement', 'Withdraw consent')}
+              {text.withdraw}
             </button>
           </>
         )}
-        {privacyError && <p role="alert" className="text-sm text-[var(--danger)]">{privacyError}</p>}
+        {privacyError && <p role="alert" className="text-sm text-[var(--danger)]">{text.withdrawError}</p>}
       </div>
     </section>
   )
@@ -465,7 +478,7 @@ export default function SettingsPage() {
   const { t, text } = useText()
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('profile')
   const [prefs, setPrefs] = useState(() => loadPreferences())
-  const [prefError, setPrefError] = useState('')
+  const [prefError, setPrefError] = useState(false)
   const [oauthResult, setOauthResult] = useState<OAuthResult>(null)
 
   useEffect(() => {
@@ -484,14 +497,14 @@ export default function SettingsPage() {
       const next = savePreferences({ [key]: value })
       if (JSON.stringify(loadPreferences()[key]) !== JSON.stringify(value)) throw new Error()
       setPrefs(next)
-      setPrefError('')
+      setPrefError(false)
     } catch {
-      setPrefError(text('Préférences non enregistrées. Vérifiez le stockage du navigateur.', 'Preferences were not saved. Check browser storage.'))
+      setPrefError(true)
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [overflow-wrap:anywhere]">
       <PageHeader icon={Settings} title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <div className="flex flex-wrap gap-2">
@@ -499,7 +512,7 @@ export default function SettingsPage() {
           <button
             key={id}
             aria-pressed={tab === id}
-            onClick={() => { setTab(id); setPrefError(''); setOauthResult(null) }}
+            onClick={() => { setTab(id); setPrefError(false); setOauthResult(null) }}
             className="flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition"
             style={{
               borderColor: tab === id ? 'var(--primary)' : 'var(--border-subtle)',
@@ -563,7 +576,7 @@ export default function SettingsPage() {
           <div className={panel}>
             <h2 className="section-title">{t('settings.notifications')}</h2>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              {text('Ces réglages s’appliquent aux alertes du tableau de bord dans ce navigateur uniquement.', 'These settings apply to dashboard alerts in this browser only.')}
+              {text.notificationHelp}
             </p>
             <div className="space-y-1">
               {(['projectAlerts', 'riskAlerts'] as const).map((key) => (
@@ -580,7 +593,7 @@ export default function SettingsPage() {
           </div>
         </MotionCard>
       )}
-      {prefError && <p role="alert" className="text-sm text-[var(--danger)]">{prefError}</p>}
+      {prefError && <p role="alert" className="text-sm text-[var(--danger)]">{text.prefError}</p>}
     </div>
   )
 }

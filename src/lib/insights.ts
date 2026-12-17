@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/config'
+import { localize } from '../i18n/messages'
 import { healthScore, type Initiative } from '@/types/projects'
 import { displayDate, dollars, localToday, overdue, riskBand } from './portfolioDerived'
 
@@ -24,7 +26,7 @@ export function kindLabel(kind: InsightKind): string {
   return KIND_LABEL[kind]
 }
 
-export function generateInsights(initiatives: Initiative[], today = localToday()): Insight[] {
+export function generateInsights(initiatives: Initiative[], today = localToday(), locale: Locale = 'fr'): Insight[] {
   const insights: Insight[] = []
   const dependents = new Map<string, number>()
   for (const item of initiatives) {
@@ -35,28 +37,28 @@ export function generateInsights(initiatives: Initiative[], today = localToday()
   for (const item of initiatives) {
     const { id, name, budgetSpent, budgetPlanned, riskScore, status, owner, progress } = item
     const add = (kind: InsightKind, severity: Insight['severity'], detail: string) => {
-      insights.push({ id: `${kind}-${id}`, projectId: id, kind, severity, title: `${name} · ${kindLabel(kind)}`, detail })
+      insights.push({ id: `${kind}-${id}`, projectId: id, kind, severity, title: `${name} · ${localize(locale, kindLabel(kind))}`, detail })
     }
     const overBudget = budgetSpent > budgetPlanned
     if (overBudget) {
       add('budget', 'high', budgetPlanned
-        ? `Dépassement de ${dollars(budgetSpent - budgetPlanned)} sur ${dollars(budgetPlanned)} prévus.`
-        : `${dollars(budgetSpent)} dépensés sans budget prévu.`)
+        ? localize(locale, 'Dépassement de {amount} sur {budget} prévus.', { amount: dollars(budgetSpent - budgetPlanned, locale), budget: dollars(budgetPlanned, locale) })
+        : localize(locale, '{amount} dépensés sans budget prévu.', { amount: dollars(budgetSpent, locale) }))
     }
     if (status === 'completed') continue
     if (!overBudget && budgetPlanned > 0 && budgetSpent >= budgetPlanned * 0.95 && progress < 100) {
-      add('budget', 'medium', `Au moins 95 % du budget consommé pour ${progress} % d’avancement.`)
+      add('budget', 'medium', localize(locale, 'Au moins 95 % du budget consommé pour {progress} % d’avancement.', { progress }))
     }
     const late = overdue(item, today)
     const flagged = status === 'at-risk' || riskBand(riskScore) === 'high'
-    if (late) add('anomaly', 'high', `Échéance du ${displayDate(item.dueDate)} dépassée. Confirmer le planning avec ${owner}.`)
-    if (flagged) add('risk', riskBand(riskScore) === 'high' ? 'high' : 'medium', `Risque déclaré de ${riskScore}/100. Examiner le plan d’action avec ${owner}.`)
+    if (late) add('anomaly', 'high', localize(locale, 'Échéance du {date} dépassée. Confirmer le planning avec {owner}.', { date: displayDate(item.dueDate, locale), owner }))
+    if (flagged) add('risk', riskBand(riskScore) === 'high' ? 'high' : 'medium', localize(locale, 'Risque déclaré de {riskScore}/100. Examiner le plan d’action avec {owner}.', { riskScore, owner }))
     const count = dependents.get(id)
     if (count && (flagged || late || status === 'on-hold')) {
-      add('bottleneck', 'high', `Initiatives ouvertes dépendantes · ${count}. Vérifier les dates avec ${owner}.`)
+      add('bottleneck', 'high', localize(locale, 'Initiatives ouvertes dépendantes · {count}. Vérifier les dates avec {owner}.', { count, owner }))
     }
     if (!late && !flagged && !overBudget && status === 'on-track' && healthScore(item) >= 80) {
-      add('positive', 'low', `Indice de santé de ${healthScore(item)}/100 pour ${progress} % d’avancement.`)
+      add('positive', 'low', localize(locale, 'Indice de santé de {score}/100 pour {progress} % d’avancement.', { score: healthScore(item), progress }))
     }
   }
   const order = { high: 0, medium: 1, low: 2 }

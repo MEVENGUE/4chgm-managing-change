@@ -1,0 +1,1586 @@
+{
+  "En attente": {
+    "fr": "En attente",
+    "en": "Pending",
+    "de": "Ausstehend",
+    "zh": "等待中",
+    "ja": "待機中",
+    "ru": "В очереди"
+  },
+  "Traitement": {
+    "fr": "Traitement",
+    "en": "Processing",
+    "de": "In Bearbeitung",
+    "zh": "处理中",
+    "ja": "処理中",
+    "ru": "Обработка"
+  },
+  "Texte extrait": {
+    "fr": "Texte extrait",
+    "en": "Text extracted",
+    "de": "Text extrahiert",
+    "zh": "已提取文本",
+    "ja": "テキスト抽出済み",
+    "ru": "Текст извлечён"
+  },
+  "Indexé": {
+    "fr": "Indexé",
+    "en": "Indexed",
+    "de": "Indiziert",
+    "zh": "已编入索引",
+    "ja": "索引作成済み",
+    "ru": "Проиндексировано"
+  },
+  "Échec": {
+    "fr": "Échec",
+    "en": "Failed",
+    "de": "Fehlgeschlagen",
+    "zh": "失败",
+    "ja": "失敗",
+    "ru": "Ошибка"
+  },
+  "En traitement": {
+    "fr": "En traitement",
+    "en": "Processing",
+    "de": "In Bearbeitung",
+    "zh": "处理中",
+    "ja": "処理中",
+    "ru": "В обработке"
+  },
+  "Votre rôle ne permet pas cette suppression.": {
+    "fr": "Votre rôle ne permet pas cette suppression.",
+    "en": "Your role does not allow you to delete this document.",
+    "de": "Ihre Rolle erlaubt es Ihnen nicht, dieses Dokument zu löschen.",
+    "zh": "您的角色无权删除此文档。",
+    "ja": "現在のロールではこの文書を削除できません。",
+    "ru": "Ваша роль не позволяет удалить этот документ."
+  },
+  "Suppression non confirmée. Actualisez la liste avant de réessayer.": {
+    "fr": "Suppression non confirmée. Actualisez la liste avant de réessayer.",
+    "en": "Deletion could not be confirmed. Refresh the list before trying again.",
+    "de": "Das Löschen konnte nicht bestätigt werden. Aktualisieren Sie die Liste, bevor Sie es erneut versuchen.",
+    "zh": "无法确认是否已删除。请刷新列表后再试。",
+    "ja": "削除を確認できませんでした。一覧を更新してからもう一度お試しください。",
+    "ru": "Не удалось подтвердить удаление. Обновите список перед повторной попыткой."
+  },
+  "Local": {
+    "fr": "Local",
+    "en": "Local",
+    "de": "Lokal",
+    "zh": "本地",
+    "ja": "ローカル",
+    "ru": "Локальный"
+  },
+  "Exemple": {
+    "fr": "Exemple",
+    "en": "Example",
+    "de": "Beispiel",
+    "zh": "示例",
+    "ja": "サンプル",
+    "ru": "Пример"
+  },
+  "Extrait fourni par le serveur": {
+    "fr": "Extrait fourni par le serveur",
+    "en": "Excerpt from the server",
+    "de": "Auszug vom Server",
+    "zh": "服务器提供的摘录",
+    "ja": "サーバーから取得した抜粋",
+    "ru": "Фрагмент с сервера"
+  },
+  "Aperçu": {
+    "fr": "Aperçu",
+    "en": "Preview",
+    "de": "Vorschau",
+    "zh": "预览",
+    "ja": "プレビュー",
+    "ru": "Предпросмотр"
+  },
+  "Le traitement a échoué. Vérifiez le format et le contenu du fichier.": {
+    "fr": "Le traitement a échoué. Vérifiez le format et le contenu du fichier.",
+    "en": "Processing failed. Check the file format and content.",
+    "de": "Verarbeitung fehlgeschlagen. Prüfen Sie Format und Inhalt der Datei.",
+    "zh": "处理失败。请检查文件格式和内容。",
+    "ja": "処理に失敗しました。ファイルの形式と内容をご確認ください。",
+    "ru": "Ошибка обработки. Проверьте формат и содержимое файла."
+  },
+  "Actualisez la liste pour suivre le traitement.": {
+    "fr": "Actualisez la liste pour suivre le traitement.",
+    "en": "Refresh the list to check progress.",
+    "de": "Aktualisieren Sie die Liste, um den Fortschritt zu sehen.",
+    "zh": "请刷新列表查看处理进度。",
+    "ja": "一覧を更新して処理状況をご確認ください。",
+    "ru": "Обновите список, чтобы проверить ход обработки."
+  },
+  "Aucun extrait disponible.": {
+    "fr": "Aucun extrait disponible.",
+    "en": "No excerpt available.",
+    "de": "Kein Auszug verfügbar.",
+    "zh": "暂无摘录。",
+    "ja": "抜粋はありません。",
+    "ru": "Фрагмент недоступен."
+  },
+  "Supprimer": {
+    "fr": "Supprimer",
+    "en": "Delete",
+    "de": "Löschen",
+    "zh": "删除",
+    "ja": "削除",
+    "ru": "Удалить"
+  },
+  "Supprimer ce document pour tout l’espace ?": {
+    "fr": "Supprimer ce document pour tout l’espace ?",
+    "en": "Delete this document for everyone in the workspace?",
+    "de": "Dieses Dokument für alle im Arbeitsbereich löschen?",
+    "zh": "要为工作区内的所有成员删除此文档吗？",
+    "ja": "この文書を削除すると、ワークスペースの全員が閲覧できなくなります。削除しますか？",
+    "ru": "Удалить документ для всех участников рабочей области?"
+  },
+  "Supprimer cette copie locale ?": {
+    "fr": "Supprimer cette copie locale ?",
+    "en": "Delete this local copy?",
+    "de": "Diese lokale Kopie löschen?",
+    "zh": "要删除此本地副本吗？",
+    "ja": "このローカルコピーを削除しますか？",
+    "ru": "Удалить эту локальную копию?"
+  },
+  "Annuler": {
+    "fr": "Annuler",
+    "en": "Cancel",
+    "de": "Abbrechen",
+    "zh": "取消",
+    "ja": "キャンセル",
+    "ru": "Отмена"
+  },
+  "Suppression…": {
+    "fr": "Suppression…",
+    "en": "Deleting…",
+    "de": "Wird gelöscht…",
+    "zh": "正在删除…",
+    "ja": "削除中…",
+    "ru": "Удаление…"
+  },
+  "Confirmer": {
+    "fr": "Confirmer",
+    "en": "Confirm",
+    "de": "Bestätigen",
+    "zh": "确认",
+    "ja": "確認",
+    "ru": "Подтвердить"
+  },
+  "Centre de connaissances": {
+    "fr": "Centre de connaissances",
+    "en": "Knowledge center",
+    "de": "Wissenszentrum",
+    "zh": "知识中心",
+    "ja": "ナレッジセンター",
+    "ru": "База знаний"
+  },
+  "Documents de l’espace partagé": {
+    "fr": "Documents de l’espace partagé",
+    "en": "Shared workspace documents",
+    "de": "Dokumente im gemeinsamen Arbeitsbereich",
+    "zh": "共享工作区文档",
+    "ja": "共有ワークスペースの文書",
+    "ru": "Документы общей рабочей области"
+  },
+  "Démo · Données locales sur cet appareil": {
+    "fr": "Démo · Données locales sur cet appareil",
+    "en": "Demo · Data stored on this device",
+    "de": "Demo · Lokal auf diesem Gerät gespeicherte Daten",
+    "zh": "演示 · 数据保存在此设备上",
+    "ja": "デモ · この端末に保存されたデータ",
+    "ru": "Демо · Данные на этом устройстве"
+  },
+  "· Lecture seule": {
+    "fr": "· Lecture seule",
+    "en": "· Read only",
+    "de": "· Schreibgeschützt",
+    "zh": "· 只读",
+    "ja": "· 読み取り専用",
+    "ru": "· Только чтение"
+  },
+  "Actualiser": {
+    "fr": "Actualiser",
+    "en": "Refresh",
+    "de": "Aktualisieren",
+    "zh": "刷新",
+    "ja": "更新",
+    "ru": "Обновить"
+  },
+  "Importer un document": {
+    "fr": "Importer un document",
+    "en": "Import a document",
+    "de": "Dokument importieren",
+    "zh": "导入文档",
+    "ja": "文書をインポート",
+    "ru": "Импортировать документ"
+  },
+  "Chargement des documents…": {
+    "fr": "Chargement des documents…",
+    "en": "Loading documents…",
+    "de": "Dokumente werden geladen…",
+    "zh": "正在加载文档…",
+    "ja": "文書を読み込み中…",
+    "ru": "Загрузка документов…"
+  },
+  "Impossible de charger les documents de cet espace.": {
+    "fr": "Impossible de charger les documents de cet espace.",
+    "en": "Unable to load documents from this workspace.",
+    "de": "Dokumente aus diesem Arbeitsbereich konnten nicht geladen werden.",
+    "zh": "无法加载此工作区的文档。",
+    "ja": "このワークスペースの文書を読み込めませんでした。",
+    "ru": "Не удалось загрузить документы из этой рабочей области."
+  },
+  "Impossible de lire les documents enregistrés sur cet appareil.": {
+    "fr": "Impossible de lire les documents enregistrés sur cet appareil.",
+    "en": "Unable to read documents stored on this device.",
+    "de": "Die auf diesem Gerät gespeicherten Dokumente können nicht gelesen werden.",
+    "zh": "无法读取此设备上保存的文档。",
+    "ja": "この端末に保存された文書を読み込めませんでした。",
+    "ru": "Не удалось прочитать документы, сохранённые на этом устройстве."
+  },
+  "Réessayer": {
+    "fr": "Réessayer",
+    "en": "Try again",
+    "de": "Erneut versuchen",
+    "zh": "重试",
+    "ja": "再試行",
+    "ru": "Повторить попытку"
+  },
+  "Documents": {
+    "fr": "Documents",
+    "en": "Documents",
+    "de": "Dokumente",
+    "zh": "文档",
+    "ja": "文書",
+    "ru": "Документы"
+  },
+  "Indexés": {
+    "fr": "Indexés",
+    "en": "Indexed",
+    "de": "Indiziert",
+    "zh": "已编入索引",
+    "ja": "索引作成済み",
+    "ru": "Проиндексировано"
+  },
+  "Vos imports": {
+    "fr": "Vos imports",
+    "en": "Your imports",
+    "de": "Ihre Importe",
+    "zh": "您导入的文档",
+    "ja": "自分がインポートした文書",
+    "ru": "Ваши импорты"
+  },
+  "Guides pratiques": {
+    "fr": "Guides pratiques",
+    "en": "Practical guides",
+    "de": "Praxisleitfäden",
+    "zh": "实用指南",
+    "ja": "実践ガイド",
+    "ru": "Практические руководства"
+  },
+  "Recherche dans les documents et guides": {
+    "fr": "Recherche dans les documents et guides",
+    "en": "Search documents and guides",
+    "de": "Dokumente und Leitfäden durchsuchen",
+    "zh": "搜索文档和指南",
+    "ja": "文書とガイドを検索",
+    "ru": "Поиск по документам и руководствам"
+  },
+  "Titre, extrait, étiquette…": {
+    "fr": "Titre, extrait, étiquette…",
+    "en": "Title, excerpt, tag…",
+    "de": "Titel, Auszug, Schlagwort…",
+    "zh": "标题、摘录、标签…",
+    "ja": "タイトル、抜粋、タグ…",
+    "ru": "Название, фрагмент, тег…"
+  },
+  "Titre, contenu, étiquette…": {
+    "fr": "Titre, contenu, étiquette…",
+    "en": "Title, content, tag…",
+    "de": "Titel, Inhalt, Schlagwort…",
+    "zh": "标题、内容、标签…",
+    "ja": "タイトル、内容、タグ…",
+    "ru": "Название, содержимое, тег…"
+  },
+  "Étiquette": {
+    "fr": "Étiquette",
+    "en": "Tag",
+    "de": "Schlagwort",
+    "zh": "标签",
+    "ja": "タグ",
+    "ru": "Тег"
+  },
+  "Toutes les étiquettes": {
+    "fr": "Toutes les étiquettes",
+    "en": "All tags",
+    "de": "Alle Schlagwörter",
+    "zh": "所有标签",
+    "ja": "すべてのタグ",
+    "ru": "Все теги"
+  },
+  "Documents (": {
+    "fr": "Documents (",
+    "en": "Documents (",
+    "de": "Dokumente (",
+    "zh": "文档 (",
+    "ja": "文書 (",
+    "ru": "Документы ("
+  },
+  "Aucun document ne correspond à ces critères.": {
+    "fr": "Aucun document ne correspond à ces critères.",
+    "en": "No documents match these criteria.",
+    "de": "Keine Dokumente entsprechen diesen Kriterien.",
+    "zh": "没有符合条件的文档。",
+    "ja": "条件に一致する文書がありません。",
+    "ru": "Нет документов, соответствующих этим условиям."
+  },
+  "Aucun document dans cet espace.": {
+    "fr": "Aucun document dans cet espace.",
+    "en": "There are no documents in this workspace.",
+    "de": "Dieser Arbeitsbereich enthält keine Dokumente.",
+    "zh": "此工作区暂无文档。",
+    "ja": "このワークスペースには文書がありません。",
+    "ru": "В этой рабочей области нет документов."
+  },
+  "Aucun guide ne correspond à ces critères.": {
+    "fr": "Aucun guide ne correspond à ces critères.",
+    "en": "No guides match these criteria.",
+    "de": "Keine Leitfäden entsprechen diesen Kriterien.",
+    "zh": "没有符合条件的指南。",
+    "ja": "条件に一致するガイドがありません。",
+    "ru": "Нет руководств, соответствующих этим условиям."
+  },
+  "Document reçu. Son état de traitement figure dans la liste.": {
+    "fr": "Document reçu. Son état de traitement figure dans la liste.",
+    "en": "Document received. Check the list for its processing status.",
+    "de": "Dokument empfangen. Den Bearbeitungsstand finden Sie in der Liste.",
+    "zh": "已收到文档。请在列表中查看处理状态。",
+    "ja": "文書を受け取りました。処理状況は一覧で確認できます。",
+    "ru": "Документ получен. Статус обработки отображается в списке."
+  },
+  "Document enregistré sur cet appareil.": {
+    "fr": "Document enregistré sur cet appareil.",
+    "en": "Document saved on this device.",
+    "de": "Dokument auf diesem Gerät gespeichert.",
+    "zh": "文档已保存在此设备上。",
+    "ja": "この端末に文書を保存しました。",
+    "ru": "Документ сохранён на этом устройстве."
+  },
+  "Simulations locales": {
+    "fr": "Simulations locales",
+    "en": "Local simulations",
+    "de": "Lokale Simulationen",
+    "zh": "本地模拟",
+    "ja": "ローカルシミュレーション",
+    "ru": "Локальные симуляции"
+  },
+  "Démonstration · aucun import ni traitement serveur.": {
+    "fr": "Démonstration · aucun import ni traitement serveur.",
+    "en": "Demo · No data is imported or processed on the server.",
+    "de": "Demo · Keine Importe oder Verarbeitung auf dem Server.",
+    "zh": "演示 · 不会在服务器上导入或处理数据。",
+    "ja": "デモ · サーバーでのインポートや処理は行いません。",
+    "ru": "Демо · Данные не импортируются и не обрабатываются на сервере."
+  },
+  "Choisir un connecteur →": {
+    "fr": "Choisir un connecteur →",
+    "en": "Choose a connector →",
+    "de": "Konnektor auswählen →",
+    "zh": "选择连接器 →",
+    "ja": "コネクタを選択 →",
+    "ru": "Выбрать коннектор →"
+  },
+  "Connecteurs de démonstration": {
+    "fr": "Connecteurs de démonstration",
+    "en": "Demo connectors",
+    "de": "Demo-Konnektoren",
+    "zh": "演示连接器",
+    "ja": "デモ用コネクタ",
+    "ru": "Демонстрационные коннекторы"
+  },
+  "Stockage local inaccessible.": {
+    "fr": "Stockage local inaccessible.",
+    "en": "Local storage is unavailable.",
+    "de": "Kein Zugriff auf den lokalen Speicher.",
+    "zh": "无法访问本地存储。",
+    "ja": "ローカルストレージにアクセスできません。",
+    "ru": "Локальное хранилище недоступно."
+  },
+  "Activez une simulation dans les intégrations pour suivre les essais ici.": {
+    "fr": "Activez une simulation dans les intégrations pour suivre les essais ici.",
+    "en": "Enable a simulation in Integrations to track test runs here.",
+    "de": "Aktivieren Sie unter „Integrationen“ eine Simulation, um die Testläufe hier zu verfolgen.",
+    "zh": "请在“集成”中启用模拟，即可在此跟踪测试情况。",
+    "ja": "「連携」でシミュレーションを有効にすると、ここでテストの実行状況を確認できます。",
+    "ru": "Включите симуляцию в разделе «Интеграции», чтобы отслеживать тестовые запуски здесь."
+  },
+  "Essais ·": {
+    "fr": "Essais ·",
+    "en": "Test runs ·",
+    "de": "Testläufe ·",
+    "zh": "测试次数 ·",
+    "ja": "テスト回数 ·",
+    "ru": "Тестовые запуски ·"
+  },
+  "Dernier essai ·": {
+    "fr": "Dernier essai ·",
+    "en": "Last test run ·",
+    "de": "Letzter Testlauf ·",
+    "zh": "上次测试 ·",
+    "ja": "前回のテスト ·",
+    "ru": "Последний запуск ·"
+  },
+  "Exemple de correspondance · Jira": {
+    "fr": "Exemple de correspondance · Jira",
+    "en": "Sample field mapping · Jira",
+    "de": "Beispiel für die Feldzuordnung · Jira",
+    "zh": "字段映射示例 · Jira",
+    "ja": "フィールドの対応例 · Jira",
+    "ru": "Пример сопоставления полей · Jira"
+  },
+  "Réinitialiser": {
+    "fr": "Réinitialiser",
+    "en": "Reset",
+    "de": "Zurücksetzen",
+    "zh": "重置",
+    "ja": "リセット",
+    "ru": "Сбросить"
+  },
+  "Cet aperçu est temporaire. Aucun changement ne sera appliqué à vos données.": {
+    "fr": "Cet aperçu est temporaire. Aucun changement ne sera appliqué à vos données.",
+    "en": "This preview is temporary. Your data will remain unchanged.",
+    "de": "Diese Vorschau ist vorübergehend. Ihre Daten bleiben unverändert.",
+    "zh": "此预览为临时预览，不会更改您的数据。",
+    "ja": "これは一時的なプレビューです。データには変更が加えられません。",
+    "ru": "Это временный предпросмотр. Ваши данные останутся без изменений."
+  },
+  "Impossible de charger les traitements de cet espace. Réessayez.": {
+    "fr": "Impossible de charger les traitements de cet espace. Réessayez.",
+    "en": "Unable to load jobs from this workspace. Try again.",
+    "de": "Die Verarbeitungsvorgänge dieses Arbeitsbereichs konnten nicht geladen werden. Versuchen Sie es erneut.",
+    "zh": "无法加载此工作区的处理任务。请重试。",
+    "ja": "このワークスペースの処理一覧を読み込めませんでした。もう一度お試しください。",
+    "ru": "Не удалось загрузить задания этой рабочей области. Повторите попытку."
+  },
+  "Nouvel échec. Vérifiez le contenu et le format du document avant de réessayer.": {
+    "fr": "Nouvel échec. Vérifiez le contenu et le format du document avant de réessayer.",
+    "en": "Processing failed again. Check the document content and format before trying again.",
+    "de": "Verarbeitung erneut fehlgeschlagen. Prüfen Sie vor dem nächsten Versuch Inhalt und Format des Dokuments.",
+    "zh": "处理再次失败。请检查文档内容和格式后重试。",
+    "ja": "処理に再び失敗しました。文書の内容と形式を確認してからもう一度お試しください。",
+    "ru": "Обработка снова завершилась ошибкой. Проверьте содержимое и формат документа перед повторной попыткой."
+  },
+  "Relance non confirmée. Actualisez la liste pour connaître le dernier état.": {
+    "fr": "Relance non confirmée. Actualisez la liste pour connaître le dernier état.",
+    "en": "Unable to confirm the restart. Refresh the list to see the latest status.",
+    "de": "Der Neustart konnte nicht bestätigt werden. Aktualisieren Sie die Liste, um den aktuellen Stand zu sehen.",
+    "zh": "无法确认是否已重新启动。请刷新列表查看最新状态。",
+    "ja": "再実行を確認できませんでした。一覧を更新して最新の状態をご確認ください。",
+    "ru": "Не удалось подтвердить перезапуск. Обновите список, чтобы увидеть текущий статус."
+  },
+  "Traitements documentaires": {
+    "fr": "Traitements documentaires",
+    "en": "Document processing",
+    "de": "Dokumentverarbeitung",
+    "zh": "文档处理",
+    "ja": "文書処理",
+    "ru": "Обработка документов"
+  },
+  "Import, extraction du texte et indexation des documents de votre espace.": {
+    "fr": "Import, extraction du texte et indexation des documents de votre espace.",
+    "en": "Import, text extraction and indexing for documents in your workspace.",
+    "de": "Import, Textextraktion und Indexierung der Dokumente in Ihrem Arbeitsbereich.",
+    "zh": "导入工作区文档、提取文本并编制索引。",
+    "ja": "ワークスペース内の文書のインポート、テキスト抽出、索引作成を管理します。",
+    "ru": "Импорт документов рабочей области, извлечение текста и индексация."
+  },
+  "Actualisation des traitements…": {
+    "fr": "Actualisation des traitements…",
+    "en": "Refreshing jobs…",
+    "de": "Vorgänge werden aktualisiert…",
+    "zh": "正在刷新处理任务…",
+    "ja": "処理状況を更新中…",
+    "ru": "Обновление заданий…"
+  },
+  "En attente ou en cours": {
+    "fr": "En attente ou en cours",
+    "en": "Pending or in progress",
+    "de": "Ausstehend oder in Bearbeitung",
+    "zh": "等待中或处理中",
+    "ja": "待機中または処理中",
+    "ru": "В очереди или в работе"
+  },
+  "Texte extrait seul": {
+    "fr": "Texte extrait seul",
+    "en": "Text extracted only",
+    "de": "Nur Text extrahiert",
+    "zh": "仅提取文本",
+    "ja": "テキスト抽出のみ",
+    "ru": "Только извлечение текста"
+  },
+  "En échec": {
+    "fr": "En échec",
+    "en": "Failed",
+    "de": "Fehlgeschlagen",
+    "zh": "处理失败",
+    "ja": "失敗",
+    "ru": "С ошибкой"
+  },
+  "Suivi automatique suspendu. Actualisez pour suivre les traitements plus longs.": {
+    "fr": "Suivi automatique suspendu. Actualisez pour suivre les traitements plus longs.",
+    "en": "Automatic updates paused. Refresh to check longer jobs.",
+    "de": "Automatische Aktualisierung pausiert. Aktualisieren Sie die Liste, um längere Vorgänge zu verfolgen.",
+    "zh": "自动更新已暂停。请刷新页面，查看耗时较长的任务进度。",
+    "ja": "自動更新は一時停止中です。時間のかかる処理は手動で更新してご確認ください。",
+    "ru": "Автообновление приостановлено. Обновите список, чтобы проверить длительные задания."
+  },
+  "Suivi automatique toutes les 10 secondes pendant une minute.": {
+    "fr": "Suivi automatique toutes les 10 secondes pendant une minute.",
+    "en": "Updates automatically every 10 seconds for one minute.",
+    "de": "Eine Minute lang alle 10 Sekunden automatisch aktualisiert.",
+    "zh": "每 10 秒自动更新一次，持续 1 分钟。",
+    "ja": "1 分間、10 秒ごとに自動更新します。",
+    "ru": "Автообновление каждые 10 секунд в течение минуты."
+  },
+  "Relancer le traitement de": {
+    "fr": "Relancer le traitement de",
+    "en": "Restart processing for",
+    "de": "Verarbeitung erneut starten für",
+    "zh": "是否重新处理",
+    "ja": "再処理するファイル",
+    "ru": "Повторить обработку файла"
+  },
+  "Une fois le consentement enregistré, le traitement sera relancé sur ce document.": {
+    "fr": "Une fois le consentement enregistré, le traitement sera relancé sur ce document.",
+    "en": "Processing will restart for this document once your consent has been recorded.",
+    "de": "Sobald Ihre Einwilligung gespeichert ist, wird dieses Dokument erneut verarbeitet.",
+    "zh": "记录您的同意后，系统将重新处理此文档。",
+    "ja": "同意が記録されると、この文書の処理を再実行します。",
+    "ru": "После сохранения вашего согласия обработка документа запустится снова."
+  },
+  "Fichiers ·": {
+    "fr": "Fichiers ·",
+    "en": "Files ·",
+    "de": "Dateien ·",
+    "zh": "文件 ·",
+    "ja": "ファイル ·",
+    "ru": "Файлы ·"
+  },
+  "Rechercher un fichier": {
+    "fr": "Rechercher un fichier",
+    "en": "Search for a file",
+    "de": "Datei suchen",
+    "zh": "搜索文件",
+    "ja": "ファイルを検索",
+    "ru": "Поиск файла"
+  },
+  "Nom du fichier": {
+    "fr": "Nom du fichier",
+    "en": "File name",
+    "de": "Dateiname",
+    "zh": "文件名",
+    "ja": "ファイル名",
+    "ru": "Имя файла"
+  },
+  "État du traitement": {
+    "fr": "État du traitement",
+    "en": "Processing status",
+    "de": "Verarbeitungsstatus",
+    "zh": "处理状态",
+    "ja": "処理状況",
+    "ru": "Статус обработки"
+  },
+  "Tous les états": {
+    "fr": "Tous les états",
+    "en": "All statuses",
+    "de": "Alle Status",
+    "zh": "所有状态",
+    "ja": "すべての状態",
+    "ru": "Все статусы"
+  },
+  "Documents →": {
+    "fr": "Documents →",
+    "en": "Documents →",
+    "de": "Dokumente →",
+    "zh": "文档 →",
+    "ja": "文書 →",
+    "ru": "Документы →"
+  },
+  "Aucun résultat pour cette sélection.": {
+    "fr": "Aucun résultat pour cette sélection.",
+    "en": "No results for this selection.",
+    "de": "Keine Ergebnisse für diese Auswahl.",
+    "zh": "当前筛选条件下没有结果。",
+    "ja": "選択した条件に一致する結果がありません。",
+    "ru": "По выбранным условиям ничего не найдено."
+  },
+  "Aucun document enregistré dans cet espace.": {
+    "fr": "Aucun document enregistré dans cet espace.",
+    "en": "No documents have been saved in this workspace.",
+    "de": "In diesem Arbeitsbereich sind keine Dokumente gespeichert.",
+    "zh": "此工作区尚未保存任何文档。",
+    "ja": "このワークスペースには文書が保存されていません。",
+    "ru": "В этой рабочей области нет сохранённых документов."
+  },
+  "Recherche par mots-clés disponible. Indexation vectorielle indisponible.": {
+    "fr": "Recherche par mots-clés disponible. Indexation vectorielle indisponible.",
+    "en": "Keyword search is available. Vector indexing is unavailable.",
+    "de": "Stichwortsuche verfügbar. Vektorindexierung nicht verfügbar.",
+    "zh": "可使用关键词搜索，向量索引暂不可用。",
+    "ja": "キーワード検索は利用できます。ベクトル索引は作成できません。",
+    "ru": "Доступен поиск по ключевым словам. Векторная индексация недоступна."
+  },
+  "Aucun texte exploitable. Vérifiez le fichier.": {
+    "fr": "Aucun texte exploitable. Vérifiez le fichier.",
+    "en": "No usable text found. Check the file.",
+    "de": "Kein verwertbarer Text gefunden. Prüfen Sie die Datei.",
+    "zh": "未找到可用文本。请检查文件。",
+    "ja": "利用できるテキストが見つかりません。ファイルをご確認ください。",
+    "ru": "Пригодный для обработки текст не найден. Проверьте файл."
+  },
+  "État inconnu": {
+    "fr": "État inconnu",
+    "en": "Unknown status",
+    "de": "Unbekannter Status",
+    "zh": "未知状态",
+    "ja": "状態不明",
+    "ru": "Неизвестный статус"
+  },
+  "Relance en cours…": {
+    "fr": "Relance en cours…",
+    "en": "Restarting…",
+    "de": "Wird neu gestartet…",
+    "zh": "正在重新启动…",
+    "ja": "再実行中…",
+    "ru": "Повторный запуск…"
+  },
+  "Relancer le traitement": {
+    "fr": "Relancer le traitement",
+    "en": "Restart processing",
+    "de": "Verarbeitung erneut starten",
+    "zh": "重新处理",
+    "ja": "処理を再実行",
+    "ru": "Повторить обработку"
+  },
+  "Acceptez la politique de traitement des données avant cet import.": {
+    "fr": "Acceptez la politique de traitement des données avant cet import.",
+    "en": "Accept the data processing policy before importing.",
+    "de": "Stimmen Sie vor dem Import der Richtlinie zur Datenverarbeitung zu.",
+    "zh": "请先同意数据处理政策，再导入文档。",
+    "ja": "インポートの前にデータ処理方針に同意してください。",
+    "ru": "Перед импортом примите политику обработки данных."
+  },
+  "Indiquez un titre et un contenu ou choisissez un fichier.": {
+    "fr": "Indiquez un titre et un contenu ou choisissez un fichier.",
+    "en": "Enter a title and content or choose a file.",
+    "de": "Geben Sie Titel und Inhalt ein oder wählen Sie eine Datei aus.",
+    "zh": "请输入标题和内容，或选择文件。",
+    "ja": "タイトルと内容を入力するか、ファイルを選択してください。",
+    "ru": "Введите заголовок и текст или выберите файл."
+  },
+  "La note dépasse la limite de 4 Mo.": {
+    "fr": "La note dépasse la limite de 4 Mo.",
+    "en": "The note exceeds the 4 MB limit.",
+    "de": "Die Notiz überschreitet die Grenze von 4 MB.",
+    "zh": "笔记超过 4 MB 的大小限制。",
+    "ja": "メモが上限の 4 MB を超えています。",
+    "ru": "Размер заметки превышает 4 МБ."
+  },
+  "Import indisponible.": {
+    "fr": "Import indisponible.",
+    "en": "Import unavailable.",
+    "de": "Import nicht verfügbar.",
+    "zh": "暂时无法导入。",
+    "ja": "現在インポートできません。",
+    "ru": "Импорт недоступен."
+  },
+  "Fichier local": {
+    "fr": "Fichier local",
+    "en": "Local file",
+    "de": "Lokale Datei",
+    "zh": "本地文件",
+    "ja": "ローカルファイル",
+    "ru": "Локальный файл"
+  },
+  "Note locale": {
+    "fr": "Note locale",
+    "en": "Local note",
+    "de": "Lokale Notiz",
+    "zh": "本地笔记",
+    "ja": "ローカルメモ",
+    "ru": "Локальная заметка"
+  },
+  "Votre rôle ne permet pas cet import.": {
+    "fr": "Votre rôle ne permet pas cet import.",
+    "en": "Your role does not allow this import.",
+    "de": "Ihre Rolle erlaubt diesen Import nicht.",
+    "zh": "您的角色无权执行此导入操作。",
+    "ja": "現在のロールではインポートできません。",
+    "ru": "Ваша роль не позволяет выполнить этот импорт."
+  },
+  "Le fichier dépasse la limite de 4 Mo.": {
+    "fr": "Le fichier dépasse la limite de 4 Mo.",
+    "en": "The file exceeds the 4 MB limit.",
+    "de": "Die Datei überschreitet die Grenze von 4 MB.",
+    "zh": "文件超过 4 MB 的大小限制。",
+    "ja": "ファイルが上限の 4 MB を超えています。",
+    "ru": "Размер файла превышает 4 МБ."
+  },
+  "Le serveur a refusé le format ou le contenu du document.": {
+    "fr": "Le serveur a refusé le format ou le contenu du document.",
+    "en": "The server rejected the document format or content.",
+    "de": "Der Server hat das Format oder den Inhalt des Dokuments abgelehnt.",
+    "zh": "服务器拒绝了此文档的格式或内容。",
+    "ja": "文書の形式または内容が原因でサーバーが受け付けませんでした。",
+    "ru": "Сервер отклонил формат или содержимое документа."
+  },
+  "Import non confirmé. Vérifiez la liste des documents avant de réessayer.": {
+    "fr": "Import non confirmé. Vérifiez la liste des documents avant de réessayer.",
+    "en": "Unable to confirm the import. Check the document list before trying again.",
+    "de": "Der Import konnte nicht bestätigt werden. Prüfen Sie vor dem nächsten Versuch die Dokumentliste.",
+    "zh": "无法确认是否已导入。请检查文档列表后再试。",
+    "ja": "インポートを確認できませんでした。文書一覧を確認してからもう一度お試しください。",
+    "ru": "Не удалось подтвердить импорт. Проверьте список документов перед повторной попыткой."
+  },
+  "Fermer": {
+    "fr": "Fermer",
+    "en": "Close",
+    "de": "Schließen",
+    "zh": "关闭",
+    "ja": "閉じる",
+    "ru": "Закрыть"
+  },
+  "Les membres de votre espace pourront consulter ce document.": {
+    "fr": "Les membres de votre espace pourront consulter ce document.",
+    "en": "Members of your workspace will be able to view this document.",
+    "de": "Mitglieder Ihres Arbeitsbereichs können dieses Dokument einsehen.",
+    "zh": "工作区成员将可以查看此文档。",
+    "ja": "ワークスペースのメンバーがこの文書を閲覧できるようになります。",
+    "ru": "Участники вашей рабочей области смогут просматривать этот документ."
+  },
+  "Cette copie reste dans le stockage de votre navigateur.": {
+    "fr": "Cette copie reste dans le stockage de votre navigateur.",
+    "en": "This copy stays in your browser’s local storage.",
+    "de": "Diese Kopie bleibt im lokalen Speicher Ihres Browsers.",
+    "zh": "此副本仅保存在浏览器的本地存储中。",
+    "ja": "このコピーはブラウザーのローカルストレージに保存されます。",
+    "ru": "Эта копия остаётся в локальном хранилище браузера."
+  },
+  "Ko": {
+    "fr": "Ko",
+    "en": "KB",
+    "de": "KB",
+    "zh": "KB",
+    "ja": "KB",
+    "ru": "КБ"
+  },
+  "Retirer": {
+    "fr": "Retirer",
+    "en": "Remove",
+    "de": "Entfernen",
+    "zh": "移除",
+    "ja": "取り除く",
+    "ru": "Убрать"
+  },
+  "Fichier": {
+    "fr": "Fichier",
+    "en": "File",
+    "de": "Datei",
+    "zh": "文件",
+    "ja": "ファイル",
+    "ru": "Файл"
+  },
+  "Fichier non accepté.": {
+    "fr": "Fichier non accepté.",
+    "en": "File not accepted.",
+    "de": "Datei nicht akzeptiert.",
+    "zh": "无法接受此文件。",
+    "ja": "このファイルは使用できません。",
+    "ru": "Файл не принят."
+  },
+  "4 Mo maximum ·": {
+    "fr": "4 Mo maximum ·",
+    "en": "Up to 4 MB ·",
+    "de": "Höchstens 4 MB ·",
+    "zh": "最大 4 MB ·",
+    "ja": "最大 4 MB ·",
+    "ru": "До 4 МБ ·"
+  },
+  "Ou rédiger une note": {
+    "fr": "Ou rédiger une note",
+    "en": "Or write a note",
+    "de": "Oder eine Notiz verfassen",
+    "zh": "或撰写笔记",
+    "ja": "またはメモを作成",
+    "ru": "Или создайте заметку"
+  },
+  "Titre": {
+    "fr": "Titre",
+    "en": "Title",
+    "de": "Titel",
+    "zh": "标题",
+    "ja": "タイトル",
+    "ru": "Заголовок"
+  },
+  "Contenu": {
+    "fr": "Contenu",
+    "en": "Content",
+    "de": "Inhalt",
+    "zh": "内容",
+    "ja": "内容",
+    "ru": "Содержимое"
+  },
+  "Importer le fichier": {
+    "fr": "Importer le fichier",
+    "en": "Import file",
+    "de": "Datei importieren",
+    "zh": "导入文件",
+    "ja": "ファイルをインポート",
+    "ru": "Импортировать файл"
+  },
+  "Enregistrer la note": {
+    "fr": "Enregistrer la note",
+    "en": "Save note",
+    "de": "Notiz speichern",
+    "zh": "保存笔记",
+    "ja": "メモを保存",
+    "ru": "Сохранить заметку"
+  },
+  "ADKAR Change Model Rollout": {
+    "fr": "Mettre en œuvre le modèle de changement ADKAR",
+    "en": "ADKAR Change Model Rollout",
+    "de": "Das ADKAR-Modell für Veränderungen einführen",
+    "zh": "推行 ADKAR 变革模型",
+    "ja": "ADKAR 変革モデルの導入",
+    "ru": "Внедрение модели изменений ADKAR"
+  },
+  "Change Management": {
+    "fr": "Conduite du changement",
+    "en": "Change Management",
+    "de": "Veränderungsmanagement",
+    "zh": "变革管理",
+    "ja": "変革マネジメント",
+    "ru": "Управление изменениями"
+  },
+  "Assess Awareness gaps": {
+    "fr": "Repérer ce qui reste à expliquer sur la nécessité du changement",
+    "en": "Assess Awareness gaps",
+    "de": "Klären, wo das Bewusstsein für die Notwendigkeit des Wandels fehlt",
+    "zh": "评估团队对变革必要性的认识还有哪些不足",
+    "ja": "変革の必要性が十分に認識されていない点を把握する",
+    "ru": "Выявить пробелы в понимании необходимости изменений"
+  },
+  "Build Desire through sponsorship": {
+    "fr": "Mobiliser les responsables pour susciter l’adhésion",
+    "en": "Build Desire through sponsorship",
+    "de": "Mit Unterstützung der Führungskräfte die Bereitschaft zum Wandel fördern",
+    "zh": "借助管理层支持激发参与变革的意愿",
+    "ja": "推進責任者の支援を得て参加意欲を高める",
+    "ru": "Укрепить мотивацию при поддержке руководителей"
+  },
+  "Deliver Knowledge training": {
+    "fr": "Transmettre les connaissances nécessaires par la formation",
+    "en": "Deliver Knowledge training",
+    "de": "Das nötige Wissen in Schulungen vermitteln",
+    "zh": "通过培训传授所需知识",
+    "ja": "研修を通じて必要な知識を伝える",
+    "ru": "Передать необходимые знания на обучении"
+  },
+  "Enable Ability with coaching": {
+    "fr": "Accompagner la mise en pratique par du coaching",
+    "en": "Enable Ability with coaching",
+    "de": "Den Praxistransfer durch Coaching unterstützen",
+    "zh": "通过辅导提升实践能力",
+    "ja": "コーチングで実践力を養う",
+    "ru": "Развить практические навыки с помощью наставничества"
+  },
+  "Reinforce with metrics": {
+    "fr": "Consolider les acquis à l’aide d’indicateurs",
+    "en": "Reinforce with metrics",
+    "de": "Fortschritte mit Kennzahlen festigen",
+    "zh": "通过指标跟踪巩固成果",
+    "ja": "指標を活用して変革を定着させる",
+    "ru": "Закрепить результаты с помощью показателей"
+  },
+  "Cloud Migration Wave Planning": {
+    "fr": "Planifier la migration vers le cloud par vagues",
+    "en": "Cloud Migration Wave Planning",
+    "de": "Cloud-Migration in Etappen planen",
+    "zh": "分批规划云迁移",
+    "ja": "クラウド移行の段階別計画",
+    "ru": "Поэтапное планирование миграции в облако"
+  },
+  "Cloud & DevOps": {
+    "fr": "Cloud et DevOps",
+    "en": "Cloud & DevOps",
+    "de": "Cloud und DevOps",
+    "zh": "云计算与 DevOps",
+    "ja": "クラウドと DevOps",
+    "ru": "Облачные технологии и DevOps"
+  },
+  "Inventory workloads": {
+    "fr": "Recenser les charges de travail",
+    "en": "Inventory workloads",
+    "de": "Arbeitslasten erfassen",
+    "zh": "清点工作负载",
+    "ja": "ワークロードを棚卸しする",
+    "ru": "Составить перечень рабочих нагрузок"
+  },
+  "Define landing zones": {
+    "fr": "Définir les environnements cloud d’accueil",
+    "en": "Define landing zones",
+    "de": "Zielumgebungen in der Cloud festlegen",
+    "zh": "确定云端着陆区",
+    "ja": "移行先のランディングゾーンを定める",
+    "ru": "Определить целевые облачные среды"
+  },
+  "Establish CI/CD guardrails": {
+    "fr": "Définir les contrôles à appliquer aux pipelines CI/CD",
+    "en": "Establish CI/CD guardrails",
+    "de": "Kontrollen für CI/CD festlegen",
+    "zh": "建立 CI/CD 管控机制",
+    "ja": "CI/CD の管理ルールを設ける",
+    "ru": "Установить правила контроля CI/CD"
+  },
+  "Migrate wave 1 (low risk)": {
+    "fr": "Migrer le premier lot à faible risque",
+    "en": "Migrate wave 1 (low risk)",
+    "de": "Erste Gruppe mit geringem Risiko migrieren",
+    "zh": "迁移首批低风险工作负载",
+    "ja": "リスクの低い第 1 グループを移行する",
+    "ru": "Перенести первую группу с низким риском"
+  },
+  "Validate observability & cost baselines": {
+    "fr": "Valider les valeurs de référence pour l’observabilité et les coûts",
+    "en": "Validate observability & cost baselines",
+    "de": "Referenzwerte für Observability und Kosten prüfen",
+    "zh": "验证可观测性与成本基线",
+    "ja": "可観測性とコストの基準値を検証する",
+    "ru": "Проверить базовые показатели наблюдаемости и затрат"
+  },
+  "ERP Cutover Readiness": {
+    "fr": "Préparer la bascule vers le nouvel ERP",
+    "en": "ERP Cutover Readiness",
+    "de": "Umstellung auf das neue ERP-System vorbereiten",
+    "zh": "ERP 系统切换准备",
+    "ja": "ERP 切り替えの準備",
+    "ru": "Подготовка к переходу на новую ERP-систему"
+  },
+  "Program Governance": {
+    "fr": "Gouvernance des programmes",
+    "en": "Program Governance",
+    "de": "Programmsteuerung",
+    "zh": "项目群治理",
+    "ja": "プログラムガバナンス",
+    "ru": "Управление программами"
+  },
+  "Freeze scope": {
+    "fr": "Figer le périmètre",
+    "en": "Freeze scope",
+    "de": "Umfang verbindlich festlegen",
+    "zh": "冻结项目范围",
+    "ja": "対象範囲を確定する",
+    "ru": "Зафиксировать объём работ"
+  },
+  "Run dress rehearsal": {
+    "fr": "Répéter la bascule en conditions réelles",
+    "en": "Run dress rehearsal",
+    "de": "Eine Generalprobe durchführen",
+    "zh": "开展全流程切换演练",
+    "ja": "本番を想定したリハーサルを行う",
+    "ru": "Провести генеральную репетицию перехода"
+  },
+  "Validate data reconciliation": {
+    "fr": "Valider le rapprochement des données",
+    "en": "Validate data reconciliation",
+    "de": "Den Datenabgleich prüfen",
+    "zh": "核实数据核对结果",
+    "ja": "データの照合結果を確認する",
+    "ru": "Проверить результаты сверки данных"
+  },
+  "Activate war room": {
+    "fr": "Activer la cellule de coordination",
+    "en": "Activate war room",
+    "de": "Das Einsatzteam aktivieren",
+    "zh": "启动集中协调机制",
+    "ja": "対策本部を立ち上げる",
+    "ru": "Активировать координационный штаб"
+  },
+  "Hypercare for 30 days": {
+    "fr": "Assurer un suivi renforcé pendant 30 jours",
+    "en": "Hypercare for 30 days",
+    "de": "30 Tage lang intensive Betreuung anbieten",
+    "zh": "提供 30 天的强化支持",
+    "ja": "30 日間の集中サポートを行う",
+    "ru": "Обеспечить усиленную поддержку на 30 дней"
+  },
+  "AI Adoption Playbook": {
+    "fr": "Guide d’adoption de l’IA",
+    "en": "AI Adoption Playbook",
+    "de": "Leitfaden zur Einführung von KI",
+    "zh": "AI 应用指南",
+    "ja": "AI 導入ガイド",
+    "ru": "Руководство по внедрению ИИ"
+  },
+  "AI & Data": {
+    "fr": "IA et données",
+    "en": "AI & Data",
+    "de": "KI und Daten",
+    "zh": "人工智能与数据",
+    "ja": "AI とデータ",
+    "ru": "ИИ и данные"
+  },
+  "Identify high-ROI use cases": {
+    "fr": "Identifier les usages à fort retour sur investissement",
+    "en": "Identify high-ROI use cases",
+    "de": "Anwendungsfälle mit hoher Kapitalrendite finden",
+    "zh": "确定投资回报率高的应用场景",
+    "ja": "投資対効果の高い活用事例を特定する",
+    "ru": "Выявить сценарии с высокой отдачей от инвестиций"
+  },
+  "Establish data governance": {
+    "fr": "Mettre en place la gouvernance des données",
+    "en": "Establish data governance",
+    "de": "Regeln für den Umgang mit Daten festlegen",
+    "zh": "建立数据治理机制",
+    "ja": "データガバナンス体制を整える",
+    "ru": "Ввести правила управления данными"
+  },
+  "Pilot with human-in-the-loop": {
+    "fr": "Lancer un pilote avec validation humaine",
+    "en": "Pilot with human-in-the-loop",
+    "de": "Ein Pilotprojekt mit menschlicher Kontrolle starten",
+    "zh": "开展由人工参与审核的试点",
+    "ja": "人による確認を組み込んで試験運用する",
+    "ru": "Запустить пилотный проект с участием человека в проверке результатов"
+  },
+  "Measure adoption & drift": {
+    "fr": "Mesurer l’adoption et la dérive des modèles",
+    "en": "Measure adoption & drift",
+    "de": "Nutzung und Modellabweichungen messen",
+    "zh": "衡量采用率和模型漂移",
+    "ja": "利用の定着度とモデルのドリフトを測定する",
+    "ru": "Измерять уровень внедрения и дрейф моделей"
+  },
+  "Scale with guardrails": {
+    "fr": "Étendre le déploiement avec des contrôles adaptés",
+    "en": "Scale with guardrails",
+    "de": "Den Einsatz mit geeigneten Kontrollen ausweiten",
+    "zh": "在落实管控措施的前提下扩大应用规模",
+    "ja": "管理ルールを設けて利用を拡大する",
+    "ru": "Расширить применение с необходимыми мерами контроля"
+  },
+  "Cloud Migration Plan — Phase 2": {
+    "fr": "Plan de migration vers le cloud — Phase 2",
+    "en": "Cloud Migration Plan — Phase 2",
+    "de": "Cloud-Migrationsplan — Phase 2",
+    "zh": "云迁移计划 — 第二阶段",
+    "ja": "クラウド移行計画 — 第 2 フェーズ",
+    "ru": "План миграции в облако — этап 2"
+  },
+  "Phase 2 migrates 14 workloads to AWS and Azure. Current spend is tracking 15% above the Q3 forecast, driven by idle compute in non-production clusters. Recommended: move 3 workloads to reserved instances and consolidate dev environments. Estimated savings 18-22% (~$680K/year). SLA target 99.95% must be preserved.": {
+    "fr": "La phase 2 prévoit la migration de 14 charges de travail vers AWS et Azure. Les dépenses dépassent de 15 % les prévisions du 3e trimestre à cause des capacités de calcul inutilisées sur les clusters hors production. Il est recommandé de basculer 3 charges vers des instances réservées et de regrouper les environnements de développement. Les économies sont estimées entre 18 et 22 %, soit environ 680 000 $ par an. Il faut maintenir l’objectif de disponibilité de 99,95 % prévu au contrat de service.",
+    "en": "Phase 2 migrates 14 workloads to AWS and Azure. Current spend is tracking 15% above the Q3 forecast, driven by idle compute in non-production clusters. Recommended: move 3 workloads to reserved instances and consolidate dev environments. Estimated savings 18-22% (~$680K/year). SLA target 99.95% must be preserved.",
+    "de": "In Phase 2 werden 14 Arbeitslasten zu AWS und Azure migriert. Ungenutzte Rechenkapazität in Clustern außerhalb der Produktion treibt die Ausgaben auf 15 % über die Prognose für das dritte Quartal. Empfohlen wird, 3 Arbeitslasten auf reservierte Instanzen zu verlagern und Entwicklungsumgebungen zusammenzulegen. Die geschätzte Einsparung beträgt 18–22 % bzw. rund 680.000 US-Dollar pro Jahr. Das vereinbarte Verfügbarkeitsziel von 99,95 % muss eingehalten werden.",
+    "zh": "第二阶段将 14 个工作负载迁移至 AWS 和 Azure。由于非生产集群存在闲置计算资源，目前支出比第三季度预测高出 15%。建议将 3 个工作负载转移到预留实例，并整合开发环境。预计可节省 18% 至 22% 的成本，每年约 68 万美元。必须维持服务级别协议规定的 99.95% 可用性目标。",
+    "ja": "第 2 フェーズでは 14 のワークロードを AWS と Azure に移行します。非本番クラスターの未使用の計算リソースにより、支出は第 3 四半期の予測を 15% 上回っています。3 つのワークロードを予約済みインスタンスに移し、開発環境を統合することを推奨します。削減見込みは 18～22%（年間約 68 万米ドル）です。SLA の稼働率目標 99.95% を維持する必要があります。",
+    "ru": "На втором этапе 14 рабочих нагрузок переносятся в AWS и Azure. Из-за простаивающих вычислительных ресурсов в непроизводственных кластерах расходы на 15 % превышают прогноз на третий квартал. Рекомендуется перенести 3 нагрузки на зарезервированные инстансы и объединить среды разработки. Ожидаемая экономия составляет 18–22 %, или около 680 тыс. долларов США в год. Необходимо сохранить целевую доступность 99,95 % по соглашению об уровне обслуживания."
+  },
+  "Q3 Budget & Forecast": {
+    "fr": "Budget et prévisions du 3e trimestre",
+    "en": "Q3 Budget & Forecast",
+    "de": "Budget und Prognose für das 3. Quartal",
+    "zh": "第三季度预算与预测",
+    "ja": "第 3 四半期の予算と予測",
+    "ru": "Бюджет и прогноз на третий квартал"
+  },
+  "Total transformation budget for Q3 is $4.2M with $2.48M realized savings YTD. Cloud is the largest line item. Budget approved by the Strategic Director. Cost variance flagged on ERP and Cloud workstreams.": {
+    "fr": "Le budget de transformation du 3e trimestre s’élève à 4,2 millions de dollars. Les économies réalisées depuis janvier atteignent 2,48 millions de dollars. Le cloud est le premier poste de dépenses. Le directeur de la stratégie a approuvé le budget. Des écarts de coûts ont été signalés sur les volets ERP et cloud.",
+    "en": "Total transformation budget for Q3 is $4.2M with $2.48M realized savings YTD. Cloud is the largest line item. Budget approved by the Strategic Director. Cost variance flagged on ERP and Cloud workstreams.",
+    "de": "Das Transformationsbudget für das dritte Quartal beträgt 4,2 Mio. US-Dollar. Seit Jahresbeginn wurden 2,48 Mio. US-Dollar eingespart. Die Cloud ist der größte Kostenpunkt. Die Strategieleitung hat das Budget genehmigt. Bei ERP und Cloud wurden Kostenabweichungen gemeldet.",
+    "zh": "第三季度转型预算总额为 420 万美元，今年以来已节省 248 万美元。云计算是最大的支出项。战略总监已批准预算。ERP 和云计算两项工作均出现成本偏差。",
+    "ja": "第 3 四半期の変革予算は総額 420 万米ドルで、年初からの削減実績は 248 万米ドルです。最大の支出項目はクラウドです。戦略担当責任者が予算を承認しました。ERP とクラウドの両分野で予算と実績の差が報告されています。",
+    "ru": "Бюджет преобразований на третий квартал составляет 4,2 млн долларов США. С начала года сэкономлено 2,48 млн долларов. Самая крупная статья расходов — облачные сервисы. Бюджет утверждён директором по стратегии. По направлениям ERP и облачных сервисов отмечены отклонения от бюджета."
+  },
+  "Sprint 24 Report": {
+    "fr": "Rapport du sprint 24",
+    "en": "Sprint 24 Report",
+    "de": "Bericht zu Sprint 24",
+    "zh": "第 24 次迭代报告",
+    "ja": "スプリント 24 レポート",
+    "ru": "Отчёт по спринту 24"
+  },
+  "Sprint 24 completed 342 of 500 story points (68%). Velocity up 7.3% over the last 3 sprints, averaging 68 points. Cycle time on code review increased 12%. Two stories at risk of slipping. Adding a reviewer or parallel reviews could unlock ~8% capacity.": {
+    "fr": "Le sprint 24 a livré 342 points sur 500 (68 %). La vélocité a augmenté de 7,3 % sur les 3 derniers sprints, avec une moyenne de 68 points. Le délai de revue du code a augmenté de 12 %. Deux récits utilisateurs risquent de prendre du retard. Ajouter un relecteur ou mener les revues en parallèle pourrait libérer environ 8 % de capacité.",
+    "en": "Sprint 24 completed 342 of 500 story points (68%). Velocity up 7.3% over the last 3 sprints, averaging 68 points. Cycle time on code review increased 12%. Two stories at risk of slipping. Adding a reviewer or parallel reviews could unlock ~8% capacity.",
+    "de": "In Sprint 24 wurden 342 von 500 Story Points abgeschlossen (68 %). Die Geschwindigkeit stieg in den letzten 3 Sprints um 7,3 % und lag im Schnitt bei 68 Punkten. Die Durchlaufzeit für Codeüberprüfungen nahm um 12 % zu. Bei zwei User Stories drohen Verzögerungen. Eine zusätzliche Person für die Prüfung oder parallele Prüfungen könnten rund 8 % Kapazität freisetzen.",
+    "zh": "第 24 次迭代完成了 500 个故事点中的 342 个（68%）。最近 3 次迭代的交付速率提高了 7.3%，平均为 68 个故事点。代码评审周期延长了 12%。有两个用户故事可能延期。增加一名评审人员或并行开展评审，预计可释放约 8% 的产能。",
+    "ja": "スプリント 24 では 500 ストーリーポイントのうち 342 ポイント（68%）を完了しました。直近 3 スプリントのベロシティは 7.3% 上昇し、平均 68 ポイントでした。コードレビューの所要時間は 12% 増加し、2 件のユーザーストーリーに遅延の恐れがあります。レビュアーの増員または並行レビューで約 8% の余力を確保できる見込みです。",
+    "ru": "В спринте 24 выполнено 342 из 500 баллов сложности (68 %). За последние 3 спринта скорость команды выросла на 7,3 % и составила в среднем 68 баллов. Время проверки кода увеличилось на 12 %. Две пользовательские истории могут задержаться. Дополнительный рецензент или параллельные проверки могут высвободить около 8 % ресурсов."
+  },
+  "Security & Dependency Audit": {
+    "fr": "Audit de sécurité et des dépendances",
+    "en": "Security & Dependency Audit",
+    "de": "Prüfung von Sicherheit und Abhängigkeiten",
+    "zh": "安全与依赖项审计",
+    "ja": "セキュリティと依存関係の監査",
+    "ru": "Аудит безопасности и зависимостей"
+  },
+  "Audit detected vulnerabilities in 3 third-party dependencies, 1 high severity. All are remediable within the current sprint via version bumps. No data exposure detected. Recommend enabling automated dependency scanning in CI.": {
+    "fr": "L’audit a relevé des vulnérabilités dans 3 dépendances tierces, dont une de gravité élevée. Une mise à jour des versions permet de toutes les corriger pendant le sprint en cours. Aucune exposition de données n’a été détectée. Il est recommandé d’automatiser l’analyse des dépendances lors de l’intégration continue.",
+    "en": "Audit detected vulnerabilities in 3 third-party dependencies, 1 high severity. All are remediable within the current sprint via version bumps. No data exposure detected. Recommend enabling automated dependency scanning in CI.",
+    "de": "Die Prüfung ergab Schwachstellen in 3 externen Abhängigkeiten, eine davon mit hohem Schweregrad. Alle lassen sich im laufenden Sprint durch Versionsupdates beheben. Es gibt keine Hinweise auf offengelegte Daten. Empfohlen wird eine automatische Prüfung der Abhängigkeiten im Rahmen der kontinuierlichen Integration.",
+    "zh": "审计在 3 个第三方依赖项中发现了漏洞，其中一个为高危漏洞。所有漏洞都可在本次迭代中通过更新版本修复。未发现数据泄露。建议在持续集成过程中启用自动依赖项扫描。",
+    "ja": "監査の結果、サードパーティーの依存関係 3 件に脆弱性が見つかり、うち 1 件は深刻度が高いものでした。すべて今スプリント中のバージョン更新で修正できます。データの流出は検出されませんでした。継続的インテグレーションで依存関係の自動スキャンを有効にすることを推奨します。",
+    "ru": "Аудит выявил уязвимости в 3 сторонних зависимостях. Одна уязвимость имеет высокий уровень опасности. Все их можно устранить в текущем спринте обновлением версий. Утечек данных не обнаружено. Рекомендуется включить автоматическую проверку зависимостей в процессе непрерывной интеграции."
+  },
+  "ERP Modernization Charter": {
+    "fr": "Charte de modernisation de l’ERP",
+    "en": "ERP Modernization Charter",
+    "de": "Projektauftrag zur ERP-Modernisierung",
+    "zh": "ERP 现代化项目章程",
+    "ja": "ERP 刷新プロジェクト憲章",
+    "ru": "Устав проекта модернизации ERP"
+  },
+  "ERP modernization is at 45% progress and flagged at-risk due to resourcing gaps in the data governance workstream. Schedule risk is elevated. Stakeholder engagement improved to 82%. Mitigation requires 2 additional data engineers.": {
+    "fr": "La modernisation de l’ERP est achevée à 45 %. Le manque de personnel sur le volet gouvernance des données expose le projet à un risque élevé de retard. La participation des parties prenantes a progressé pour atteindre 82 %. Deux ingénieurs de données supplémentaires sont nécessaires pour réduire ce risque.",
+    "en": "ERP modernization is at 45% progress and flagged at-risk due to resourcing gaps in the data governance workstream. Schedule risk is elevated. Stakeholder engagement improved to 82%. Mitigation requires 2 additional data engineers.",
+    "de": "Die ERP-Modernisierung ist zu 45 % abgeschlossen. Personalmangel im Bereich Datenmanagement gefährdet das Projekt und erhöht das Terminrisiko. Die Beteiligung der Interessengruppen stieg auf 82 %. Zur Risikominderung werden zwei weitere Fachkräfte für Data Engineering benötigt.",
+    "zh": "ERP 现代化项目已完成 45%。数据治理团队人手不足，项目风险上升，延期风险较高。利益相关方的参与率已提高至 82%。需要增派 2 名数据工程师以降低风险。",
+    "ja": "ERP 刷新の進捗率は 45% です。データガバナンスを担う人員が不足しているため、プロジェクトにリスクがあり、遅延の可能性が高まっています。関係者の参加率は 82% に向上しました。リスク軽減にはデータエンジニア 2 名の増員が必要です。",
+    "ru": "Модернизация ERP выполнена на 45 %. Нехватка специалистов по управлению данными ставит проект под угрозу и повышает риск задержки. Вовлечённость заинтересованных сторон выросла до 82 %. Для снижения риска нужны ещё два инженера данных."
+  },
+  "Initiative": {
+    "fr": "Initiative",
+    "en": "Initiative",
+    "de": "Initiative",
+    "zh": "举措",
+    "ja": "施策",
+    "ru": "Инициатива"
+  },
+  "Status": {
+    "fr": "État",
+    "en": "Status",
+    "de": "Status",
+    "zh": "状态",
+    "ja": "状態",
+    "ru": "Статус"
+  },
+  "Owner": {
+    "fr": "Responsable",
+    "en": "Owner",
+    "de": "Verantwortliche Person",
+    "zh": "负责人",
+    "ja": "責任者",
+    "ru": "Ответственный"
+  },
+  "Due Date": {
+    "fr": "Échéance",
+    "en": "Due Date",
+    "de": "Fälligkeitsdatum",
+    "zh": "截止日期",
+    "ja": "期限",
+    "ru": "Срок"
+  },
+  "Story Points": {
+    "fr": "Points de récit",
+    "en": "Story Points",
+    "de": "Story Points",
+    "zh": "故事点",
+    "ja": "ストーリーポイント",
+    "ru": "Баллы сложности"
+  },
+  "Risk": {
+    "fr": "Risque",
+    "en": "Risk",
+    "de": "Risiko",
+    "zh": "风险",
+    "ja": "リスク",
+    "ru": "Риск"
+  },
+  "Budget": {
+    "fr": "Budget",
+    "en": "Budget",
+    "de": "Budget",
+    "zh": "预算",
+    "ja": "予算",
+    "ru": "Бюджет"
+  },
+  "Ignore": {
+    "fr": "Ignorer",
+    "en": "Ignore",
+    "de": "Ignorieren",
+    "zh": "忽略",
+    "ja": "無視",
+    "ru": "Игнорировать"
+  },
+  "Migrate payment service": {
+    "fr": "Migrer le service de paiement",
+    "en": "Migrate payment service",
+    "de": "Zahlungsdienst migrieren",
+    "zh": "迁移支付服务",
+    "ja": "決済サービスを移行",
+    "ru": "Перенести платёжный сервис"
+  },
+  "In Progress": {
+    "fr": "En cours",
+    "en": "In Progress",
+    "de": "In Bearbeitung",
+    "zh": "进行中",
+    "ja": "進行中",
+    "ru": "В работе"
+  },
+  "High": {
+    "fr": "Élevé",
+    "en": "High",
+    "de": "Hoch",
+    "zh": "高",
+    "ja": "高",
+    "ru": "Высокий"
+  },
+  "adkar": {
+    "fr": "ADKAR",
+    "en": "adkar",
+    "de": "ADKAR",
+    "zh": "ADKAR",
+    "ja": "ADKAR",
+    "ru": "ADKAR"
+  },
+  "change": {
+    "fr": "changement",
+    "en": "change",
+    "de": "Veränderung",
+    "zh": "变革",
+    "ja": "変革",
+    "ru": "изменения"
+  },
+  "transformation": {
+    "fr": "transformation",
+    "en": "transformation",
+    "de": "Transformation",
+    "zh": "转型",
+    "ja": "変革推進",
+    "ru": "трансформация"
+  },
+  "people": {
+    "fr": "personnel",
+    "en": "people",
+    "de": "Personal",
+    "zh": "人员",
+    "ja": "人材",
+    "ru": "персонал"
+  },
+  "cloud": {
+    "fr": "cloud",
+    "en": "cloud",
+    "de": "Cloud",
+    "zh": "云计算",
+    "ja": "クラウド",
+    "ru": "облако"
+  },
+  "migration": {
+    "fr": "migration",
+    "en": "migration",
+    "de": "Migration",
+    "zh": "迁移",
+    "ja": "移行",
+    "ru": "миграция"
+  },
+  "devops": {
+    "fr": "DevOps",
+    "en": "devops",
+    "de": "DevOps",
+    "zh": "DevOps",
+    "ja": "DevOps",
+    "ru": "DevOps"
+  },
+  "observability": {
+    "fr": "observabilité",
+    "en": "observability",
+    "de": "Observability",
+    "zh": "可观测性",
+    "ja": "可観測性",
+    "ru": "наблюдаемость"
+  },
+  "erp": {
+    "fr": "ERP",
+    "en": "erp",
+    "de": "ERP",
+    "zh": "ERP",
+    "ja": "ERP",
+    "ru": "ERP"
+  },
+  "cutover": {
+    "fr": "bascule",
+    "en": "cutover",
+    "de": "Umstellung",
+    "zh": "系统切换",
+    "ja": "切り替え",
+    "ru": "переход"
+  },
+  "governance": {
+    "fr": "gouvernance",
+    "en": "governance",
+    "de": "Steuerung",
+    "zh": "治理",
+    "ja": "ガバナンス",
+    "ru": "управление"
+  },
+  "risk": {
+    "fr": "risque",
+    "en": "risk",
+    "de": "Risiko",
+    "zh": "风险",
+    "ja": "リスク",
+    "ru": "риск"
+  },
+  "ai": {
+    "fr": "IA",
+    "en": "ai",
+    "de": "KI",
+    "zh": "人工智能",
+    "ja": "AI",
+    "ru": "ИИ"
+  },
+  "adoption": {
+    "fr": "adoption",
+    "en": "adoption",
+    "de": "Einführung",
+    "zh": "应用",
+    "ja": "導入",
+    "ru": "внедрение"
+  },
+  "data": {
+    "fr": "données",
+    "en": "data",
+    "de": "Daten",
+    "zh": "数据",
+    "ja": "データ",
+    "ru": "данные"
+  },
+  "cost": {
+    "fr": "coût",
+    "en": "cost",
+    "de": "Kosten",
+    "zh": "成本",
+    "ja": "コスト",
+    "ru": "затраты"
+  },
+  "aws": {
+    "fr": "AWS",
+    "en": "aws",
+    "de": "AWS",
+    "zh": "AWS",
+    "ja": "AWS",
+    "ru": "AWS"
+  },
+  "azure": {
+    "fr": "Azure",
+    "en": "azure",
+    "de": "Azure",
+    "zh": "Azure",
+    "ja": "Azure",
+    "ru": "Azure"
+  },
+  "budget": {
+    "fr": "budget",
+    "en": "budget",
+    "de": "Budget",
+    "zh": "预算",
+    "ja": "予算",
+    "ru": "бюджет"
+  },
+  "finance": {
+    "fr": "finance",
+    "en": "finance",
+    "de": "Finanzen",
+    "zh": "财务",
+    "ja": "財務",
+    "ru": "финансы"
+  },
+  "q3": {
+    "fr": "T3",
+    "en": "q3",
+    "de": "3. Quartal",
+    "zh": "第三季度",
+    "ja": "第 3 四半期",
+    "ru": "3-й квартал"
+  },
+  "forecast": {
+    "fr": "prévisions",
+    "en": "forecast",
+    "de": "Prognose",
+    "zh": "预测",
+    "ja": "予測",
+    "ru": "прогноз"
+  },
+  "sprint": {
+    "fr": "sprint",
+    "en": "sprint",
+    "de": "Sprint",
+    "zh": "迭代",
+    "ja": "スプリント",
+    "ru": "спринт"
+  },
+  "agile": {
+    "fr": "agile",
+    "en": "agile",
+    "de": "Agil",
+    "zh": "敏捷",
+    "ja": "アジャイル",
+    "ru": "гибкая разработка"
+  },
+  "velocity": {
+    "fr": "vélocité",
+    "en": "velocity",
+    "de": "Geschwindigkeit",
+    "zh": "交付速率",
+    "ja": "ベロシティ",
+    "ru": "скорость команды"
+  },
+  "scrum": {
+    "fr": "Scrum",
+    "en": "scrum",
+    "de": "Scrum",
+    "zh": "Scrum",
+    "ja": "スクラム",
+    "ru": "скрам"
+  },
+  "delivery": {
+    "fr": "livraison",
+    "en": "delivery",
+    "de": "Auslieferung",
+    "zh": "交付",
+    "ja": "デリバリー",
+    "ru": "поставка"
+  },
+  "security": {
+    "fr": "sécurité",
+    "en": "security",
+    "de": "Sicherheit",
+    "zh": "安全",
+    "ja": "セキュリティ",
+    "ru": "безопасность"
+  },
+  "dependencies": {
+    "fr": "dépendances",
+    "en": "dependencies",
+    "de": "Abhängigkeiten",
+    "zh": "依赖项",
+    "ja": "依存関係",
+    "ru": "зависимости"
+  },
+  "vulnerability": {
+    "fr": "vulnérabilité",
+    "en": "vulnerability",
+    "de": "Schwachstelle",
+    "zh": "漏洞",
+    "ja": "脆弱性",
+    "ru": "уязвимость"
+  },
+  "resourcing": {
+    "fr": "ressources",
+    "en": "resourcing",
+    "de": "Ressourcen",
+    "zh": "资源配置",
+    "ja": "リソース配分",
+    "ru": "ресурсы"
+  },
+  "Choisissez un fichier au format {formats}.": {
+    "fr": "Choisissez un fichier au format {formats}.",
+    "en": "Choose a file in one of the following formats ({formats}).",
+    "de": "Wählen Sie eine Datei in einem der folgenden Formate aus ({formats}).",
+    "zh": "请选择以下格式的文件（{formats}）。",
+    "ja": "次の形式のファイルを選択してください（{formats}）。",
+    "ru": "Выберите файл одного из следующих форматов ({formats})."
+  },
+  "Le fichier est vide.": {
+    "fr": "Le fichier est vide.",
+    "en": "The file is empty.",
+    "de": "Die Datei ist leer.",
+    "zh": "文件为空。",
+    "ja": "ファイルが空です。",
+    "ru": "Файл пуст."
+  },
+  "Données locales illisibles.": {
+    "fr": "Données locales illisibles.",
+    "en": "Unable to read local data.",
+    "de": "Lokale Daten können nicht gelesen werden.",
+    "zh": "无法读取本地数据。",
+    "ja": "ローカルデータを読み込めません。",
+    "ru": "Не удалось прочитать локальные данные."
+  },
+  "Enregistrement local désactivé.": {
+    "fr": "Enregistrement local désactivé.",
+    "en": "Local saving is disabled.",
+    "de": "Lokales Speichern ist deaktiviert.",
+    "zh": "本地保存已禁用。",
+    "ja": "ローカル保存が無効になっています。",
+    "ru": "Локальное сохранение отключено."
+  },
+  "Espace de stockage du navigateur insuffisant ou indisponible.": {
+    "fr": "Espace de stockage du navigateur insuffisant ou indisponible.",
+    "en": "Browser storage is full or unavailable.",
+    "de": "Der Browserspeicher ist voll oder nicht verfügbar.",
+    "zh": "浏览器存储空间不足或不可用。",
+    "ja": "ブラウザーの空き容量が不足しているか、ストレージを利用できません。",
+    "ru": "В хранилище браузера недостаточно места, либо оно недоступно."
+  },
+  "Importez le document dans votre espace partagé.": {
+    "fr": "Importez le document dans votre espace partagé.",
+    "en": "Import the document into your shared workspace.",
+    "de": "Importieren Sie das Dokument in Ihren gemeinsamen Arbeitsbereich.",
+    "zh": "请将文档导入共享工作区。",
+    "ja": "共有ワークスペースに文書をインポートしてください。",
+    "ru": "Импортируйте документ в общую рабочую область."
+  },
+  "Titre et contenu requis.": {
+    "fr": "Titre et contenu requis.",
+    "en": "Title and content are required.",
+    "de": "Titel und Inhalt sind erforderlich.",
+    "zh": "请填写标题和内容。",
+    "ja": "タイトルと内容は必須です。",
+    "ru": "Укажите заголовок и текст."
+  },
+  "Le document dépasse la limite de 4 Mo.": {
+    "fr": "Le document dépasse la limite de 4 Mo.",
+    "en": "The document exceeds the 4 MB limit.",
+    "de": "Das Dokument überschreitet die Grenze von 4 MB.",
+    "zh": "文档超过 4 MB 的大小限制。",
+    "ja": "文書が上限の 4 MB を超えています。",
+    "ru": "Размер документа превышает 4 МБ."
+  },
+  "Relancer le traitement de {file} ?": {
+    "fr": "Relancer le traitement de {file} ?",
+    "en": "Restart processing for {file}?",
+    "de": "Verarbeitung von {file} erneut starten?",
+    "zh": "是否重新处理 {file}？",
+    "ja": "{file} の処理を再実行しますか？",
+    "ru": "Повторить обработку файла {file}?"
+  },
+  "Documents ({count})": {
+    "fr": "Documents ({count})",
+    "en": "Documents ({count})",
+    "de": "Dokumente ({count})",
+    "zh": "文档（{count}）",
+    "ja": "文書（{count}）",
+    "ru": "Документы ({count})"
+  },
+  "upload": {
+    "fr": "Import",
+    "en": "Upload",
+    "de": "Upload",
+    "zh": "上传",
+    "ja": "アップロード",
+    "ru": "Загрузка"
+  },
+  "Upload": {
+    "fr": "Import",
+    "en": "Upload",
+    "de": "Upload",
+    "zh": "上传",
+    "ja": "アップロード",
+    "ru": "Загрузка"
+  }
+}

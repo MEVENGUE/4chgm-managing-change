@@ -31,7 +31,7 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
   const overdue = dueDate && status !== 'completed' && dueDate < new Date().toLocaleDateString('sv-SE')
   const overBudget = budgetSpent > budgetPlanned
   const health = healthScore(initiative)
-  const ownerName = owner || t('Non attribuée', 'Unassigned')
+  const ownerName = owner || t('Non attribuée')
   const initials = owner.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
   const identity = (
@@ -52,14 +52,14 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
   const deadline = (
     <span className="ip-deadline" data-late={!!overdue}>
       <CalendarDays size={14} aria-hidden />
-      <span className="sr-only">{overdue ? t('En retard', 'Overdue') : t('Échéance', 'Due')}</span>
+      <span className="sr-only">{overdue ? t('En retard') : t('Échéance')}</span>
       {date(dueDate)}
     </span>
   )
   const progressBar = (
     <span className="ip-metric">
       <span className="ip-label">
-        <span>{t('Avancement', 'Progress')}</span>
+        <span>{t('Avancement')}</span>
         <strong>{progress} %</strong>
       </span>
       <span aria-hidden className="ip-track"><span style={{ width: progress + '%' }} /></span>
@@ -90,7 +90,7 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
         {progressBar}
         <span className="ip-metric">
           <span className="ip-label">
-            <span>Budget</span>
+            <span>{t('Budget')}</span>
             <strong style={{ color: overBudget ? 'var(--danger)' : undefined }}>
               {money(budgetSpent, true)} / {money(budgetPlanned, true)}
             </strong>
@@ -104,13 +104,13 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
         </span>
       </span>
       <span className="ip-indicators">
-        <span>{t('Risque', 'Risk')} <strong>{initiative.riskScore}</strong></span>
-        <span>Impact <strong>{initiative.impactScore}</strong></span>
-        <span>{t('Santé', 'Health')} <strong>{health}</strong></span>
+        <span>{t('Risque')} <strong>{initiative.riskScore}</strong></span>
+        <span>{t('Impact')} <strong>{initiative.impactScore}</strong></span>
+        <span>{t('Santé')} <strong>{health}</strong></span>
         {dependencies.length > 0 && (
-          <span title={t('Dépendances', 'Dependencies')} className="ml-auto flex items-center gap-1">
+          <span title={t('Dépendances')} className="ml-auto flex items-center gap-1">
             <Link2 size={13} aria-hidden />
-            <span className="sr-only">{t('Dépendances', 'Dependencies')}</span>
+            <span className="sr-only">{t('Dépendances')}</span>
             {dependencies.length}
           </span>
         )}

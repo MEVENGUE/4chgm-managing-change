@@ -14,28 +14,27 @@ import { useProjects } from '@/providers/ProjectsProvider'
 import { healthScore as initiativeHealth } from '@/types/projects'
 
 const sections = [
-  { fr: 'Pilotage', en: 'Overview', keys: ['dashboard', 'projects', 'roadmap', 'analytics', 'risksImpact', 'costForecast'] },
-  { fr: 'Opérations', en: 'Operations', keys: ['transformation', 'scrumHub', 'devopsFlow', 'pipelines'] },
-  { fr: 'Ressources', en: 'Resources', keys: ['aiCopilot', 'knowledge', 'mermaidStudio'] },
-  { fr: 'Organisation', en: 'Organization', keys: ['teamCulture', 'integrations'] },
-].map(({ fr, en, keys }) => ({
-  fr, en, links: keys.map(key => NAV_ITEMS.find(item => item.key === 'nav.' + key)!),
+  { label: 'Pilotage', keys: ['dashboard', 'projects', 'roadmap', 'analytics', 'risksImpact', 'costForecast'] },
+  { label: 'Opérations', keys: ['transformation', 'scrumHub', 'devopsFlow', 'pipelines'] },
+  { label: 'Ressources', keys: ['aiCopilot', 'knowledge', 'mermaidStudio'] },
+  { label: 'Organisation', keys: ['teamCulture', 'integrations'] },
+].map(({ label, keys }) => ({
+  label, links: keys.map(key => NAV_ITEMS.find(item => item.key === 'nav.' + key)!),
 }))
 const settings = NAV_ITEMS.find(item => item.key === 'nav.settings')!
 
 function SidebarContent({ collapsed, mobile = false }: { collapsed: boolean; mobile?: boolean }) {
   const pathname = usePathname()
   const { activeWorkspace } = useOrganization()
-  const { t, locale } = useTranslation()
+  const { t, copy } = useTranslation()
   const { toggleSidebar, setMobileOpen } = useShell()
   const { initiatives, ready } = useProjects()
   const healthScore = ready && initiatives.length
     ? Math.round(initiatives.reduce((sum, i) => sum + initiativeHealth(i), 0) / initiatives.length)
     : null
-  const fr = locale === 'fr'
-  const healthLabel = fr ? 'Santé du portefeuille' : 'Portfolio health'
-  const toggleLabel = mobile ? (fr ? 'Fermer le menu' : 'Close menu') : collapsed
-    ? (fr ? 'Développer le menu' : 'Expand sidebar') : (fr ? 'Réduire le menu' : 'Collapse sidebar')
+  const healthLabel = copy('Santé du portefeuille')
+  const toggleLabel = mobile ? copy('Fermer le menu') : collapsed
+    ? copy('Développer le menu') : copy('Réduire le menu')
   const ToggleIcon = mobile ? X : collapsed ? PanelLeftOpen : PanelLeftClose
   const close = () => { if (mobile) setMobileOpen(false) }
 
@@ -73,8 +72,8 @@ function SidebarContent({ collapsed, mobile = false }: { collapsed: boolean; mob
       </div>
       <nav className="wc-nav" aria-label={t('common.navigate')}>
         {sections.map(section => (
-          <div className="wc-group" key={section.en}>
-            {!collapsed && <h2 className="wc-label">{fr ? section.fr : section.en}</h2>}
+          <div className="wc-group" key={section.label}>
+            {!collapsed && <h2 className="wc-label">{copy(section.label)}</h2>}
             {section.links.map(navLink)}
           </div>
         ))}

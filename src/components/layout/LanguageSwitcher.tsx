@@ -25,6 +25,7 @@ export default function LanguageSwitcher() {
   return (
     <div className="relative" ref={ref}>
       <button
+        type="button" title={LOCALE_LABELS[locale]}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] transition hover:border-[var(--border-medium)]"
         aria-label={t('common.language')} aria-expanded={open}
@@ -42,7 +43,7 @@ export default function LanguageSwitcher() {
           >
             {LOCALES.map((l) => (
               <button
-                key={l}
+                key={l} type="button" lang={l} aria-pressed={l === locale}
                 onClick={() => { setLocale(l as Locale); setOpen(false); ref.current?.querySelector('button')?.focus() }}
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >

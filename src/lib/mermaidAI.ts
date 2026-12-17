@@ -89,7 +89,8 @@ export function generateMermaid(prompt: string, ctx?: { initiatives?: Initiative
   return { code: fromTemplate('transformation'), note: 'Generated a transformation flow. Try mentioning cloud, scrum, devops, roadmap or dependency map.' }
 }
 
-export function explainMermaid(code: string): string {
+export function explainMermaid(code: string, copy: import('@/i18n/messages').Copy = (text, values) =>
+  text.replace(/\{(\w+)\}/g, (_, key) => String(values?.[key] ?? ''))): string {
   const lines = code.split('\n').map((l) => l.trim()).filter(Boolean)
   const header = (lines[0] || '').toLowerCase()
   const type = header.startsWith('sequence')
@@ -103,7 +104,8 @@ export function explainMermaid(code: string): string {
           : 'diagram'
   const edges = lines.filter((l) => l.includes('-->') || l.includes('->>')).length
   const nodes = lines.filter((l) => /\[.*\]|\(.*\)|\{.*\}/.test(l)).length
-  return `This is a ${type} with roughly ${nodes} nodes and ${edges} connections. ${
-    edges > nodes ? 'It is densely connected — consider grouping related nodes into subgraphs for clarity.' : 'The structure is clean and readable.'
-  }`
+  const stats = copy('This is a {type} with roughly {nodes} nodes and {edges} connections.', { type: copy(type), nodes, edges })
+  return stats + ' ' + copy(edges > nodes
+    ? 'It is densely connected — consider grouping related nodes into subgraphs for clarity.'
+    : 'The structure is clean and readable.')
 }

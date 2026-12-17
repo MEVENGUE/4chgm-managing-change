@@ -19,10 +19,12 @@ export function translate(dict: Dictionary, key: string, params?: Record<string,
   const parts = key.split('.')
   let cur: unknown = dict
   for (const p of parts) {
-    if (cur && typeof cur === 'object' && p in (cur as object)) cur = (cur as Record<string, unknown>)[p]
+    if (cur && typeof cur === 'object' && Object.prototype.hasOwnProperty.call(cur, p)) cur = (cur as Record<string, unknown>)[p]
     else return key
   }
   if (typeof cur !== 'string') return key
   if (!params) return cur
-  return Object.entries(params).reduce((s, [k, v]) => s.replace(`{${k}}`, v), cur)
+  return cur.replace(/\{(\w+)\}/g, (original, name) =>
+    Object.prototype.hasOwnProperty.call(params, name) ? params[name] : original
+  )
 }
