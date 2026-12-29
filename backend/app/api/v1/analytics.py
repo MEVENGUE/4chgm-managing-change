@@ -36,15 +36,14 @@ class AnalyticsResponse(BaseModel):
 @router.get("/dashboard", response_model=AnalyticsResponse)
 def analytics_dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     _, ws = get_user_org_workspace(db, user)
-    projects = db.query(Project).filter(Project.workspace_id == ws.id).all()
+    projects = db.query(
+        Project.id, Project.title, Project.status, Project.health_score, Project.progress, Project.risk_score,
+    ).filter(Project.workspace_id == ws.id).all()
     docs = db.query(Document).filter(Document.workspace_id == ws.id).count()
     total = len(projects) or 1
     at_risk = sum(1 for p in projects if p.status == "at-risk")
     on_track = sum(1 for p in projects if p.status in ("on-track", "completed"))
-    avg_health = sum(p.health_score or p.progress for p in projects) / total
-    avg_progress = sum(p.progress for p in projects) / total
-    budget_spent = sum(p.budget_spent for p in projects)
-    budget_planned = sum(p.budget_planned for p in projects) or 1
+    avg_health = sum(p.health_score if p.health_score is not None else p.progress for p in projects) / total
 
     insights = []
     for p in projects:
@@ -67,11 +66,6 @@ def analytics_dashboard(user: User = Depends(get_current_user), db: Session = De
             )
         )
 
-    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    util = budget_spent / budget_planned * 100
-    cost_trend = [ForecastPoint(label=months[i], value=round(util * (0.7 + i * 0.025), 1)) for i in range(12)]
-    vel_trend = [ForecastPoint(label=months[i], value=round(avg_progress * (0.72 + i * 0.023), 1)) for i in range(12)]
-
     return AnalyticsResponse(
         healthScore=round(avg_health, 1),
         projectsTotal=len(projects),
@@ -79,6 +73,7 @@ def analytics_dashboard(user: User = Depends(get_current_user), db: Session = De
         onTrack=on_track,
         documentsIndexed=docs,
         insights=insights[:6],
-        costTrend=cost_trend,
-        velocityTrend=vel_trend,
+        # Current projects provide a snapshot. Historical cost and velocity are not recorded.
+        costTrend=[],
+        velocityTrend=[],
     )

@@ -32,7 +32,7 @@ def export_executive(req: ExportRequest, user: User = Depends(require_editor), d
     if not req.consentAccepted:
         raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     org, ws = get_user_org_workspace(db, user)
-    projects = db.query(Project).filter(Project.workspace_id == ws.id).all()
+    projects = db.query(Project.title, Project.progress, Project.status).filter(Project.workspace_id == ws.id).all()
     hits = hybrid_retrieve(db, ws.id, "transformation risk budget", top_k=5)
     ctx_block = build_context_block(hits)
 
@@ -57,7 +57,7 @@ def export_executive(req: ExportRequest, user: User = Depends(require_editor), d
 @router.get("/executive/download")
 def download_executive_pdf(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     org, ws = get_user_org_workspace(db, user)
-    projects = db.query(Project).filter(Project.workspace_id == ws.id).all()
+    projects = db.query(Project.title, Project.progress, Project.status).filter(Project.workspace_id == ws.id).all()
     sections = [
         {"heading": "Executive Summary", "body": f"Portfolio health across {len(projects)} initiatives."},
         {"heading": "Initiatives", "body": "\n".join(f"• {p.title} — {p.progress}% ({p.status})" for p in projects)},

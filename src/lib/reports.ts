@@ -2,7 +2,7 @@ import type { Locale } from '../i18n/config'
 import { localize } from '../i18n/messages'
 import type { PlatformIntelligence } from '@/lib/intelligence'
 import { forecastMethod } from './insights'
-import { dollars } from './portfolioDerived'
+import { displayDate, dollars } from './portfolioDerived'
 
 export type ExecutiveReport = {
   title: string
@@ -12,10 +12,28 @@ export type ExecutiveReport = {
 
 export function generateExecutiveReport(intel: PlatformIntelligence, orgName: string | undefined = undefined, locale: Locale = 'fr'): ExecutiveReport {
   const copy = (label: string) => localize(locale, label)
-  const { forecast, risks, roadmap, recommendations, executiveSummary } = intel
+  const { forecast, risks, roadmap, adoptionByProject, recommendations, executiveSummary } = intel
   const gap = forecast.projectedTotal - forecast.totalPlanned
   const generatedAt = new Date().toLocaleString(locale)
   const sections = [{ heading: copy('Synthèse'), body: executiveSummary }]
+  if (adoptionByProject.length) {
+    const percent = new Intl.NumberFormat(locale, { style: 'percent' })
+    sections.push({
+      heading: copy('Adoption sur 28 jours'),
+      body: adoptionByProject.map(row => {
+        const dates = row.firstDate === row.lastDate
+          ? displayDate(row.lastDate, locale)
+          : `${displayDate(row.firstDate, locale)} – ${displayDate(row.lastDate, locale)}`
+        return [
+          `• ${row.name} · ${percent.format(row.percentage / 100)}`,
+          `${copy('Utilisateurs actifs')} ${row.active.toLocaleString(locale)}/${row.population.toLocaleString(locale)}`,
+          `${copy('Groupes mesurés')} ${row.measured}/${row.groups}`,
+          `${copy('Dernières mesures')} ${dates}`,
+          `${copy('Actions ouvertes')} ${row.openActions}`,
+        ].join(' · ')
+      }).join('\n'),
+    })
+  }
   if (roadmap.length) {
     sections.push(
       {

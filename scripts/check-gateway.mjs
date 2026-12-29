@@ -84,11 +84,22 @@ const invitation = await owner('POST', 'team/invitations', 201, { email: invited
 const member = await guest('POST', 'auth/register', 200, { ...invited, company: '', invitationToken: invitation.token })
 assert.equal(member.user.accessRole, 'viewer')
 assert.equal((await guest('GET', 'projects', 200))[0].id, item.id)
-await guest('PATCH', path + item.version, 403, { progress: 10 })
+const changePlan = {
+  sponsor: 'Recette', rationale: 'Accompagner la transition',
+  groups: [{ id: 'ops', name: 'Équipe support', size: 15, stance: 'neutral', impact: 'high', signal: 'none', evidence: '', target: 80 }],
+  actions: [], pulses: [{ id: 'first', groupId: 'ops', date: '2025-02-01', population: 15, respondents: 10,
+    informed: 9, understand: 8, support: 5, participate: 3, active: 0 }], review: null,
+}
+await guest('PATCH', path + item.version, 403, { change_plan: changePlan })
+await owner('PATCH', path + item.version, 422, { change_plan: { ...changePlan, groups: [] } })
 const access = 'team/members/' + member.user.id
 await owner('PATCH', access, 200, { role: 'editor' })
 await owner('PATCH', 'projects/' + item.id, 422, { progress: 13 })
-const updated = await guest('PATCH', path + item.version, 200, { progress: 50 })
+const planned = await guest('PATCH', path + item.version, 200, { change_plan: changePlan })
+assert.deepEqual(planned.changePlan, changePlan)
+const updated = await guest('PATCH', path + planned.version, 200, { progress: 50 })
+assert.deepEqual(updated.changePlan, changePlan)
+assert.deepEqual((await owner('GET', 'projects', 200))[0].changePlan, changePlan)
 await owner('PATCH', path + item.version, 409, { progress: 30 })
 assert.equal((await owner('GET', 'projects', 200))[0].progress, 50)
 if (process.env.CHECK_PG_CONCURRENCY === '1') {
@@ -112,4 +123,4 @@ await guest('GET', 'projects', 401)
 await owner('DELETE', path + updated.version, 204)
 assert.deepEqual(await owner('GET', 'projects', 200), [])
 await owner('POST', 'auth/logout', 200)
-console.log('Passerelle OK — sessions, invitation, droits, conflit de version, suspension et suppression.')
+console.log('Passerelle OK — sessions, invitation, droits, plan de changement, conflit de version, suspension et suppression.')

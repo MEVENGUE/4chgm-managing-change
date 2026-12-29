@@ -3,6 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.change_plan import ChangePlan
+
 Score = Annotated[int, Field(ge=0, le=100, strict=True)]
 Amount = Annotated[float, Field(ge=0, le=1e12, allow_inf_nan=False, strict=True)]
 Label = Annotated[str, Field(min_length=1, max_length=64)]
@@ -27,6 +29,7 @@ class ProjectCreate(BaseModel):
     due_date: str = ""
     tags: Labels = Field(default_factory=list)
     dependencies: list[Label] = Field(default_factory=list, max_length=200)
+    change_plan: ChangePlan | None = None
 
     @model_validator(mode="after")
     def check_fields(self):
@@ -71,6 +74,7 @@ class ProjectUpdate(BaseModel):
     due_date: str | None = None
     tags: list[str] | None = None
     dependencies: list[str] | None = None
+    change_plan: ChangePlan | None = None
 
 
 class ProjectResponse(BaseModel):
@@ -91,3 +95,4 @@ class ProjectResponse(BaseModel):
     dueDate: str
     dependencies: list[str]
     tags: list[str]
+    changePlan: ChangePlan | None = None

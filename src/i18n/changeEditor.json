@@ -1,0 +1,538 @@
+{
+  "Modifier le contexte": {
+    "fr": "Modifier le contexte",
+    "en": "Edit context",
+    "de": "Kontext bearbeiten",
+    "zh": "编辑背景",
+    "ja": "背景を編集",
+    "ru": "Изменить контекст"
+  },
+  "Supprimer le groupe": {
+    "fr": "Supprimer le groupe",
+    "en": "Delete group",
+    "de": "Gruppe löschen",
+    "zh": "删除群组",
+    "ja": "グループを削除",
+    "ru": "Удалить группу"
+  },
+  "Modifier le groupe": {
+    "fr": "Modifier le groupe",
+    "en": "Edit group",
+    "de": "Gruppe bearbeiten",
+    "zh": "编辑群组",
+    "ja": "グループを編集",
+    "ru": "Изменить группу"
+  },
+  "Ajouter un groupe": {
+    "fr": "Ajouter un groupe",
+    "en": "Add group",
+    "de": "Gruppe hinzufügen",
+    "zh": "添加群组",
+    "ja": "グループを追加",
+    "ru": "Добавить группу"
+  },
+  "Supprimer l’action": {
+    "fr": "Supprimer l’action",
+    "en": "Delete action",
+    "de": "Maßnahme löschen",
+    "zh": "删除行动",
+    "ja": "施策を削除",
+    "ru": "Удалить мероприятие"
+  },
+  "Modifier l’action": {
+    "fr": "Modifier l’action",
+    "en": "Edit action",
+    "de": "Maßnahme bearbeiten",
+    "zh": "编辑行动",
+    "ja": "施策を編集",
+    "ru": "Изменить мероприятие"
+  },
+  "Ajouter une action": {
+    "fr": "Ajouter une action",
+    "en": "Add action",
+    "de": "Maßnahme hinzufügen",
+    "zh": "添加行动",
+    "ja": "施策を追加",
+    "ru": "Добавить мероприятие"
+  },
+  "Supprimer la mesure": {
+    "fr": "Supprimer la mesure",
+    "en": "Delete measurement",
+    "de": "Messung löschen",
+    "zh": "删除测量记录",
+    "ja": "測定記録を削除",
+    "ru": "Удалить замер"
+  },
+  "Modifier la mesure": {
+    "fr": "Modifier la mesure",
+    "en": "Edit measurement",
+    "de": "Messung bearbeiten",
+    "zh": "编辑测量记录",
+    "ja": "測定記録を編集",
+    "ru": "Изменить замер"
+  },
+  "Ajouter une mesure": {
+    "fr": "Ajouter une mesure",
+    "en": "Add measurement",
+    "de": "Messung hinzufügen",
+    "zh": "添加测量记录",
+    "ja": "測定記録を追加",
+    "ru": "Добавить замер"
+  },
+  "Supprimer la décision": {
+    "fr": "Supprimer la décision",
+    "en": "Delete decision",
+    "de": "Entscheidung löschen",
+    "zh": "删除决策记录",
+    "ja": "決定を削除",
+    "ru": "Удалить решение"
+  },
+  "Modifier la décision": {
+    "fr": "Modifier la décision",
+    "en": "Edit decision",
+    "de": "Entscheidung bearbeiten",
+    "zh": "编辑决策记录",
+    "ja": "決定を編集",
+    "ru": "Изменить решение"
+  },
+  "Enregistrer une décision": {
+    "fr": "Enregistrer une décision",
+    "en": "Record a decision",
+    "de": "Entscheidung dokumentieren",
+    "zh": "记录决策",
+    "ja": "決定を記録",
+    "ru": "Записать решение"
+  },
+  "Relais": {
+    "fr": "Relais",
+    "en": "Champion",
+    "de": "Fürsprecher",
+    "zh": "推动者",
+    "ja": "推進役",
+    "ru": "Сторонник"
+  },
+  "Neutre": {
+    "fr": "Neutre",
+    "en": "Neutral",
+    "de": "Neutral",
+    "zh": "中立",
+    "ja": "中立",
+    "ru": "Нейтральная"
+  },
+  "En opposition": {
+    "fr": "En opposition",
+    "en": "Resistant",
+    "de": "Ablehnend",
+    "zh": "抵触",
+    "ja": "反対",
+    "ru": "Против"
+  },
+  "Faible": {
+    "fr": "Faible",
+    "en": "Low",
+    "de": "Gering",
+    "zh": "低",
+    "ja": "低",
+    "ru": "Низкое"
+  },
+  "Modéré": {
+    "fr": "Modéré",
+    "en": "Moderate",
+    "de": "Mittel",
+    "zh": "中",
+    "ja": "中",
+    "ru": "Умеренное"
+  },
+  "Élevé": {
+    "fr": "Élevé",
+    "en": "High",
+    "de": "Hoch",
+    "zh": "高",
+    "ja": "高",
+    "ru": "Высокое"
+  },
+  "Aucun signal": {
+    "fr": "Aucun signal",
+    "en": "No signal",
+    "de": "Kein Signal",
+    "zh": "无信号",
+    "ja": "兆候なし",
+    "ru": "Нет признаков"
+  },
+  "Discours": {
+    "fr": "Discours",
+    "en": "Discourse",
+    "de": "Äußerungen",
+    "zh": "言论",
+    "ja": "発言",
+    "ru": "Высказывания"
+  },
+  "Routines": {
+    "fr": "Routines",
+    "en": "Routines",
+    "de": "Routinen",
+    "zh": "惯例",
+    "ja": "習慣",
+    "ru": "Привычки"
+  },
+  "Actions": {
+    "fr": "Actions",
+    "en": "Actions",
+    "de": "Handlungen",
+    "zh": "行动",
+    "ja": "行動",
+    "ru": "Действия"
+  },
+  "Symboles": {
+    "fr": "Symboles",
+    "en": "Symbols",
+    "de": "Symbole",
+    "zh": "象征",
+    "ja": "象徴",
+    "ru": "Символы"
+  },
+  "Communication": {
+    "fr": "Communication",
+    "en": "Communication",
+    "de": "Kommunikation",
+    "zh": "沟通",
+    "ja": "コミュニケーション",
+    "ru": "Коммуникация"
+  },
+  "Formation": {
+    "fr": "Formation",
+    "en": "Training",
+    "de": "Schulung",
+    "zh": "培训",
+    "ja": "研修",
+    "ru": "Обучение"
+  },
+  "Accompagnement": {
+    "fr": "Accompagnement",
+    "en": "Support",
+    "de": "Begleitung",
+    "zh": "支持",
+    "ja": "支援",
+    "ru": "Сопровождение"
+  },
+  "Feu vert": {
+    "fr": "Feu vert",
+    "en": "Go",
+    "de": "Freigabe",
+    "zh": "通过",
+    "ja": "実施可",
+    "ru": "Одобрено"
+  },
+  "Sous conditions": {
+    "fr": "Sous conditions",
+    "en": "Conditional",
+    "de": "Unter Auflagen",
+    "zh": "有条件通过",
+    "ja": "条件付き",
+    "ru": "С условиями"
+  },
+  "Report": {
+    "fr": "Report",
+    "en": "Hold",
+    "de": "Zurückgestellt",
+    "zh": "暂缓",
+    "ja": "保留",
+    "ru": "Отложено"
+  },
+  "Information": {
+    "fr": "Information",
+    "en": "Awareness",
+    "de": "Informiertheit",
+    "zh": "知晓度",
+    "ja": "認知",
+    "ru": "Осведомлённость"
+  },
+  "Compréhension": {
+    "fr": "Compréhension",
+    "en": "Understanding",
+    "de": "Verständnis",
+    "zh": "理解度",
+    "ja": "理解",
+    "ru": "Понимание"
+  },
+  "Adhésion": {
+    "fr": "Adhésion",
+    "en": "Buy-in",
+    "de": "Akzeptanz",
+    "zh": "认同度",
+    "ja": "賛同",
+    "ru": "Поддержка"
+  },
+  "Participation": {
+    "fr": "Participation",
+    "en": "Participation",
+    "de": "Beteiligung",
+    "zh": "参与度",
+    "ja": "参加",
+    "ru": "Участие"
+  },
+  "Ce groupe contient des actions ou des mesures. Réaffectez-les ou supprimez-les avant de supprimer le groupe.": {
+    "fr": "Ce groupe contient des actions ou des mesures. Réaffectez-les ou supprimez-les avant de supprimer le groupe.",
+    "en": "This group has actions or measurements. Reassign or delete them before deleting the group.",
+    "de": "Diese Gruppe enthält Maßnahmen oder Messungen. Ordnen Sie diese zuerst einer anderen Gruppe zu oder löschen Sie sie.",
+    "zh": "该群组包含行动或测量记录。请先将它们移至其他群组或删除，再删除群组。",
+    "ja": "このグループには施策または測定記録があります。先に別のグループに移すか削除してください。",
+    "ru": "В группе есть мероприятия или замеры. Перед удалением группы перенесите их в другую группу или удалите."
+  },
+  "Ajoutez d’abord un groupe.": {
+    "fr": "Ajoutez d’abord un groupe.",
+    "en": "Add a group first.",
+    "de": "Fügen Sie zuerst eine Gruppe hinzu.",
+    "zh": "请先添加群组。",
+    "ja": "先にグループを追加してください。",
+    "ru": "Сначала добавьте группу."
+  },
+  "La limite de 40 groupes est atteinte.": {
+    "fr": "La limite de 40 groupes est atteinte.",
+    "en": "The limit of 40 groups has been reached.",
+    "de": "Das Limit von 40 Gruppen ist erreicht.",
+    "zh": "已达到 40 个群组的上限。",
+    "ja": "グループ数が上限の40件に達しました。",
+    "ru": "Достигнут предел в 40 групп."
+  },
+  "La limite de 200 actions est atteinte.": {
+    "fr": "La limite de 200 actions est atteinte.",
+    "en": "The limit of 200 actions has been reached.",
+    "de": "Das Limit von 200 Maßnahmen ist erreicht.",
+    "zh": "已达到 200 项行动的上限。",
+    "ja": "施策数が上限の200件に達しました。",
+    "ru": "Достигнут предел в 200 мероприятий."
+  },
+  "La limite de 400 mesures est atteinte.": {
+    "fr": "La limite de 400 mesures est atteinte.",
+    "en": "The limit of 400 measurements has been reached.",
+    "de": "Das Limit von 400 Messungen ist erreicht.",
+    "zh": "已达到 400 条测量记录的上限。",
+    "ja": "測定記録が上限の400件に達しました。",
+    "ru": "Достигнут предел в 400 замеров."
+  },
+  "Renseignez les champs obligatoires.": {
+    "fr": "Renseignez les champs obligatoires.",
+    "en": "Fill in the required fields.",
+    "de": "Füllen Sie die Pflichtfelder aus.",
+    "zh": "请填写必填字段。",
+    "ja": "必須項目を入力してください。",
+    "ru": "Заполните обязательные поля."
+  },
+  "Un groupe porte déjà ce nom.": {
+    "fr": "Un groupe porte déjà ce nom.",
+    "en": "A group with this name already exists.",
+    "de": "Es gibt bereits eine Gruppe mit diesem Namen.",
+    "zh": "此群组名称已存在。",
+    "ja": "同名のグループがすでにあります。",
+    "ru": "Группа с таким названием уже есть."
+  },
+  "Une mesure existe déjà pour ce groupe à cette date.": {
+    "fr": "Une mesure existe déjà pour ce groupe à cette date.",
+    "en": "This group already has a measurement for that date.",
+    "de": "Für diese Gruppe liegt an diesem Datum bereits eine Messung vor.",
+    "zh": "该群组在此日期已有测量记录。",
+    "ja": "このグループにはその日の測定記録がすでにあります。",
+    "ru": "Для этой группы уже есть замер на указанную дату."
+  },
+  "Sponsor": {
+    "fr": "Sponsor",
+    "en": "Sponsor",
+    "de": "Sponsor",
+    "zh": "发起人",
+    "ja": "スポンサー",
+    "ru": "Спонсор"
+  },
+  "Raison du changement": {
+    "fr": "Raison du changement",
+    "en": "Reason for change",
+    "de": "Grund für die Veränderung",
+    "zh": "变革原因",
+    "ja": "変更の理由",
+    "ru": "Причина изменения"
+  },
+  "Nom du groupe": {
+    "fr": "Nom du groupe",
+    "en": "Group name",
+    "de": "Gruppenname",
+    "zh": "群组名称",
+    "ja": "グループ名",
+    "ru": "Название группы"
+  },
+  "Effectif": {
+    "fr": "Effectif",
+    "en": "Group size",
+    "de": "Gruppengröße",
+    "zh": "群组人数",
+    "ja": "グループの人数",
+    "ru": "Численность"
+  },
+  "Objectif d’adoption (%)": {
+    "fr": "Objectif d’adoption (%)",
+    "en": "Adoption target (%)",
+    "de": "Ziel für die Nutzung (%)",
+    "zh": "采用率目标 (%)",
+    "ja": "定着率の目標 (%)",
+    "ru": "Целевой уровень освоения (%)"
+  },
+  "Position": {
+    "fr": "Position",
+    "en": "Stance",
+    "de": "Haltung",
+    "zh": "立场",
+    "ja": "立場",
+    "ru": "Позиция"
+  },
+  "Signal DRAS": {
+    "fr": "Signal DRAS",
+    "en": "DRAS signal",
+    "de": "DRAS-Signal",
+    "zh": "DRAS 信号",
+    "ja": "DRAS の兆候",
+    "ru": "Признак по DRAS"
+  },
+  "Observation (facultatif)": {
+    "fr": "Observation (facultatif)",
+    "en": "Observation (optional)",
+    "de": "Beobachtung (optional)",
+    "zh": "观察结果（可选）",
+    "ja": "観察内容（任意）",
+    "ru": "Наблюдение (необязательно)"
+  },
+  "Quel discours, quelle routine, quelle action ou quel symbole avez-vous observé dans ce groupe ?": {
+    "fr": "Quel discours, quelle routine, quelle action ou quel symbole avez-vous observé dans ce groupe ?",
+    "en": "What have you observed in this group’s language, routines, actions or symbols?",
+    "de": "Was ist Ihnen bei den Äußerungen, Routinen, Handlungen oder Symbolen dieser Gruppe aufgefallen?",
+    "zh": "您在该群组的言论、惯例、行动或象征中观察到了什么？",
+    "ja": "このグループの発言、習慣、行動、象徴について気づいた点を記入してください。",
+    "ru": "Что вы заметили в высказываниях, привычках, действиях или символах этой группы?"
+  },
+  "Groupe": {
+    "fr": "Groupe",
+    "en": "Group",
+    "de": "Gruppe",
+    "zh": "群组",
+    "ja": "グループ",
+    "ru": "Группа"
+  },
+  "Levier": {
+    "fr": "Levier",
+    "en": "Lever",
+    "de": "Hebel",
+    "zh": "手段",
+    "ja": "施策の種類",
+    "ru": "Направление"
+  },
+  "En cas de désaccord (DESC)": {
+    "fr": "En cas de désaccord (DESC)",
+    "en": "Handling disagreement (DESC)",
+    "de": "Bei Meinungsverschiedenheiten (DESC)",
+    "zh": "处理分歧（DESC）",
+    "ja": "意見が対立したとき（DESC）",
+    "ru": "При разногласиях (DESC)"
+  },
+  "Décrivez les faits, exprimez votre ressenti, suggérez une solution et précisez ses conséquences.": {
+    "fr": "Décrivez les faits, exprimez votre ressenti, suggérez une solution et précisez ses conséquences.",
+    "en": "Describe the facts, express how you feel, suggest a solution and explain its consequences.",
+    "de": "Beschreiben Sie die Fakten, äußern Sie Ihre Gefühle, schlagen Sie eine Lösung vor und erläutern Sie deren Folgen.",
+    "zh": "描述事实，表达感受，提出解决方案并说明其影响。",
+    "ja": "事実を説明し、自分の気持ちを伝え、解決策を提案して、その結果を説明します。",
+    "ru": "Опишите факты, выразите свои чувства, предложите решение и объясните его последствия."
+  },
+  "Date de mesure": {
+    "fr": "Date de mesure",
+    "en": "Measurement date",
+    "de": "Messdatum",
+    "zh": "测量日期",
+    "ja": "測定日",
+    "ru": "Дата замера"
+  },
+  "Effectif à la date de mesure": {
+    "fr": "Effectif à la date de mesure",
+    "en": "Group size on measurement date",
+    "de": "Gruppengröße am Messtag",
+    "zh": "测量当日的群组人数",
+    "ja": "測定日時点のグループ人数",
+    "ru": "Численность на дату замера"
+  },
+  "Réponses positives par dimension ICAP": {
+    "fr": "Réponses positives par dimension ICAP",
+    "en": "Positive responses by ICAP dimension",
+    "de": "Positive Antworten je ICAP-Dimension",
+    "zh": "各 ICAP 维度的肯定答复人数",
+    "ja": "ICAP 項目別の肯定的な回答数",
+    "ru": "Положительные ответы по показателям ICAP"
+  },
+  "Répondants": {
+    "fr": "Répondants",
+    "en": "Respondents",
+    "de": "Befragungsteilnehmer",
+    "zh": "答卷人数",
+    "ja": "回答者数",
+    "ru": "Респонденты"
+  },
+  "Utilisateurs actifs sur 28 jours (facultatif)": {
+    "fr": "Utilisateurs actifs sur 28 jours (facultatif)",
+    "en": "Active users over 28 days (optional)",
+    "de": "Aktive Nutzer in 28 Tagen (optional)",
+    "zh": "28 天内的活跃用户数（可选）",
+    "ja": "28日間のアクティブユーザー数（任意）",
+    "ru": "Активные пользователи за 28 дней (необязательно)"
+  },
+  "Comptez les utilisateurs distincts dans tout le groupe. Laissez vide si la donnée manque.": {
+    "fr": "Comptez les utilisateurs distincts dans tout le groupe. Laissez vide si la donnée manque.",
+    "en": "Count each user only once across the entire group. Leave blank if unknown.",
+    "de": "Zählen Sie jede Person in der gesamten Gruppe nur einmal. Lassen Sie das Feld bei fehlenden Daten leer.",
+    "zh": "每名用户在整个群组中仅计一次。若无数据，请留空。",
+    "ja": "グループ全体で各ユーザーを1回だけ数えます。不明の場合は空欄にしてください。",
+    "ru": "Учитывайте каждого пользователя группы только один раз. Если данных нет, оставьте поле пустым."
+  },
+  "Cette fiche ITIL consigne une décision déjà prise. Elle ne délivre aucune autorisation de déploiement.": {
+    "fr": "Cette fiche ITIL consigne une décision déjà prise. Elle ne délivre aucune autorisation de déploiement.",
+    "en": "This ITIL record documents an existing decision. It does not authorize deployment.",
+    "de": "Dieser ITIL-Eintrag dokumentiert eine bereits getroffene Entscheidung. Er erteilt keine Freigabe für die Bereitstellung.",
+    "zh": "此 ITIL 记录仅用于登记已做出的决策，不会授予部署权限。",
+    "ja": "この ITIL 記録には決定済みの内容を記載します。ここでデプロイを承認することはできません。",
+    "ru": "В этой записи ITIL фиксируется уже принятое решение. Она не даёт разрешения на развёртывание."
+  },
+  "Autorité de changement": {
+    "fr": "Autorité de changement",
+    "en": "Change authority",
+    "de": "Änderungsinstanz",
+    "zh": "变更审批方",
+    "ja": "変更権限者",
+    "ru": "Орган согласования изменений"
+  },
+  "Décision": {
+    "fr": "Décision",
+    "en": "Decision",
+    "de": "Entscheidung",
+    "zh": "决策",
+    "ja": "決定",
+    "ru": "Решение"
+  },
+  "Date de la décision": {
+    "fr": "Date de la décision",
+    "en": "Decision date",
+    "de": "Entscheidungsdatum",
+    "zh": "决策日期",
+    "ja": "決定日",
+    "ru": "Дата решения"
+  },
+  "Motif de la décision": {
+    "fr": "Motif de la décision",
+    "en": "Reason for decision",
+    "de": "Entscheidungsgrund",
+    "zh": "决策理由",
+    "ja": "決定の理由",
+    "ru": "Обоснование решения"
+  },
+  "Plan de retour arrière": {
+    "fr": "Plan de retour arrière",
+    "en": "Rollback plan",
+    "de": "Rückfallplan",
+    "zh": "回退计划",
+    "ja": "ロールバック計画",
+    "ru": "План отката"
+  }
+}

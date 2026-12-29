@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/apiClient'
+import { isChangePlan } from '@/lib/changeData'
 import { STATUS_META, type Initiative } from '@/types/projects'
 
 function validVersion(value: unknown): value is number {
@@ -22,6 +23,7 @@ function parseProject(value: unknown, workspaceId?: string, requireVersion = tru
   const p = value as Initiative & { workspace_id?: string }
   if (
     (workspaceId && p.workspace_id !== workspaceId) ||
+    'change_plan' in p || (p.changePlan != null && !isChangePlan(p.changePlan)) ||
     ![p.id, p.name, p.description, p.owner, p.phase, p.status, p.startDate, p.dueDate].every((v) => typeof v === 'string') ||
     !p.id || !p.name.trim() || !Object.prototype.hasOwnProperty.call(STATUS_META, p.status) ||
     ![p.budgetPlanned, p.budgetSpent].every((v) => Number.isFinite(v) && v >= 0) ||
@@ -41,6 +43,7 @@ export function parseProjects(value: unknown, workspaceId?: string, requireVersi
 }
 
 function payload(data: Partial<Initiative>) {
+  if (data.changePlan != null && !isChangePlan(data.changePlan)) throw new Error('Invalid change plan')
   return {
     title: data.name,
     description: data.description,
@@ -56,7 +59,17 @@ function payload(data: Partial<Initiative>) {
     due_date: data.dueDate,
     tags: data.tags,
     dependencies: data.dependencies,
+    ...(data.changePlan === undefined ? {} : { change_plan: data.changePlan }),
   }
+}
+
+function parseWrite(value: unknown, data: Partial<Initiative>, workspaceId?: string) {
+  const project = parseProject(value, workspaceId)
+  // An older server may ignore a plan update and return the rest of the project.
+  if (data.changePlan !== undefined && (
+    project.changePlan === undefined || (data.changePlan === null) !== (project.changePlan === null)
+  )) throw new Error('Unexpected change plan response')
+  return project
 }
 
 export async function fetchProjectsFromApi(workspaceId?: string) {
@@ -64,11 +77,11 @@ export async function fetchProjectsFromApi(workspaceId?: string) {
 }
 
 export async function createProjectOnApi(data: Omit<Initiative, 'id'>, workspaceId?: string) {
-  return parseProject(await apiPost(path(workspaceId), payload(data)), workspaceId)
+  return parseWrite(await apiPost(path(workspaceId), payload(data)), data, workspaceId)
 }
 
 export async function updateProjectOnApi(id: string, data: Partial<Initiative>, workspaceId?: string) {
-  const updated = parseProject(await apiPatch(path(workspaceId, id, data.version), payload(data)), workspaceId)
+  const updated = parseWrite(await apiPatch(path(workspaceId, id, data.version), payload(data)), data, workspaceId)
   if (updated.id !== id) throw new Error('Unexpected project response')
   return updated
 }

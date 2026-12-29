@@ -1,0 +1,818 @@
+{
+  "Conduite du changement": {
+    "fr": "Conduite du changement",
+    "en": "Change management",
+    "de": "Veränderungsmanagement",
+    "zh": "变革管理",
+    "ja": "チェンジマネジメント",
+    "ru": "Управление изменениями"
+  },
+  "Suivez l’usage, les retours des équipes et les actions à mener.": {
+    "fr": "Suivez l’usage, les retours des équipes et les actions à mener.",
+    "en": "Track usage, team feedback and next steps.",
+    "de": "Verfolgen Sie die Nutzung, das Feedback der Teams und anstehende Maßnahmen.",
+    "zh": "跟踪使用情况、团队反馈和待办行动。",
+    "ja": "利用状況、チームからの意見、今後の施策を確認します。",
+    "ru": "Следите за использованием, отзывами команд и предстоящими мероприятиями."
+  },
+  "Rapport du changement": {
+    "fr": "Rapport du changement",
+    "en": "Change report",
+    "de": "Veränderungsbericht",
+    "zh": "变革报告",
+    "ja": "変更レポート",
+    "ru": "Отчёт об изменениях"
+  },
+  "Télécharger le rapport": {
+    "fr": "Télécharger le rapport",
+    "en": "Download report",
+    "de": "Bericht herunterladen",
+    "zh": "下载报告",
+    "ja": "レポートをダウンロード",
+    "ru": "Скачать отчёт"
+  },
+  "Imprimer le rapport": {
+    "fr": "Imprimer le rapport",
+    "en": "Print report",
+    "de": "Bericht drucken",
+    "zh": "打印报告",
+    "ja": "レポートを印刷",
+    "ru": "Распечатать отчёт"
+  },
+  "Adoption": {
+    "fr": "Adoption",
+    "en": "Adoption",
+    "de": "Nutzung",
+    "zh": "采用情况",
+    "ja": "定着状況",
+    "ru": "Освоение"
+  },
+  "Plan d’action": {
+    "fr": "Plan d’action",
+    "en": "Action plan",
+    "de": "Maßnahmenplan",
+    "zh": "行动计划",
+    "ja": "アクションプラン",
+    "ru": "План мероприятий"
+  },
+  "Charge des équipes": {
+    "fr": "Charge des équipes",
+    "en": "Team workload",
+    "de": "Teamauslastung",
+    "zh": "团队工作量",
+    "ja": "チームの負荷",
+    "ru": "Нагрузка команд"
+  },
+  "Portefeuille": {
+    "fr": "Portefeuille",
+    "en": "Portfolio",
+    "de": "Portfolio",
+    "zh": "项目组合",
+    "ja": "ポートフォリオ",
+    "ru": "Портфель"
+  },
+  "Livraison": {
+    "fr": "Livraison",
+    "en": "Delivery",
+    "de": "Lieferung",
+    "zh": "交付",
+    "ja": "納品",
+    "ru": "Поставка"
+  },
+  "Aucune initiative dans cet espace.": {
+    "fr": "Aucune initiative dans cet espace.",
+    "en": "No initiatives in this workspace.",
+    "de": "In diesem Bereich gibt es keine Initiativen.",
+    "zh": "此工作区中暂无举措。",
+    "ja": "このワークスペースには取り組みがありません。",
+    "ru": "В этом пространстве нет инициатив."
+  },
+  "Cette initiative est introuvable. Sélectionnez-en une autre.": {
+    "fr": "Cette initiative est introuvable. Sélectionnez-en une autre.",
+    "en": "Initiative not found. Choose another one.",
+    "de": "Diese Initiative wurde nicht gefunden. Wählen Sie eine andere aus.",
+    "zh": "找不到该举措，请选择其他举措。",
+    "ja": "この取り組みは見つかりません。別の取り組みを選択してください。",
+    "ru": "Инициатива не найдена. Выберите другую."
+  },
+  "Non renseigné": {
+    "fr": "Non renseigné",
+    "en": "Not specified",
+    "de": "Nicht angegeben",
+    "zh": "未填写",
+    "ja": "未入力",
+    "ru": "Не указано"
+  },
+  "Contexte et sponsor": {
+    "fr": "Contexte et sponsor",
+    "en": "Context and sponsor",
+    "de": "Kontext und Sponsor",
+    "zh": "背景与发起人",
+    "ja": "背景とスポンサー",
+    "ru": "Контекст и спонсор"
+  },
+  "Définir le contexte": {
+    "fr": "Définir le contexte",
+    "en": "Set context",
+    "de": "Kontext festlegen",
+    "zh": "设置背景",
+    "ja": "背景を設定",
+    "ru": "Задать контекст"
+  },
+  "Groupes concernés": {
+    "fr": "Groupes concernés",
+    "en": "Affected groups",
+    "de": "Betroffene Gruppen",
+    "zh": "涉及的群组",
+    "ja": "対象グループ",
+    "ru": "Затронутые группы"
+  },
+  "Cartographiez les équipes concernées pour commencer le suivi.": {
+    "fr": "Cartographiez les équipes concernées pour commencer le suivi.",
+    "en": "Identify the affected teams to start tracking.",
+    "de": "Erfassen Sie die betroffenen Teams, um die Entwicklung zu verfolgen.",
+    "zh": "请先确定涉及的团队，再开始跟踪。",
+    "ja": "対象チームを登録して追跡を開始します。",
+    "ru": "Для начала отслеживания укажите затронутые команды."
+  },
+  "Usage sur 28 jours": {
+    "fr": "Usage sur 28 jours",
+    "en": "28-day usage",
+    "de": "Nutzung in 28 Tagen",
+    "zh": "28 天使用情况",
+    "ja": "28日間の利用状況",
+    "ru": "Использование за 28 дней"
+  },
+  "Objectif": {
+    "fr": "Objectif",
+    "en": "Target",
+    "de": "Ziel",
+    "zh": "目标",
+    "ja": "目標",
+    "ru": "Цель"
+  },
+  "Non mesuré": {
+    "fr": "Non mesuré",
+    "en": "Not measured",
+    "de": "Nicht gemessen",
+    "zh": "未测量",
+    "ja": "未測定",
+    "ru": "Нет замера"
+  },
+  "Évolution": {
+    "fr": "Évolution",
+    "en": "Trend",
+    "de": "Verlauf",
+    "zh": "趋势",
+    "ja": "推移",
+    "ru": "Динамика"
+  },
+  "Historique des mesures": {
+    "fr": "Historique des mesures",
+    "en": "Measurement history",
+    "de": "Messverlauf",
+    "zh": "测量历史",
+    "ja": "測定履歴",
+    "ru": "История замеров"
+  },
+  "Retour des équipes": {
+    "fr": "Retour des équipes",
+    "en": "Team feedback",
+    "de": "Feedback der Teams",
+    "zh": "团队反馈",
+    "ja": "チームの意見",
+    "ru": "Отзывы команд"
+  },
+  "Aucune mesure pour ce groupe.": {
+    "fr": "Aucune mesure pour ce groupe.",
+    "en": "No measurements for this group.",
+    "de": "Für diese Gruppe liegen keine Messungen vor.",
+    "zh": "该群组暂无测量记录。",
+    "ja": "このグループの測定記録はありません。",
+    "ru": "Для этой группы нет замеров."
+  },
+  "Les pourcentages ICAP portent sur les répondants. L’usage porte sur tout l’effectif à la date de mesure.": {
+    "fr": "Les pourcentages ICAP portent sur les répondants. L’usage porte sur tout l’effectif à la date de mesure.",
+    "en": "ICAP percentages are based on respondents. Usage covers the entire group on the measurement date.",
+    "de": "Die ICAP-Prozentsätze beziehen sich auf die Befragten. Die Nutzung bezieht sich auf die gesamte Gruppe am Messtag.",
+    "zh": "ICAP 百分比以答卷人数为基数，使用率以测量当日的群组总人数为基数。",
+    "ja": "ICAP の割合は回答者を基に算出します。利用率は測定日時点のグループ全員が対象です。",
+    "ru": "Доли ICAP рассчитываются от числа респондентов. Доля пользователей рассчитывается от численности всей группы на дату замера."
+  },
+  "Détail ICAP": {
+    "fr": "Détail ICAP",
+    "en": "ICAP breakdown",
+    "de": "ICAP-Details",
+    "zh": "ICAP 明细",
+    "ja": "ICAP の内訳",
+    "ru": "Показатели ICAP"
+  },
+  "Actifs": {
+    "fr": "Actifs",
+    "en": "Active users",
+    "de": "Aktive Nutzer",
+    "zh": "活跃用户",
+    "ja": "アクティブユーザー",
+    "ru": "Активные пользователи"
+  },
+  "Réponses": {
+    "fr": "Réponses",
+    "en": "Responses",
+    "de": "Antworten",
+    "zh": "答卷",
+    "ja": "回答",
+    "ru": "Ответы"
+  },
+  "Écart en points": {
+    "fr": "Écart en points",
+    "en": "Gap in percentage points",
+    "de": "Differenz in Prozentpunkten",
+    "zh": "相差的百分点",
+    "ja": "差（ポイント）",
+    "ru": "Разница в п. п."
+  },
+  "Recommandation": {
+    "fr": "Recommandation",
+    "en": "Recommendation",
+    "de": "Empfehlung",
+    "zh": "建议",
+    "ja": "推奨事項",
+    "ru": "Рекомендация"
+  },
+  "Présenter le changement et ses bénéfices concrets.": {
+    "fr": "Présenter le changement et ses bénéfices concrets.",
+    "en": "Explain the change and its practical benefits.",
+    "de": "Stellen Sie die Veränderung und ihren konkreten Nutzen vor.",
+    "zh": "介绍变革及其实际收益。",
+    "ja": "変更内容と具体的な利点を説明します。",
+    "ru": "Расскажите об изменении и его практической пользе."
+  },
+  "Organiser une démonstration sur un cas métier.": {
+    "fr": "Organiser une démonstration sur un cas métier.",
+    "en": "Give a demonstration using a real work scenario.",
+    "de": "Zeigen Sie die Anwendung an einem Beispiel aus dem Arbeitsalltag.",
+    "zh": "以实际业务场景进行演示。",
+    "ja": "実際の業務を例にデモを行います。",
+    "ru": "Проведите демонстрацию на примере рабочей задачи."
+  },
+  "Recueillir les objections et tester une solution avec le groupe.": {
+    "fr": "Recueillir les objections et tester une solution avec le groupe.",
+    "en": "Collect objections and test a solution with the group.",
+    "de": "Sammeln Sie Einwände und testen Sie gemeinsam mit der Gruppe eine Lösung.",
+    "zh": "收集异议并与群组共同测试解决方案。",
+    "ja": "反対意見を集め、グループと一緒に解決策を試します。",
+    "ru": "Соберите возражения и проверьте решение вместе с группой."
+  },
+  "Accompagner le premier usage sur le terrain.": {
+    "fr": "Accompagner le premier usage sur le terrain.",
+    "en": "Help the team get started on the job.",
+    "de": "Begleiten Sie die erste Nutzung vor Ort.",
+    "zh": "在工作现场指导首次使用。",
+    "ja": "現場で初回利用を支援します。",
+    "ru": "Помогите команде при первом использовании на рабочем месте."
+  },
+  "Vérifier les obstacles à l’usage avec les personnes concernées.": {
+    "fr": "Vérifier les obstacles à l’usage avec les personnes concernées.",
+    "en": "Ask the people affected what gets in the way of use.",
+    "de": "Klären Sie mit den Betroffenen, was die Nutzung erschwert.",
+    "zh": "与相关人员确认使用障碍。",
+    "ja": "対象者と一緒に利用を妨げている要因を確認します。",
+    "ru": "Уточните у участников, что мешает использованию."
+  },
+  "Poursuivre le suivi avec une nouvelle mesure.": {
+    "fr": "Poursuivre le suivi avec une nouvelle mesure.",
+    "en": "Take another measurement to track progress.",
+    "de": "Verfolgen Sie die Entwicklung mit einer weiteren Messung.",
+    "zh": "再次测量以跟踪进展。",
+    "ja": "次の測定で経過を確認します。",
+    "ru": "Проведите новый замер для отслеживания динамики."
+  },
+  "Préparer une action": {
+    "fr": "Préparer une action",
+    "en": "Plan an action",
+    "de": "Maßnahme vorbereiten",
+    "zh": "制定行动",
+    "ja": "施策を計画",
+    "ru": "Запланировать мероприятие"
+  },
+  "Actions ouvertes": {
+    "fr": "Actions ouvertes",
+    "en": "Open actions",
+    "de": "Offene Maßnahmen",
+    "zh": "未完成的行动",
+    "ja": "未完了の施策",
+    "ru": "Открытые мероприятия"
+  },
+  "Aucune action": {
+    "fr": "Aucune action",
+    "en": "No actions",
+    "de": "Keine Maßnahmen",
+    "zh": "暂无行动",
+    "ja": "施策なし",
+    "ru": "Нет мероприятий"
+  },
+  "Marquer comme terminée": {
+    "fr": "Marquer comme terminée",
+    "en": "Mark as complete",
+    "de": "Als erledigt markieren",
+    "zh": "标记为已完成",
+    "ja": "完了にする",
+    "ru": "Отметить как выполненное"
+  },
+  "Rouvrir l’action": {
+    "fr": "Rouvrir l’action",
+    "en": "Reopen action",
+    "de": "Maßnahme erneut öffnen",
+    "zh": "重新开启行动",
+    "ja": "施策を再開",
+    "ru": "Вернуть в работу"
+  },
+  "Aucune décision enregistrée.": {
+    "fr": "Aucune décision enregistrée.",
+    "en": "No decision recorded.",
+    "de": "Keine Entscheidung dokumentiert.",
+    "zh": "暂无决策记录。",
+    "ja": "決定は記録されていません。",
+    "ru": "Решение не записано."
+  },
+  "La décision consignée ne déclenche aucun déploiement.": {
+    "fr": "La décision consignée ne déclenche aucun déploiement.",
+    "en": "Recording the decision does not trigger deployment.",
+    "de": "Die dokumentierte Entscheidung löst keine Bereitstellung aus.",
+    "zh": "记录决策不会触发部署。",
+    "ja": "決定を記録してもデプロイは実行されません。",
+    "ru": "Запись решения не запускает развёртывание."
+  },
+  "Groupes sous l’objectif": {
+    "fr": "Groupes sous l’objectif",
+    "en": "Groups below target",
+    "de": "Gruppen unter dem Zielwert",
+    "zh": "未达目标的群组",
+    "ja": "目標未達のグループ",
+    "ru": "Группы ниже целевого уровня"
+  },
+  "Groupes sans mesure d’usage": {
+    "fr": "Groupes sans mesure d’usage",
+    "en": "Groups without usage data",
+    "de": "Gruppen ohne Nutzungsdaten",
+    "zh": "无使用数据的群组",
+    "ja": "利用データのないグループ",
+    "ru": "Группы без данных об использовании"
+  },
+  "Chevauchements": {
+    "fr": "Chevauchements",
+    "en": "Overlaps",
+    "de": "Überschneidungen",
+    "zh": "重叠时段",
+    "ja": "重複期間",
+    "ru": "Пересечения"
+  },
+  "Plusieurs initiatives ouvertes concernent la même équipe sur une période commune. Vérifiez sa disponibilité avant de conclure à une surcharge.": {
+    "fr": "Plusieurs initiatives ouvertes concernent la même équipe sur une période commune. Vérifiez sa disponibilité avant de conclure à une surcharge.",
+    "en": "Several open initiatives involve the same team at the same time. Check team availability before assuming it is overloaded.",
+    "de": "Mehrere offene Initiativen betreffen dasselbe Team zur gleichen Zeit. Prüfen Sie die Verfügbarkeit, bevor Sie von einer Überlastung ausgehen.",
+    "zh": "同一团队在同一时段涉及多项进行中的举措。请先核实团队的可用时间，再判断是否超负荷。",
+    "ja": "同じチームが同じ時期に複数の取り組みに関わっています。負荷が高すぎると判断する前に、チームの余力を確認してください。",
+    "ru": "Одна команда одновременно участвует в нескольких открытых инициативах. Проверьте её доступность, прежде чем делать вывод о перегрузке."
+  },
+  "Aucun chevauchement détecté.": {
+    "fr": "Aucun chevauchement détecté.",
+    "en": "No overlaps detected.",
+    "de": "Keine Überschneidungen erkannt.",
+    "zh": "未发现重叠。",
+    "ja": "重複は見つかりませんでした。",
+    "ru": "Пересечений нет."
+  },
+  "Période passée": {
+    "fr": "Période passée",
+    "en": "Past period",
+    "de": "Vergangener Zeitraum",
+    "zh": "已过时段",
+    "ja": "過去の期間",
+    "ru": "Прошедший период"
+  },
+  "En cours": {
+    "fr": "En cours",
+    "en": "In progress",
+    "de": "Laufend",
+    "zh": "进行中",
+    "ja": "進行中",
+    "ru": "В процессе"
+  },
+  "À venir": {
+    "fr": "À venir",
+    "en": "Upcoming",
+    "de": "Bevorstehend",
+    "zh": "即将开始",
+    "ja": "今後の予定",
+    "ru": "Предстоит"
+  },
+  "Objectif atteint": {
+    "fr": "Objectif atteint",
+    "en": "Target met",
+    "de": "Ziel erreicht",
+    "zh": "已达目标",
+    "ja": "目標達成",
+    "ru": "Цель достигнута"
+  },
+  "Mesure initiale": {
+    "fr": "Mesure initiale",
+    "en": "Baseline measurement",
+    "de": "Erste Messung",
+    "zh": "首次测量",
+    "ja": "初回測定",
+    "ru": "Первый замер"
+  },
+  "Dernière mesure": {
+    "fr": "Dernière mesure",
+    "en": "Latest measurement",
+    "de": "Letzte Messung",
+    "zh": "最近一次测量",
+    "ja": "最新の測定",
+    "ru": "Последний замер"
+  },
+  "Utilisateurs actifs": {
+    "fr": "Utilisateurs actifs",
+    "en": "Active users",
+    "de": "Aktive Nutzer",
+    "zh": "活跃用户",
+    "ja": "アクティブユーザー",
+    "ru": "Активные пользователи"
+  },
+  "Données enregistrées.": {
+    "fr": "Données enregistrées.",
+    "en": "Data saved.",
+    "de": "Daten gespeichert.",
+    "zh": "数据已保存。",
+    "ja": "データを保存しました。",
+    "ru": "Данные сохранены."
+  },
+  "Ouvrir le plan de changement": {
+    "fr": "Ouvrir le plan de changement",
+    "en": "Open change plan",
+    "de": "Veränderungsplan öffnen",
+    "zh": "打开变革计划",
+    "ja": "変更計画を開く",
+    "ru": "Открыть план изменений"
+  },
+  "Adoption sur 28 jours": {
+    "fr": "Adoption sur 28 jours",
+    "en": "28-day adoption",
+    "de": "Nutzung in 28 Tagen",
+    "zh": "28 天采用率",
+    "ja": "28日間の定着率",
+    "ru": "Освоение за 28 дней"
+  },
+  "Groupes mesurés": {
+    "fr": "Groupes mesurés",
+    "en": "Measured groups",
+    "de": "Erfasste Gruppen",
+    "zh": "已测量的群组",
+    "ja": "測定済みのグループ",
+    "ru": "Группы с замерами"
+  },
+  "Dernières mesures": {
+    "fr": "Dernières mesures",
+    "en": "Latest measurements",
+    "de": "Letzte Messungen",
+    "zh": "最新测量记录",
+    "ja": "最新の測定記録",
+    "ru": "Последние замеры"
+  },
+  "Les dernières mesures peuvent dater de jours différents. Les groupes peuvent se recouper.": {
+    "fr": "Les dernières mesures peuvent dater de jours différents. Les groupes peuvent se recouper.",
+    "en": "The latest measurements may come from different dates. Groups may overlap.",
+    "de": "Die letzten Messungen können von unterschiedlichen Tagen stammen. Gruppen können sich überschneiden.",
+    "zh": "各群组最新测量的日期可能不同。群组成员可能重叠。",
+    "ja": "最新の測定日はグループによって異なる場合があります。グループ間でメンバーが重複することがあります。",
+    "ru": "Последние замеры могли проводиться в разные дни. Составы групп могут пересекаться."
+  },
+  "Le point le plus faible du questionnaire oriente la proposition. Vérifiez-la avec l’équipe.": {
+    "fr": "Le point le plus faible du questionnaire oriente la proposition. Vérifiez-la avec l’équipe.",
+    "en": "The suggestion is based on the lowest survey score. Check it with the team.",
+    "de": "Der Vorschlag richtet sich nach dem niedrigsten Umfragewert. Prüfen Sie ihn mit dem Team.",
+    "zh": "建议基于问卷中得分最低的项目，请与团队核实。",
+    "ja": "アンケートで最も評価の低い項目に基づく提案です。チームと一緒に確認してください。",
+    "ru": "Предложение основано на самом низком результате опроса. Обсудите его с командой."
+  },
+  "Enquête ICAP": {
+    "fr": "Enquête ICAP",
+    "en": "ICAP survey",
+    "de": "ICAP-Umfrage",
+    "zh": "ICAP 调查",
+    "ja": "ICAP アンケート",
+    "ru": "Опрос ICAP"
+  },
+  "Équipe": {
+    "fr": "Équipe",
+    "en": "Team",
+    "de": "Team",
+    "zh": "团队",
+    "ja": "チーム",
+    "ru": "Команда"
+  },
+  "Dénominateur": {
+    "fr": "Dénominateur",
+    "en": "Denominator",
+    "de": "Nenner",
+    "zh": "分母",
+    "ja": "分母",
+    "ru": "Знаменатель"
+  },
+  "Groupe prioritaire": {
+    "fr": "Groupe prioritaire",
+    "en": "Priority group",
+    "de": "Vorrangige Gruppe",
+    "zh": "优先群组",
+    "ja": "優先グループ",
+    "ru": "Приоритетная группа"
+  },
+  "Périodes communes aux initiatives ouvertes pour des groupes de même nom.": {
+    "fr": "Périodes communes aux initiatives ouvertes pour des groupes de même nom.",
+    "en": "Periods when open initiatives overlap for groups with the same name.",
+    "de": "Gemeinsame Zeiträume offener Initiativen für gleichnamige Gruppen.",
+    "zh": "同名群组涉及的进行中举措的重叠时段。",
+    "ja": "同名のグループが関わる複数の取り組みの期間が重なる時期です。",
+    "ru": "Периоды пересечения открытых инициатив для групп с одинаковым названием."
+  },
+  "Détail du groupe": {
+    "fr": "Détail du groupe",
+    "en": "Group details",
+    "de": "Gruppendetails",
+    "zh": "群组详情",
+    "ja": "グループの詳細",
+    "ru": "Сведения о группе"
+  },
+  "Migrer les services sans interrompre le traitement des demandes.": {
+    "fr": "Migrer les services sans interrompre le traitement des demandes.",
+    "en": "Migrate services without interrupting request processing.",
+    "de": "Dienste migrieren, ohne die Bearbeitung von Anfragen zu unterbrechen.",
+    "zh": "迁移服务，同时确保请求处理不中断。",
+    "ja": "依頼の処理を中断せずにサービスを移行する。",
+    "ru": "Перенести сервисы без остановки обработки заявок."
+  },
+  "Les demandes passent encore par deux outils.": {
+    "fr": "Les demandes passent encore par deux outils.",
+    "en": "Requests still go through two tools.",
+    "de": "Anfragen werden weiterhin mit zwei Werkzeugen bearbeitet.",
+    "zh": "目前仍通过两种工具处理请求。",
+    "ja": "依頼の処理には今も2つのツールを使っている。",
+    "ru": "Для обработки заявок по-прежнему используют два инструмента."
+  },
+  "Atelier de prise en main du portail": {
+    "fr": "Atelier de prise en main du portail",
+    "en": "Portal onboarding workshop",
+    "de": "Einführungsworkshop zum Portal",
+    "zh": "门户入门培训",
+    "ja": "ポータルの使い方講習会",
+    "ru": "Практикум по работе с порталом"
+  },
+  "Publier le calendrier de transition": {
+    "fr": "Publier le calendrier de transition",
+    "en": "Publish the transition schedule",
+    "de": "Zeitplan für die Umstellung veröffentlichen",
+    "zh": "发布过渡时间表",
+    "ja": "移行スケジュールを公開する",
+    "ru": "Опубликовать график перехода"
+  },
+  "Permanence de proximité": {
+    "fr": "Permanence de proximité",
+    "en": "On-site support hours",
+    "de": "Sprechstunde vor Ort",
+    "zh": "现场答疑时段",
+    "ja": "現場での相談時間",
+    "ru": "Очные консультации"
+  },
+  "Unifier le suivi des commandes et réduire les doubles saisies.": {
+    "fr": "Unifier le suivi des commandes et réduire les doubles saisies.",
+    "en": "Unify order tracking and reduce duplicate data entry.",
+    "de": "Auftragsverfolgung vereinheitlichen und doppelte Eingaben reduzieren.",
+    "zh": "统一订单跟踪，减少重复录入。",
+    "ja": "注文管理を一元化し、二重入力を減らす。",
+    "ru": "Объединить отслеживание заказов и сократить повторный ввод данных."
+  },
+  "Les équipes demandent une démonstration avant la bascule.": {
+    "fr": "Les équipes demandent une démonstration avant la bascule.",
+    "en": "Teams want a demonstration before the switch.",
+    "de": "Die Teams wünschen sich vor der Umstellung eine Vorführung.",
+    "zh": "团队希望在切换前观看演示。",
+    "ja": "チームは切り替え前のデモを希望している。",
+    "ru": "Команды просят провести демонстрацию до перехода."
+  },
+  "Tester le nouveau parcours de commande": {
+    "fr": "Tester le nouveau parcours de commande",
+    "en": "Test the new ordering process",
+    "de": "Neuen Bestellablauf testen",
+    "zh": "测试新的下单流程",
+    "ja": "新しい注文手順をテストする",
+    "ru": "Проверить новый процесс оформления заказа"
+  },
+  "Suivi par groupe": {
+    "fr": "Suivi par groupe",
+    "en": "Tracking by group",
+    "de": "Verlauf je Gruppe",
+    "zh": "按群组跟踪",
+    "ja": "グループ別の経過",
+    "ru": "Динамика по группам"
+  },
+  "Par initiative": {
+    "fr": "Par initiative",
+    "en": "By initiative",
+    "de": "Nach Initiative",
+    "zh": "按举措",
+    "ja": "取り組み別",
+    "ru": "По инициативам"
+  },
+  "Toutes les initiatives": {
+    "fr": "Toutes les initiatives",
+    "en": "All initiatives",
+    "de": "Alle Initiativen",
+    "zh": "所有举措",
+    "ja": "すべての取り組み",
+    "ru": "Все инициативы"
+  },
+  "Actions terminées": {
+    "fr": "Actions terminées",
+    "en": "Completed actions",
+    "de": "Erledigte Maßnahmen",
+    "zh": "已完成的行动",
+    "ja": "完了した施策",
+    "ru": "Выполненные мероприятия"
+  },
+  "Détail des mesures": {
+    "fr": "Détail des mesures",
+    "en": "Measurement details",
+    "de": "Messdetails",
+    "zh": "测量详情",
+    "ja": "測定の詳細",
+    "ru": "Подробности замеров"
+  },
+  "Le taux d’usage reste inférieur à l’objectif.": {
+    "fr": "Le taux d’usage reste inférieur à l’objectif.",
+    "en": "Usage is still below target.",
+    "de": "Die Nutzungsquote liegt weiterhin unter dem Zielwert.",
+    "zh": "使用率仍低于目标。",
+    "ja": "利用率はまだ目標を下回っています。",
+    "ru": "Уровень использования по-прежнему ниже целевого."
+  },
+  "Importer les données de démonstration": {
+    "fr": "Importer les données de démonstration",
+    "en": "Import demo data",
+    "de": "Demodaten importieren",
+    "zh": "导入演示数据",
+    "ja": "デモデータをインポート",
+    "ru": "Импортировать демонстрационные данные"
+  },
+  "Voir le portefeuille": {
+    "fr": "Voir le portefeuille",
+    "en": "View portfolio",
+    "de": "Portfolio anzeigen",
+    "zh": "查看项目组合",
+    "ja": "ポートフォリオを表示",
+    "ru": "Открыть портфель"
+  },
+  "Groupes": {
+    "fr": "Groupes",
+    "en": "Groups",
+    "de": "Gruppen",
+    "zh": "群组",
+    "ja": "グループ",
+    "ru": "Группы"
+  },
+  "Aucun répondant": {
+    "fr": "Aucun répondant",
+    "en": "No respondents",
+    "de": "Keine Teilnehmenden",
+    "zh": "无人答卷",
+    "ja": "回答者なし",
+    "ru": "Нет респондентов"
+  },
+  "Ajouter une première mesure": {
+    "fr": "Ajouter une première mesure",
+    "en": "Add the first measurement",
+    "de": "Erste Messung hinzufügen",
+    "zh": "添加首次测量记录",
+    "ja": "初回の測定記録を追加",
+    "ru": "Добавить первый замер"
+  },
+  "Projets": {
+    "fr": "Projets",
+    "en": "Projects",
+    "de": "Projekte",
+    "zh": "项目",
+    "ja": "プロジェクト",
+    "ru": "Проекты"
+  },
+  "Le rapport contient les informations de ce plan. Partagez-le uniquement avec les personnes autorisées.": {
+    "fr": "Le rapport contient les informations de ce plan. Partagez-le uniquement avec les personnes autorisées.",
+    "en": "This report contains information from the plan. Share it only with authorized people.",
+    "de": "Der Bericht enthält Informationen aus diesem Plan. Geben Sie ihn nur an berechtigte Personen weiter.",
+    "zh": "报告包含此计划中的信息。请仅与获授权的人员分享。",
+    "ja": "レポートにはこの計画の情報が含まれます。閲覧権限のある人にのみ共有してください。",
+    "ru": "Отчёт содержит сведения из этого плана. Делитесь им только с теми, у кого есть доступ."
+  },
+  "Date": {
+    "fr": "Date",
+    "en": "Date",
+    "de": "Datum",
+    "zh": "日期",
+    "ja": "日付",
+    "ru": "Дата"
+  },
+  "Retour à l’adoption": {
+    "fr": "Retour à l’adoption",
+    "en": "Back to adoption",
+    "de": "Zurück zur Nutzung",
+    "zh": "返回采用情况",
+    "ja": "定着状況に戻る",
+    "ru": "Назад к освоению"
+  },
+  "Piloter l’adoption": {
+    "fr": "Piloter l’adoption",
+    "en": "Manage adoption",
+    "de": "Nutzung steuern",
+    "zh": "管理采用情况",
+    "ja": "定着状況を管理",
+    "ru": "Управлять освоением"
+  },
+  "Actualiser les données": {
+    "fr": "Actualiser les données",
+    "en": "Refresh data",
+    "de": "Daten aktualisieren",
+    "zh": "刷新数据",
+    "ja": "データを更新",
+    "ru": "Обновить данные"
+  },
+  "Usage observé": {
+    "fr": "Usage observé",
+    "en": "Observed usage",
+    "de": "Gemessene Nutzung",
+    "zh": "实际使用情况",
+    "ja": "実際の利用状況",
+    "ru": "Фактическое использование"
+  },
+  "Taux de réponse": {
+    "fr": "Taux de réponse",
+    "en": "Response rate",
+    "de": "Rücklaufquote",
+    "zh": "答卷率",
+    "ja": "回答率",
+    "ru": "Доля ответивших"
+  },
+  "Sans mesure": {
+    "fr": "Sans mesure",
+    "en": "No measurement",
+    "de": "Ohne Messung",
+    "zh": "无测量记录",
+    "ja": "未測定",
+    "ru": "Без замеров"
+  },
+  "Choisir une initiative": {
+    "fr": "Choisir une initiative",
+    "en": "Choose an initiative",
+    "de": "Initiative auswählen",
+    "zh": "选择一项举措",
+    "ja": "取り組みを選択",
+    "ru": "Выбрать инициативу"
+  },
+  "Objectif d’adoption": {
+    "fr": "Objectif d’adoption",
+    "en": "Adoption target",
+    "de": "Nutzungsziel",
+    "zh": "采用率目标",
+    "ja": "定着率の目標",
+    "ru": "Целевой уровень освоения"
+  },
+  "Agrégat des groupes mesurés": {
+    "fr": "Agrégat des groupes mesurés",
+    "en": "Combined figures for measured groups",
+    "de": "Gesamtwert der erfassten Gruppen",
+    "zh": "已测量群组的汇总值",
+    "ja": "測定済みグループの集計",
+    "ru": "Сводные данные по группам с замерами"
+  },
+  "Chargement…": {
+    "fr": "Chargement…",
+    "en": "Loading…",
+    "de": "Wird geladen…",
+    "zh": "正在加载…",
+    "ja": "読み込み中…",
+    "ru": "Загрузка…"
+  },
+  "Évaluer la charge des équipes": {
+    "fr": "Évaluer la charge des équipes",
+    "en": "Assess team workload",
+    "de": "Teamauslastung prüfen",
+    "zh": "评估团队工作量",
+    "ja": "チームの負荷を確認",
+    "ru": "Оценить нагрузку команд"
+  },
+  "Voir le plan d’action": {
+    "fr": "Voir le plan d’action",
+    "en": "View action plan",
+    "de": "Maßnahmenplan anzeigen",
+    "zh": "查看行动计划",
+    "ja": "アクションプランを表示",
+    "ru": "Открыть план мероприятий"
+  }
+}

@@ -1,8 +1,11 @@
+import type { ChangePlan } from '@/types/change'
+
 export type InitiativeStatus = 'planning' | 'on-track' | 'at-risk' | 'completed' | 'on-hold'
 
 export type Initiative = {
   id: string
   version?: number
+  changePlan?: ChangePlan | null
   name: string
   description: string
   owner: string

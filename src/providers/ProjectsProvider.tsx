@@ -13,11 +13,14 @@ import {
 } from '@/services/projectsApi'
 import { validDependencies, type Initiative } from '@/types/projects'
 
+import { cloudPlan, erpPlan, exampleText } from '@/lib/changeExample'
+
 const STORAGE_PREFIX = '4chgm-projects'
 
 const SEED: Initiative[] = [
   {
     id: 'cloud-2',
+    changePlan: cloudPlan,
     name: 'Cloud Migration — Phase 2',
     description: 'Migrate 14 workloads to AWS/Azure with reserved-instance optimization.',
     owner: 'Alex Johnson',
@@ -35,6 +38,7 @@ const SEED: Initiative[] = [
   },
   {
     id: 'erp',
+    changePlan: erpPlan,
     name: 'ERP Modernization',
     description: 'Replace legacy ERP with cloud-native platform and data governance.',
     owner: 'Maria Santos',
@@ -246,9 +250,13 @@ function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
     try {
       let next: Initiative[]
       if (!api) {
+        const seed = change.kind === 'update' && SEED.find(p => p.id === change.id)?.changePlan
+        const local = change.kind === 'update' && seed && change.patch.changePlan
+          ? { ...change, patch: { ...change.patch, changePlan: exampleText(change.patch.changePlan, seed, copy, true) } }
+          : change
         const save = () => {
           if (id !== generation.current) conflict()
-          return updateLocal(storageKey, change)
+          return updateLocal(storageKey, local)
         }
         next = navigator.locks ? await navigator.locks.request(storageKey, save) : save()
       } else if (change.kind === 'create') {
@@ -266,7 +274,7 @@ function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
       writing.current = false
       if (id === generation.current) setSaving(false)
     }
-  }, [api, ready, canEdit, initiatives, storageKey, workspaceId])
+  }, [api, ready, canEdit, initiatives, storageKey, workspaceId, copy])
 
   // Translate only the original demo fields. Edited and remote data keep their exact values.
   const visible = useMemo(() => api ? initiatives : initiatives.map(item => {
@@ -274,6 +282,7 @@ function PortfolioScope({ children, storageKey, workspaceId, api, canEdit }: {
     if (!example) return item
     return {
       ...item,
+      changePlan: item.changePlan && example.changePlan ? exampleText(item.changePlan, example.changePlan, copy) : item.changePlan,
       name: item.name === example.name ? copy(example.name) : item.name,
       description: item.description === example.description ? copy(example.description) : item.description,
     }

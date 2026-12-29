@@ -94,6 +94,7 @@ def _to_response(p: Project) -> ProjectResponse:
         dueDate=p.due_date,
         dependencies=p.dependencies or [],
         tags=p.tags or [],
+        changePlan=p.change_plan,
     )
 
 

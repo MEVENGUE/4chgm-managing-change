@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { StatusBadge } from './InitiativeCard'
 import ProjectDialog from './ProjectDialog'
@@ -62,6 +63,9 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
       <div className="ip-dialog-body">
         <h2 className="break-words text-xl font-semibold text-[var(--text-primary)]">{initiative.name}</h2>
         <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-secondary)]">{initiative.description || t('Aucune description.')}</p>
+        <Link className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--wc-accent)] hover:underline" href={'/dashboard/transformation?project=' + encodeURIComponent(initiative.id)}>
+          {t('Ouvrir le plan de changement')} <ChevronRight size={16} />
+        </Link>
 
         <div className="mt-4 flex flex-wrap gap-3 break-words text-xs text-[var(--text-secondary)]">
           <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><User className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" /> {initiative.owner || t('Non attribuée')}</span>

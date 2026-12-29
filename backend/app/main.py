@@ -77,11 +77,11 @@ def health_ready():
 
         with engine.connect() as conn:
             revision = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            if revision != "006_uploads":
+            if revision != "007_change_plan":
                 raise RuntimeError("Schéma incomplet.")
             # This query verifies fields added across all revisions without reading customer rows.
             conn.execute(text(
-                "SELECT m.revision, p.version, o.onboarding, i.provider, f.browser_digest, u.content "
+                "SELECT m.revision, p.version, p.change_plan, o.onboarding, i.provider, f.browser_digest, u.content "
                 "FROM memberships m, projects p, organizations o, oidc_identities i, "
                 "oidc_flows f, document_uploads u WHERE false"
             ))

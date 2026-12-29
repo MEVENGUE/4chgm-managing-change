@@ -60,7 +60,7 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (saving) return
+    if (saving || discard) return
     const tags = Array.from(new Set(form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)))
     if (!form.name.trim()) return setError(t('Indiquez le nom de l’initiative.'))
     if (form.startDate && form.dueDate && form.startDate > form.dueDate) {
@@ -179,13 +179,13 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
         <fieldset disabled={saving} className="ip-dialog-foot space-y-3">
           {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
           {discard ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div key="discard" className="flex flex-wrap items-center justify-between gap-3 text-sm">
               <p role="alert">{t('Abandonner les modifications ?')}</p>
               <button autoFocus type="button" className="ip-btn" onClick={() => setDiscard(false)}>{t('Continuer')}</button>
               <button type="button" className="ip-btn ip-danger" onClick={onClose}>{t('Abandonner')}</button>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div key="edit" className="flex flex-wrap items-center justify-end gap-2">
               <button type="button" onClick={close} className="ip-btn">{t('Annuler')}</button>
               <button type="submit" className="ip-btn ip-primary">
                 {saving ? t('Enregistrement…') : initial ? t('Enregistrer') : t('Créer l’initiative')}

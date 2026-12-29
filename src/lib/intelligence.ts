@@ -1,6 +1,7 @@
 import type { Locale } from '../i18n/config'
 import { localize } from '../i18n/messages'
 import type { Initiative } from '@/types/projects'
+import { adoption, latest } from '@/lib/changeData'
 import { dollars, localToday, overdue, riskBand, phaseText } from './portfolioDerived'
 import { generateInsights, forecastPortfolio, type Insight, type Forecast } from '@/lib/insights'
 
@@ -14,7 +15,7 @@ export type IntelNotification = {
 
 export type AnalyticsSnapshot = {
   velocityTrend: number
-  adoptionTrend: number
+  completionPct: number
   costVariance: number
   atRiskPct: number
   onTrackPct: number
@@ -34,10 +35,23 @@ export type RoadmapSnapshot = {
   initiatives: string[]
 }[]
 
+export type ProjectAdoption = {
+  name: string
+  measured: number
+  groups: number
+  firstDate: string
+  lastDate: string
+  active: number
+  population: number
+  percentage: number
+  openActions: number
+}
+
 export type PlatformIntelligence = {
   insights: Insight[]
   forecast: Forecast
   analytics: AnalyticsSnapshot
+  adoptionByProject: ProjectAdoption[]
   risks: RiskSummary
   roadmap: RoadmapSnapshot
   notifications: IntelNotification[]
@@ -57,11 +71,26 @@ export function derivePlatformState(initiatives: Initiative[], today = localToda
   const updatedAt = new Date()
   const analytics: AnalyticsSnapshot = {
     velocityTrend: total ? Math.round(initiatives.reduce((s, i) => s + i.progress, 0) / total) : 0,
-    adoptionTrend: total ? Math.round((total - open.length) * 100 / total) : 0,
+    completionPct: total ? Math.round((total - open.length) * 100 / total) : 0,
     costVariance: forecast.overrunPct,
     atRiskPct: open.length ? Math.round(forecast.atRiskCount * 100 / open.length) : 0,
     onTrackPct: open.length ? Math.round(onTrack * 100 / open.length) : 0,
   }
+  const adoptionByProject = initiatives.flatMap(({ name, changePlan }) => {
+    if (!changePlan) return []
+    const { active, population, measured, percentage } = adoption(changePlan)
+    if (percentage === null) return []
+    // The range covers only the latest group measurements contributing to this rate.
+    const dates = changePlan.groups.flatMap(group => {
+      const pulse = latest(changePlan, group.id)
+      return pulse?.active == null ? [] : [pulse.date]
+    }).sort()
+    return [{
+      name, active, population, measured, percentage, groups: changePlan.groups.length,
+      firstDate: dates[0], lastDate: dates[dates.length - 1],
+      openActions: changePlan.actions.filter(action => !action.done).length,
+    }]
+  })
   const risks: RiskSummary = {
     high: open.filter((i) => riskBand(i.riskScore) === 'high').length,
     medium: open.filter((i) => riskBand(i.riskScore) === 'medium').length,
@@ -105,5 +134,5 @@ export function derivePlatformState(initiatives: Initiative[], today = localToda
     })
     : localize(locale, 'Ce portefeuille ne contient aucune initiative.')
 
-  return { insights, forecast, analytics, risks, roadmap, notifications, executiveSummary, recommendations, updatedAt: updatedAt.toISOString() }
+  return { insights, forecast, analytics, adoptionByProject, risks, roadmap, notifications, executiveSummary, recommendations, updatedAt: updatedAt.toISOString() }
 }

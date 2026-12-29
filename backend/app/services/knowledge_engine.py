@@ -82,7 +82,10 @@ def vector_search_chunks(db: Session, workspace_id: str, query: str, limit: int 
 
 def search_projects(db: Session, workspace_id: str, query: str, limit: int = 4) -> list[RetrievalHit]:
     tokens = _tokenize(query)
-    projects = db.query(Project).filter(Project.workspace_id == workspace_id).all()
+    # Keep private change-plan fields outside document retrieval and assistant context.
+    projects = db.query(Project.id, Project.title, Project.description, Project.tags).filter(
+        Project.workspace_id == workspace_id
+    ).all()
     hits: list[RetrievalHit] = []
     for p in projects:
         hay = f"{p.title} {p.description} {' '.join(p.tags or [])}".lower()

@@ -11,6 +11,19 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 from app.models import AuditLog, Project
+from app.services.knowledge_engine import search_projects
+
+PLAN = {
+    "sponsor": "Direction", "rationale": "ObjectifInterne",
+    "groups": [{"id": "g1", "name": "Accueil", "size": 20, "impact": "high", "stance": "neutral",
+                "signal": "routines", "evidence": "RemarqueInterne", "target": 80}],
+    "actions": [{"id": "a1", "groupId": "g1", "lever": "training", "title": "Atelier de prise en main",
+                 "owner": "Relais", "dueDate": "2024-02-29", "done": False}],
+    "pulses": [{"id": "p1", "groupId": "g1", "date": "2024-02-29", "population": 18, "respondents": 10,
+                "informed": 9, "understand": 7, "support": 4, "participate": 5, "active": None}],
+    "review": {"decision": "conditional", "authority": "Comité", "date": "2024-03-01",
+               "reason": "Différer le déploiement", "rollback": "ProcédureInterne"},
+}
 
 
 class ProjectTests(TestCase):
@@ -51,7 +64,7 @@ class ProjectTests(TestCase):
 
     def test_workspace_isolation_including_audit_and_dependencies(self):
         other = self.account("alex")
-        item = self.create("Atlas confidentiel")
+        item = self.create("Atlas confidentiel", change_plan=PLAN)
         foreign_id = item["id"]
         self.assertEqual(self.client.get("projects").status_code, 401)
         self.assertEqual(self.request("GET", actor=other), [])
@@ -64,6 +77,50 @@ class ProjectTests(TestCase):
         self.request("POST", expected=422, actor=other, json={"title": "B", "dependencies": [foreign_id]})
         self.assertEqual(self.request("GET"), [item])
         self.assertFalse(any(row["project"] for row in self.request("GET", "/activity", actor=other)))
+
+    def test_change_plan_is_versioned_and_private_to_project_readers(self):
+        project = self.create("Projet", change_plan=PLAN, progress=50, budget_planned=100, budget_spent=250)
+        path = "/" + project["id"]
+        self.assertEqual(project["changePlan"], PLAN)
+        self.assertNotIn("change_plan", project)
+        version = {"expected_version": project["version"]}
+        invalid = {**PLAN, "groups": []}
+        self.request("POST", expected=422, json={"title": "Invalide", "change_plan": invalid})
+        error = self.request("PATCH", path, 422, params=version, json={"change_plan": invalid})
+        self.assertNotIn(PLAN["rationale"], str(error))
+        self.assertEqual(self.request("GET"), [project])
+
+        updated = self.request("PATCH", path, params=version, json={"progress": 70})
+        self.assertEqual(updated["changePlan"], PLAN)
+        self.request("PATCH", path, 409, params=version, json={"change_plan": None})
+        revised = {**PLAN, "pulses": [{**PLAN["pulses"][0], "active": 0}], "review": None}
+        saved = self.request("PATCH", path, params={"expected_version": updated["version"]},
+                             json={"change_plan": revised})
+        self.assertGreater(saved["version"], updated["version"])
+        self.assertEqual(saved["changePlan"], revised)
+        self.assertEqual(self.request("GET"), [saved])
+
+        with self.sessions() as db:
+            events = db.query(AuditLog).filter(AuditLog.action.like("project.%")).all()
+            self.assertEqual(len(events), 3)
+            self.assertTrue(any(event.details.get("fields") == ["change_plan"] for event in events))
+            for event in events:
+                self.assertLessEqual(set(event.details), {"id", "workspaceId", "title", "fields"})
+                self.assertNotIn(PLAN["rationale"], str(event.details))
+            self.assertEqual(search_projects(db, project["workspace_id"], PLAN["rationale"]), [])
+
+        headers = {"Authorization": f"Bearer {self.owner['token']}"}
+        response = self.client.get("analytics/dashboard", headers=headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(PLAN["rationale"], response.text)
+        self.assertEqual(response.json()["costTrend"], [])
+        self.assertEqual(response.json()["velocityTrend"], [])
+        self.assertEqual(response.json()["healthScore"], 0)
+        cleared = self.request("PATCH", path, params={"expected_version": saved["version"]},
+                               json={"change_plan": None})
+        self.assertIsNone(cleared["changePlan"])
+        with self.sessions() as db:
+            self.assertEqual(db.query(Project).filter(Project.change_plan.is_(None)).count(), 1)
 
     def test_missing_or_invalid_version_blocks_changes_and_deletes(self):
         item = self.create("Version requise")
@@ -135,6 +192,9 @@ class ProjectTests(TestCase):
         self.assertEqual(member["accessRole"], "viewer")
         self.assertEqual(self.request("GET", "/organization", actor=member), result)
         item = self.create("Formation")
+        self.assertIsNone(item["changePlan"])
+        params = {"expected_version": item["version"]}
+        self.request("PATCH", "/" + item["id"], 403, actor=member, params=params, json={"change_plan": PLAN})
         self.assertEqual(self.request("GET", actor=member), [item])
         self.request("POST", expected=403, actor=member, json={"title": "Interdit"})
         self.request("PATCH", "/" + item["id"], 403, actor=member, json={"progress": 20})
@@ -145,6 +205,9 @@ class ProjectTests(TestCase):
         change = self.client.patch("team/members/" + member["user"]["id"], headers=owner_headers,
                                    json={"role": "editor"})
         self.assertEqual(change.status_code, 200, change.text)
+        edited = self.request("PATCH", "/" + item["id"], actor=member, params=params, json={"change_plan": PLAN})
+        self.assertEqual(edited["changePlan"], PLAN)
+        self.assertEqual(self.request("GET"), [edited])
         self.create("Pilotage", actor=member)
         self.request("GET", "/activity", 403, actor=member)
         audit = self.request("GET", "/activity")

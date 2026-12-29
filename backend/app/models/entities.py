@@ -87,6 +87,7 @@ class Project(Base):
     due_date: Mapped[str] = mapped_column(String(16), default="")
     tags: Mapped[list] = mapped_column(JSON, default=list)
     dependencies: Mapped[list] = mapped_column(JSON, default=list)
+    change_plan: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
     workspace: Mapped["Workspace"] = relationship(back_populates="projects")
