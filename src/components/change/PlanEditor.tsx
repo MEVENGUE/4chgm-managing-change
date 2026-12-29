@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-import ProjectDialog from '@/components/projects/ProjectDialog'
+import ProjectDialog, { DialogSection } from '@/components/projects/ProjectDialog'
 import { useTranslation } from '@/i18n/I18nProvider'
 import { isChangePlan } from '@/lib/changeData'
 import {
@@ -186,14 +186,14 @@ export default function PlanEditor({ plan, edit, saving, error, onClose, onSave 
   return (
     <div className="[--ip-line:1px_solid_var(--border-subtle)] [--ip-tint:var(--info-muted)]">
       <ProjectDialog label={title} busy={saving} onClose={close}>
-        <div className="ip-dialog-head">
+        <div className="ip-dialog-head chgm-scroll">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           <button type="button" className="ip-close" disabled={saving} onClick={close} aria-label={copy('Fermer')}>
             <X size={18} aria-hidden />
           </button>
         </div>
         <form onSubmit={submit} onChange={() => { setIssue(''); setDirty(true); setDiscard(false) }} onInvalid={() => setIssue(copy('Vérifiez les données saisies.'))}>
-          <fieldset disabled={saving} className="ip-dialog-body min-w-0 space-y-4">
+          <DialogSection label={title} busy={saving}>
             {blocked ? <p role="alert" className="text-sm">{blocked}</p> : remove ? (
               <p className="break-words text-sm">{copy('Supprimer définitivement « {name} » ?', { name: subject ?? '' })}</p>
             ) : (
@@ -204,7 +204,7 @@ export default function PlanEditor({ plan, edit, saving, error, onClose, onSave 
                       <input name="sponsor" className="ip-field" maxLength={100} defaultValue={plan.sponsor} />
                     </Field>
                     <Field label={copy('Raison du changement')}>
-                      <textarea name="rationale" className="ip-field" rows={5} maxLength={600} defaultValue={plan.rationale} />
+                      <textarea name="rationale" className="ip-field chgm-scroll" rows={5} maxLength={600} defaultValue={plan.rationale} />
                     </Field>
                   </>
                 )}
@@ -231,7 +231,7 @@ export default function PlanEditor({ plan, edit, saving, error, onClose, onSave 
                       <select name="signal" className="ip-field" defaultValue={group?.signal ?? 'none'}>{options(signals)}</select>
                     </Field>
                     <Field label={copy('Observation (facultatif)')}>
-                      <textarea name="evidence" className="ip-field" rows={3} maxLength={400} defaultValue={group?.evidence} aria-describedby="dras-hint" />
+                      <textarea name="evidence" className="ip-field chgm-scroll" rows={3} maxLength={400} defaultValue={group?.evidence} aria-describedby="dras-hint" />
                     </Field>
                     <p className={hint} id="dras-hint">{copy('Quel discours, quelle routine, quelle action ou quel symbole avez-vous observé dans ce groupe ?')}</p>
                   </>
@@ -318,17 +318,17 @@ export default function PlanEditor({ plan, edit, saving, error, onClose, onSave 
                       </Field>
                     </div>
                     <Field label={copy('Motif de la décision')}>
-                      <textarea className="ip-field" name="reason" required rows={3} maxLength={500} defaultValue={review?.reason} />
+                      <textarea className="ip-field chgm-scroll" name="reason" required rows={3} maxLength={500} defaultValue={review?.reason} />
                     </Field>
                     <Field label={copy('Plan de retour arrière')}>
-                      <textarea className="ip-field" name="rollback" required rows={3} maxLength={500} defaultValue={review?.rollback} />
+                      <textarea className="ip-field chgm-scroll" name="rollback" required rows={3} maxLength={500} defaultValue={review?.rollback} />
                     </Field>
                   </>
                 )}
               </>
             )}
-          </fieldset>
-          <fieldset className="ip-dialog-foot space-y-3" disabled={saving}>
+          </DialogSection>
+          <DialogSection footer label={copy('Actions')} busy={saving}>
             {(issue || error) && <p role="alert" className="text-sm text-[var(--danger)]">{issue || error}</p>}
             {discard ? (
               <div key="discard" className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -344,7 +344,7 @@ export default function PlanEditor({ plan, edit, saving, error, onClose, onSave 
                 <button type="submit" className="ip-btn ip-primary">{saving ? copy('Enregistrement…') : copy('Enregistrer')}</button>
               ))}
             </div>}
-          </fieldset>
+          </DialogSection>
         </form>
       </ProjectDialog>
     </div>

@@ -65,7 +65,7 @@ for (const locale of LOCALES) {
 assert.equal(preferredLocale('ja;q=0, uk, en;q=0.8, de;q=0.9'), 'de')
 assert.equal(preferredLocale(null, 'xx'), 'fr')
 assert.equal(translate({ line: '{name} {name}' }, 'line', { name: '$&' }), '$& $&')
-for (const name of ['messages','initiatives','documents','assistant','metrics','change','changeEditor']) {
+for (const name of ['messages','initiatives','documents','assistant','metrics','change','changeEditor','chatScroll']) {
   const data = require(path.join(root, 'i18n', name + '.json'))
   for (const [key, values] of Object.entries(data)) {
     entries.add(key)

@@ -244,10 +244,12 @@
 .ip-blank h2 { font-weight: 600 }
 .ip-blank p { max-width: 45ch; font-size: .9rem; color: var(--text-secondary) }
 
-/* Native modal focus handling and persistent actions. */
-html:has(.ip-dialog[open]) { overflow: hidden }
+/* The dashboard scrolls inside main, independently of the document. */
+html:has(.ip-dialog[open]),
+.wc-shell .dashboard-main:has(.ip-dialog[open]) { overflow: hidden }
 .ip-dialog {
   --dialog-space: clamp(16px, 3vw, 24px);
+  --dialog-bar: 14px;
   padding: 0;
   background-color: var(--bg-base);
   background-image: linear-gradient(var(--bg-surface), var(--bg-surface));
@@ -256,35 +258,70 @@ html:has(.ip-dialog[open]) { overflow: hidden }
   box-shadow: var(--shadow-lg);
   width: 100%;
   overflow: hidden;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
 .ip-dialog::backdrop { background: rgb(7 15 38 / .47); backdrop-filter: blur(3px) }
-.ip-dialog[open], .ip-dialog form { display: flex; flex-direction: column; min-height: 0 }
-.ip-form { margin: auto; max-width: min(94vw, 660px); max-height: 92dvh; border-radius: 17px }
-.ip-drawer { margin: 0 0 0 auto; max-width: 470px; height: 100dvh; max-height: none }
-.ip-dialog-head, .ip-dialog-foot {
-  padding: 14px var(--dialog-space);
-  border-bottom: var(--ip-line);
-  flex: none;
+/* Only the middle track shrinks. Keep the action row in normal flow, even
+   when a validation message, confirmation or wrapped buttons make it taller. */
+.ip-dialog[open], .ip-dialog > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
   min-width: 0;
 }
-.ip-dialog-head { display: flex; align-items: center; gap: 12px }
+.ip-form {
+  margin: auto;
+  max-width: min(94vw, 660px);
+  max-height: 92vh;
+  max-height: 92dvh;
+  border-radius: 17px;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.ip-form > form { grid-template-rows: minmax(0, 1fr) auto }
+.ip-drawer {
+  margin: 0 0 0 auto;
+  max-width: 470px;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.ip-dialog-head, .ip-dialog-body, .ip-dialog-foot {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding: 12px;
+}
+/* Wheel and touch gestures at a textarea or dependency list boundary should
+   continue through the form, stopping at the dialog body. */
+.ip-dialog-body .chgm-scroll { overscroll-behavior-y: auto }
+.ip-dialog-head, .ip-dialog-foot {
+  padding: var(--dialog-bar) var(--dialog-space);
+}
+.ip-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-height: 30vh;
+  max-height: 30dvh;
+  border-bottom: var(--ip-line);
+  padding-top: max(var(--dialog-bar), env(safe-area-inset-top));
+}
 .ip-close { margin-left: auto }
 .ip-dialog-body {
   padding: var(--dialog-space);
-  overflow: auto;
-  overscroll-behavior: contain;
-  min-height: 0;
-  flex: 1 1 auto;
-  scroll-padding: 12px;
+  scrollbar-gutter: stable;
 }
 .ip-dialog-foot {
   border-top: var(--ip-line);
-  border-bottom: 0;
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
-  overflow: auto;
+  padding-bottom: max(var(--dialog-bar), env(safe-area-inset-bottom));
+  max-height: 40vh;
   max-height: 40dvh;
 }
+.ip-dialog .ip-btn { max-width: 100%; white-space: normal }
+.ip-dialog .ip-badge { white-space: normal; min-width: 0 }
+.ip-dialog textarea { resize: vertical }
 .ip-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
 .ip-field {
   display: block;
@@ -361,10 +398,14 @@ html:has(.ip-dialog[open]) { overflow: hidden }
   .ip-row .ip-deadline { grid-column: 1 / -1; justify-self: start }
 }
 @media (max-width: 600px) {
-  .ip-form { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0 }
-  .ip-form form { flex: 1 }
+  .ip-form { max-width: 100%; max-height: none; height: 100vh; height: 100dvh; border-radius: 0 }
   .ip-form-grid { grid-template-columns: minmax(0, 1fr) }
   .ip-field { font-size: 1rem }
   .ip-dependency { flex-wrap: wrap }
   .ip-close { width: 40px; height: 40px }
+}
+@media (max-height: 440px) {
+  .ip-dialog { --dialog-space: 12px; --dialog-bar: 7px }
+  .ip-form { max-height: 100vh; max-height: 100dvh; border-radius: 0 }
+  .ip-dialog-head { align-items: flex-start }
 }

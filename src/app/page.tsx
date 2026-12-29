@@ -42,7 +42,7 @@ export default function Home() {
     <MarketingShell>
       <section className="ascent">
         <div className="ascent-art" aria-hidden="true">
-          <Image src="/ascent.webp" width={1536} height={1024} alt="" unoptimized priority />
+          <Image src="/ascent-team.webp" width={1536} height={1024} alt="" unoptimized priority />
         </div>
         <div className="site-bound ascent-copy">
           <div className="site-eyebrow"><span />{home.category}</div>

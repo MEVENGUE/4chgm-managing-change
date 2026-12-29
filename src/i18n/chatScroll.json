@@ -1,0 +1,18 @@
+{
+  "Aller au dernier message": {
+    "fr": "Aller au dernier message",
+    "en": "Jump to latest message",
+    "de": "Zur letzten Nachricht",
+    "zh": "跳到最新消息",
+    "ja": "最新のメッセージへ",
+    "ru": "К последнему сообщению"
+  },
+  "Messages de la discussion": {
+    "fr": "Messages de la discussion",
+    "en": "Conversation messages",
+    "de": "Nachrichten im Chat",
+    "zh": "对话消息",
+    "ja": "会話のメッセージ",
+    "ru": "Сообщения чата"
+  }
+}

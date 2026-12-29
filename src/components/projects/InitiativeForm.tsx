@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { useProjects } from '@/providers/ProjectsProvider'
-import ProjectDialog from './ProjectDialog'
+import ProjectDialog, { DialogSection } from './ProjectDialog'
 import { useProjectText } from './projectText'
 import { validDependencies, PHASES, STATUS_META, type Initiative, type InitiativeStatus } from '@/types/projects'
 
@@ -92,19 +92,19 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
 
   return (
     <ProjectDialog label={title} busy={saving} onClose={close}>
-      <div className="ip-dialog-head">
+      <div className="ip-dialog-head chgm-scroll">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         <button type="button" disabled={saving} onClick={close} aria-label={t('Fermer')} className="ip-close">
           <X className="h-4 w-4" />
         </button>
       </div>
       <form onSubmit={submit}>
-        <fieldset disabled={saving} className="ip-dialog-body min-w-0 space-y-4">
+        <DialogSection label={title} busy={saving}>
           <Field label={t('Nom de l’initiative')}>
             <input required maxLength={255} placeholder={t('Ex. Modernisation du portail RH')} className={inputClass} value={form.name} onChange={(e) => set({ name: e.target.value })} />
           </Field>
           <Field label={t('Description')}>
-            <textarea maxLength={10000} placeholder={t('Objectif, périmètre et résultats attendus')} className={`${inputClass} h-20`} value={form.description} onChange={(e) => set({ description: e.target.value })} />
+            <textarea maxLength={10000} placeholder={t('Objectif, périmètre et résultats attendus')} className={`${inputClass} h-20 chgm-scroll`} value={form.description} onChange={(e) => set({ description: e.target.value })} />
           </Field>
           <div className="ip-form-grid">
             <Field label={t('Responsable')}>
@@ -152,7 +152,7 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
           {(candidates.length > 0 || missing.length > 0) && (
             <fieldset className="min-w-0">
               <legend className="mb-2 text-xs text-[var(--text-secondary)]">{t('Dépendances')}</legend>
-              <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
+              <div className="chgm-scroll flex max-h-40 flex-wrap gap-2 overflow-auto p-1">
                 {candidates.map((item) => {
                   const active = form.dependencies.includes(item.id)
                   return (
@@ -175,8 +175,8 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
               </div>
             </fieldset>
           )}
-        </fieldset>
-        <fieldset disabled={saving} className="ip-dialog-foot space-y-3">
+        </DialogSection>
+        <DialogSection footer label={t('Actions')} busy={saving}>
           {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
           {discard ? (
             <div key="discard" className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -192,7 +192,7 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
               </button>
             </div>
           )}
-        </fieldset>
+        </DialogSection>
       </form>
     </ProjectDialog>
   )

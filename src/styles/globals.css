@@ -197,6 +197,34 @@
 .animate-glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
 .animate-float { animation: float 6s ease-in-out infinite; }
 
+/* The dialog and chat own their scroll areas. Leave layout and overflow to each component. */
+.chgm-scroll {
+  --rail: var(--bg-surface-hover);
+  --thumb: color-mix(in srgb, var(--text-muted) 78%, var(--primary));
+  scrollbar-color: var(--thumb) var(--rail);
+  scrollbar-width: auto;
+}
+.chgm-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+@supports selector(::-webkit-scrollbar) {
+  /* A non-auto standard colour overrides the sized WebKit scrollbar in Chromium. */
+  .chgm-scroll { scrollbar-color: auto; }
+  .chgm-scroll::-webkit-scrollbar { width: 14px; height: 14px; }
+  .chgm-scroll::-webkit-scrollbar-track { background: var(--rail); border-radius: 12px; }
+  .chgm-scroll::-webkit-scrollbar-thumb {
+    background: var(--thumb);
+    border: 3px solid var(--rail);
+    border-radius: 12px;
+    min-height: 38px;
+  }
+  .chgm-scroll::-webkit-scrollbar-thumb:hover,
+  .chgm-scroll::-webkit-scrollbar-thumb:active { background: var(--primary); }
+}
+@media (forced-colors: active) {
+  .chgm-scroll { scrollbar-color: auto; }
+  .chgm-scroll::-webkit-scrollbar-thumb { background: ButtonText; border-color: Canvas; }
+  .chgm-scroll::-webkit-scrollbar-track { background: Canvas; }
+}
+
 /* Préférences locales du membre connecté */
 html[data-density="compact"] .dashboard-main { padding: 1rem; }
 html[data-density="compact"] .dashboard-main .glass-panel-strong { padding: 1rem; }

@@ -9,6 +9,7 @@ import PageHeader from '@/components/layout/PageHeader'
 import AiCopilot from '@/components/ai/AiCopilot'
 import ThreadSidebar from '@/components/ai/ThreadSidebar'
 import KnowledgePanel from '@/components/ai/KnowledgePanel'
+import styles from '@/components/ai/Chat.module.css'
 
 export default function AiPage() {
   const { session } = useAuth()
@@ -38,10 +39,10 @@ export default function AiPage() {
           ))}
         </div>
         <div className="copilot-grid">
-          <div className="copilot-history" data-active={pane === 'threads'}>
+          <div className={`copilot-history ${styles.pane}`} data-active={pane === 'threads'}>
             <ThreadSidebar onChoose={() => setPane('chat')} />
           </div>
-          <div className="copilot-conversation" data-active={pane === 'chat'}>
+          <div className={`copilot-conversation ${styles.pane}`} data-active={pane === 'chat'}>
             <AiCopilot />
           </div>
           <div data-active={pane === 'sources'}>

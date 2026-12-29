@@ -20,7 +20,7 @@ export default function AuthLayout({ children, title, subtitle }: Props) {
     <div className="auth-screen">
       <div className="auth-grid">
         <aside className="auth-visual" aria-hidden="true">
-          <Image src="/ascent.webp" width={1536} height={1024} priority unoptimized alt="" />
+          <Image src="/ascent-team.webp" width={1536} height={1024} priority unoptimized alt="" />
           <div>
             <span>4CHGM &nbsp; / &nbsp; {home.category}</span>
             <p>{auth.vision[0]}<br/><em>{auth.vision[1]}</em></p>

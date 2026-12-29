@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { StatusBadge } from './InitiativeCard'
-import ProjectDialog from './ProjectDialog'
+import ProjectDialog, { DialogSection } from './ProjectDialog'
 import { useProjectText } from './projectText'
 import { X, Trash2, Pencil, Link2, Calendar, User, ChevronRight } from 'lucide-react'
 import { useProjects } from '@/providers/ProjectsProvider'
@@ -52,7 +52,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
 
   return (
     <ProjectDialog drawer label={initiative.name} busy={saving} onClose={onClose}>
-      <div className="ip-dialog-head">
+      <div className="ip-dialog-head chgm-scroll">
         <StatusBadge status={initiative.status} />
         <span className="ip-phase">{phaseLabel(initiative.phase)}</span>
         <button onClick={onClose} disabled={saving} aria-label={t('Fermer')} className="ip-close">
@@ -60,7 +60,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
         </button>
       </div>
 
-      <div className="ip-dialog-body">
+      <DialogSection label={initiative.name}>
         <h2 className="break-words text-xl font-semibold text-[var(--text-primary)]">{initiative.name}</h2>
         <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-secondary)]">{initiative.description || t('Aucune description.')}</p>
         <Link className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--wc-accent)] hover:underline" href={'/dashboard/transformation?project=' + encodeURIComponent(initiative.id)}>
@@ -72,7 +72,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
           <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" /> {date(initiative.startDate)} → {date(initiative.dueDate)}</span>
         </div>
 
-        <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-subtle)] p-4">
+        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,4rem),1fr))] gap-2 rounded-xl border border-[var(--border-subtle)] p-4">
           <ScoreRing value={healthScore(initiative)} label={t('Santé')} color="var(--primary)" />
           <ScoreRing value={initiative.riskScore} label={t('Risque')} color="var(--danger)" />
           <ScoreRing value={initiative.impactScore} label={t('Impact')} color="var(--success)" />
@@ -127,9 +127,9 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
           </div>
         )}
 
-      </div>
+      </DialogSection>
       {canEdit && (
-        <div className="ip-dialog-foot">
+        <DialogSection footer label={t('Actions')}>
           {confirm ? (
             <div className="space-y-3">
               <p role="alert" className="break-words text-sm font-medium">
@@ -161,7 +161,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
               </button>
             </div>
           )}
-        </div>
+        </DialogSection>
       )}
     </ProjectDialog>
   )

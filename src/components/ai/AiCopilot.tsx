@@ -5,7 +5,7 @@ import { useTranslation } from '@/i18n/I18nProvider'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Sparkles, Send, ArrowRight, FileText, BookOpen, X, Upload, Loader2, Paperclip } from 'lucide-react'
+import { Sparkles, Send, ArrowDown, ArrowRight, FileText, BookOpen, X, Upload, Loader2, Paperclip } from 'lucide-react'
 import { useCopilot } from '@/providers/CopilotProvider'
 import { QUICK_PROMPTS } from '@/services/ai'
 import DataProcessingConsent from '@/components/legal/DataProcessingConsent'
@@ -16,6 +16,7 @@ import { useAuth } from '@/providers/AuthProvider'
 import { uploadDocumentToApi } from '@/services/documentsApi'
 import ArtifactCard from '@/components/ai/ArtifactCard'
 import type { AiMessage, AiAction, ChatAttachment } from '@/types/copilot'
+import styles from './Chat.module.css'
 
 function TypingDots() {
   return (
@@ -134,12 +135,59 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
   const [fileError, setFileError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const following = useRef(true)
+  const lastTop = useRef(0)
+  const [showJump, setShowJump] = useState(false)
 
   const messages = activeThread?.messages ?? []
 
+  function trackPosition() {
+    const view = scrollRef.current
+    if (!view?.clientHeight) return
+    const top = view.scrollTop
+    const atEnd = view.scrollHeight - view.clientHeight - top <= 4
+    // A scroll event from our previous update may arrive after the next
+    // streamed line. Only scrolling back should interrupt a live response.
+    if (atEnd) following.current = true
+    else if (top < lastTop.current - 0.5) following.current = false
+    lastTop.current = top
+    setShowJump(!following.current)
+  }
+
+  function followEnd(view: HTMLDivElement) {
+    view.scrollTop = view.scrollHeight
+    lastTop.current = view.scrollTop
+  }
+
+  function jumpToLatest() {
+    const view = scrollRef.current
+    if (!view) return
+    following.current = true
+    followEnd(view)
+    setShowJump(false)
+    view.parentElement?.scrollIntoView({ block: 'nearest' })
+    view.focus({ preventScroll: true })
+  }
+
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages, streaming, attachments])
+    const view = scrollRef.current
+    const content = contentRef.current
+    if (!view || !content) return
+    following.current = true
+    setShowJump(false)
+    // Follow actual line wraps and viewport changes without pulling readers out of history.
+    const sync = () => {
+      if (!view.clientHeight) return
+      if (following.current) followEnd(view)
+      else trackPosition()
+    }
+    sync()
+    const resize = new ResizeObserver(sync)
+    resize.observe(view)
+    resize.observe(content)
+    return () => resize.disconnect()
+  }, [activeThread.id])
 
   function handleAction(a: AiAction) {
     if (a.kind === 'navigate' || a.kind === 'open') {
@@ -218,100 +266,117 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
     : []
 
   return (
-    <div className="glass-panel-strong glass-elevated relative flex h-full flex-col overflow-hidden rounded-3xl p-5">
-      <div className="flex items-center justify-between">
+    <div className={`glass-panel-strong glass-elevated relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-3xl p-5 ${compact ? styles.compact : ''}`}>
+      <div className="flex min-h-8 shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)]">
             <Sparkles className="h-3.5 w-3.5 text-white" />
           </span>
           <p className="section-title">{copy('Copilote IA')}</p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--primary)]">
-          {attachments.length > 0 ? `${attachments.length} ${copy('DOC')}` : copy('Discussion')}
-        </span>
+        {showJump ? (
+          <button type="button" className={styles.jump} onClick={jumpToLatest}>
+            <ArrowDown size={14} className="shrink-0" aria-hidden />{copy('Aller au dernier message')}
+          </button>
+        ) : (
+          <span className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--primary)]">
+            {attachments.length > 0 ? `${attachments.length} ${copy('DOC')}` : copy('Discussion')}
+          </span>
+        )}
       </div>
 
       <div
         ref={scrollRef}
-        className="mt-4 flex-1 space-y-3 overflow-y-auto scrollbar-hide pr-1"
-        style={{ minHeight: compact ? 160 : 280, maxHeight: compact ? 240 : undefined }}
+        role="region"
+        aria-label={copy('Messages de la discussion')}
+        tabIndex={0}
+        onScroll={trackPosition}
+        className={`chgm-scroll mt-3 rounded-xl pr-2 ${styles.messages}`}
       >
-        {messages.map((m) => (
-          <Bubble key={m.id} message={m} onAction={handleAction} />
-        ))}
-        {streaming && messages[messages.length - 1]?.role === 'user' && (
-          <div className="flex justify-start">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <TypingDots />
+        <div ref={contentRef} className="space-y-3 py-1">
+          {messages.map((m) => (
+            <Bubble key={m.id} message={m} onAction={handleAction} />
+          ))}
+          {streaming && messages[messages.length - 1]?.role === 'user' && (
+            <div className="flex justify-start">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <TypingDots />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+
+          <AnimatePresence>
+            {!readOnly && ready && messages.length <= 1 && attachments.length === 0 && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="mt-3 flex flex-wrap gap-1.5">
+                {QUICK_PROMPTS.slice(0, compact ? 2 : 4).map((s) => (
+                  <button
+                    key={s.id}
+                    disabled={streaming}
+                    onClick={() => sendMessage(copy(s.prompt))}
+                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-medium)] hover:text-[var(--text-primary)]"
+                  >
+                    {copy(s.prompt)}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
-      <AnimatePresence>
-        {!readOnly && ready && messages.length <= 1 && attachments.length === 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className="mt-3 flex flex-wrap gap-1.5">
-            {QUICK_PROMPTS.slice(0, compact ? 2 : 4).map((s) => (
+      <div className={`chgm-scroll mt-2 space-y-2 ${styles.controls}`}>
+        {!readOnly && ready && docPrompts.length > 0 && !compact && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {docPrompts.map((p) => (
               <button
-                key={s.id}
+                key={p}
+                onClick={() => { sendMessage(p); setInput('') }}
                 disabled={streaming}
-                onClick={() => sendMessage(copy(s.prompt))}
-                className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-medium)] hover:text-[var(--text-primary)]"
+                className="rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/10 px-2.5 py-1 text-[10px] font-medium text-[var(--primary)] transition hover:bg-[var(--primary)]/20 disabled:opacity-40"
               >
-                {copy(s.prompt)}
+                {p}
               </button>
             ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {!readOnly && ready && docPrompts.length > 0 && !compact && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {docPrompts.map((p) => (
-            <button
-              key={p}
-              onClick={() => { sendMessage(p); setInput('') }}
-              disabled={streaming}
-              className="rounded-full border border-[var(--primary)]/40 bg-[var(--primary)]/10 px-2.5 py-1 text-[10px] font-medium text-[var(--primary)] transition hover:bg-[var(--primary)]/20 disabled:opacity-40"
-            >
-              {p}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {attachments.length > 0 && !compact && (
-        <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="flex items-center gap-1 text-[10px] font-semibold text-[var(--text-secondary)]">
-              <Paperclip className="h-3 w-3" /> {copy('Documents actifs dans le chat')}
-            </span>
-            <button type="button" onClick={clearAttachments} className="text-[10px] text-[var(--text-muted)] hover:text-[var(--danger)]">
-              {copy('Tout retirer')}
-            </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+        )}
+
+        {attachments.length > 0 && !compact && (
+          <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="flex items-center gap-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+                <Paperclip className="h-3 w-3" /> {copy('Documents actifs dans le chat')}
+              </span>
+              <button type="button" onClick={clearAttachments} className="text-[10px] text-[var(--text-muted)] hover:text-[var(--danger)]">
+                {copy('Tout retirer')}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {attachments.map((a) => (
+                <AttachmentChip key={a.id} att={a} onRemove={() => removeAttachment(a.id)} />
+              ))}
+            </div>
+            <p className="mt-1.5 text-[9px] text-[var(--text-muted)]">
+              {copy('Posez des questions libres — l’IA utilise le contenu de ces documents pour chaque réponse.')}
+            </p>
+          </div>
+        )}
+
+        {!readOnly && <DataProcessingConsent compact />}
+
+        {attachments.length > 0 && compact && (
+          <div className="mt-2 flex flex-wrap gap-1">
             {attachments.map((a) => (
               <AttachmentChip key={a.id} att={a} onRemove={() => removeAttachment(a.id)} />
             ))}
           </div>
-          <p className="mt-1.5 text-[9px] text-[var(--text-muted)]">
-            {copy('Posez des questions libres — l’IA utilise le contenu de ces documents pour chaque réponse.')}
-          </p>
-        </div>
-      )}
+        )}
 
-      {!readOnly && <DataProcessingConsent compact />}
+        {readOnly && <p className="text-sm">{copy('Votre accès est en lecture seule.')}</p>}
+        {error && <p role="alert" className="mt-1 text-xs text-[var(--danger)]">{copy(error)}</p>}
+        {fileError && <p role="alert" className="mt-1 text-[10px] text-[var(--danger)]">{copy(fileError)}</p>}
+      </div>
 
-      {attachments.length > 0 && compact && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {attachments.map((a) => (
-            <AttachmentChip key={a.id} att={a} onRemove={() => removeAttachment(a.id)} />
-          ))}
-        </div>
-      )}
-
-      <form onSubmit={submit} className="mt-3 flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 focus-within:border-[var(--border-medium)]">
+      <form onSubmit={submit} className="mt-3 flex shrink-0 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 focus-within:border-[var(--border-medium)]">
         <input
           ref={fileRef}
           type="file"
@@ -328,7 +393,7 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
           aria-label={copy('Question au copilote')}
           disabled={readOnly || !ready}
           placeholder={attachments.length ? copy('Posez une question sur le document…') : copy('Posez une question au copilote…')}
-          className="flex-1 bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+          className="min-w-0 flex-1 bg-transparent text-base text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] sm:text-xs"
         />
         <button
           type="submit"
@@ -339,9 +404,6 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
           <Send className="h-3.5 w-3.5" />
         </button>
       </form>
-      {readOnly && <p className="text-sm">{copy('Votre accès est en lecture seule.')}</p>}
-      {error && <p role="alert" className="mt-1 text-xs text-[var(--danger)]">{copy(error)}</p>}
-      {fileError && <p className="mt-1 text-[10px] text-[var(--danger)]">{copy(fileError)}</p>}
     </div>
   )
 }
