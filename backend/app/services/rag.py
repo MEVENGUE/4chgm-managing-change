@@ -100,9 +100,7 @@ def rag_answer(
     hits = hybrid_retrieve(db, workspace_id, query or attach_text or document_text or "transformation", top_k=8)
     intent = detect_intent(query or "document analysis")
     if not settings.openai_enabled:
-        content = mock_answer(query or "document")
-        if document_text:
-            content = f"Document analysis (mock): {len(document_text.split())} words. Key themes from user content."
+        content = mock_answer(query or "document", ctx)
         return {
             "content": content,
             "citations": citations_from_hits(hits),
@@ -124,17 +122,14 @@ def rag_answer(
 
 
 def rag_stream(
-    db: Session,
-    workspace_id: str,
+    hits: list[RetrievalHit],
     query: str,
     ctx: Optional[EngineContext] = None,
     attachments: list[dict] | None = None,
 ) -> Iterator[str]:
-    """Stream tokens via OpenAI streaming API."""
-    attach_text = " ".join((a.get("content") or "")[:500] for a in (attachments or []))
-    hits = hybrid_retrieve(db, workspace_id, query or attach_text, top_k=8)
+    """Use exactly the sources selected for the citations before streaming."""
     if not settings.openai_enabled:
-        text = mock_answer(query)
+        text = mock_answer(query, ctx)
         for word in text.split(" "):
             yield word + " "
         return

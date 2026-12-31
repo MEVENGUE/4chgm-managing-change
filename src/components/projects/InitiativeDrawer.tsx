@@ -32,7 +32,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
   onDeleted: () => void
 }) {
   const { getById, removeInitiative, canEdit, initiatives, saving, mode } = useProjects()
-  const { t, money, date, phaseLabel, saveError } = useProjectText()
+  const { t, money, date, phaseLabel, saveError, budgetWarning } = useProjectText()
   const [confirm, setConfirm] = useState<Initiative | null>(null)
   const [error, setError] = useState('')
   const overBudget = initiative.budgetSpent > initiative.budgetPlanned
@@ -96,6 +96,7 @@ export default function InitiativeDrawer({ initiative, onClose, onEdit, onDelete
           <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
             <div className="h-full rounded-full" style={{ width: `${overBudget ? 100 : Math.min(100, used)}%`, background: overBudget ? 'var(--danger)' : 'var(--success)' }} />
           </div>
+          {overBudget && <p className="ip-overrun">{budgetWarning(initiative.budgetSpent, initiative.budgetPlanned)}</p>}
         </div>
 
         <div className="mt-4 rounded-xl border border-[var(--border-subtle)] p-4">

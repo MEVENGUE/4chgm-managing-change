@@ -1,5 +1,6 @@
 """Exercise upload, summaries and deletion without files, brokers or network."""
 
+from io import BytesIO
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -11,6 +12,8 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 from app.models import AuditLog, Document, DocumentChunk, DocumentUpload
+from app.services.ingestion import chunk_text
+from app.services.knowledge_engine import hybrid_retrieve
 from app.services.storage import DATABASE_UPLOAD, delete_upload
 from app.workers.tasks import process_document, process_document_sync
 
@@ -274,3 +277,80 @@ class DocumentTests(TestCase):
             event = db.query(AuditLog).filter_by(action="document.delete").one()
             self.assertEqual(event.user_id, editor["user"]["id"])
             self.assertEqual(event.details["document_id"], doc_id)
+
+    def test_enterprise_office_documents_include_tables_and_reject_invalid_slides(self):
+        from docx import Document as Word
+        from pptx import Presentation
+        from pptx.util import Inches
+
+        self.storage_settings.r2_enabled = False
+        self.enterContext(patch("app.workers.tasks.SessionLocal", self.sessions))
+        self.enterContext(patch("app.workers.tasks.embeddings.generate_embeddings", return_value=[]))
+        self.parse.side_effect = process_document_sync
+        self.enqueue.side_effect = process_document.run
+        editor = self.account("anne", "editor")
+        deck = Presentation()
+        slide = deck.slides.add_slide(deck.slide_layouts[5])
+        slide.shapes.title.text = "Décision du comité"
+        budget = slide.shapes.add_table(1, 2, Inches(1), Inches(1), Inches(3), Inches(1)).table
+        budget.cell(0, 0).text = "Enveloppe"
+        budget.cell(0, 1).text = "85000"
+        minutes = Word()
+        minutes.add_paragraph("Compte rendu")
+        minutes.add_table(rows=1, cols=1).cell(0, 0).text = "Déploiement approuvé"
+        for doc, name, phrases in ((deck, "comite.pptx", ["Décision du comité", "Enveloppe", "85000"]),
+                                   (minutes, "suivi.docx", ["Compte rendu", "Déploiement approuvé"])):
+            with self.subTest(name=name):
+                out = BytesIO()
+                doc.save(out)
+                response = self.upload(actor=editor, name=name, body=out.getvalue())
+                self.assertEqual(response.status_code, 201)
+                self.assertEqual(response.json()["status"], "parsed")
+                for phrase in phrases:
+                    self.assertIn(phrase, response.json()["extracted_text"])
+                self.assertNotIn("\x00", response.json()["extracted_text"])
+        failed = self.upload(actor=editor, name="invalide.pptx", body=b"PK\x00\x00bad slides")
+        self.assertEqual(failed.json()["status"], "failed")
+        self.assertEqual(failed.json()["metadata"]["error"], "parse_failed")
+
+    def test_indexed_count_and_source_fallback_across_workspaces(self):
+        viewer = self.account("jean", "viewer")
+        outside = self.account("marie")
+        foreign = outside["workspaceId"]
+        with self.sessions() as db:
+            for label, status, workspace in [("A", "indexed", self.workspace), ("B", "parsed", self.workspace),
+                                              ("C", "failed", self.workspace), ("D", "processing", self.workspace),
+                                              ("E", "indexed", foreign)]:
+                body = f"{label} " * 300 + "Échéance du déploiement, montant 180000."
+                doc = Document(workspace_id=workspace, user_id=self.user_id if workspace == self.workspace
+                               else outside["user"]["id"], file_name=label + ".txt",
+                               file_type="txt", status=status, extracted_text=body)
+                db.add(doc)
+                db.flush()
+                if status in {"indexed", "failed"}:
+                    db.add(DocumentChunk(document_id=doc.id, chunk_text=body[-100:], embedding=[1, 0]))
+            db.commit()
+        dashboard = self.client.get("analytics/dashboard", headers=self.headers(viewer))
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertEqual(dashboard.json()["documentsIndexed"], 1)
+        self.retrieve.side_effect = hybrid_retrieve
+        search = "documents/search/semantic"
+        params = {"q": "echeance", "consentAccepted": "true"}
+        with patch("app.services.embeddings.generate_embeddings", side_effect=TimeoutError()):
+            response = self.client.get(search, params=params, headers=self.headers(viewer))
+            self.assertEqual(response.status_code, 200)
+            self.assertCountEqual([row["file_name"] for row in response.json()], ["A.txt", "B.txt"])
+            for row in response.json():
+                self.assertIn("Échéance", row["snippet"])
+        with patch("app.services.embeddings.generate_embeddings", return_value=[[1, 0]]):
+            res = self.client.get(search, params=params, headers=self.headers(viewer))
+            self.assertCountEqual([row["file_name"] for row in res.json()], ["A.txt", "B.txt"])
+            other = self.client.get(search, params=params, headers=self.headers(outside))
+            self.assertEqual([row["file_name"] for row in other.json()], ["E.txt"])
+
+    def test_large_paragraphs_remain_searchable_at_chunk_boundaries(self):
+        text = "0123456789" * 300 + " fin du rapport"
+        chunks = chunk_text(text, chunk_size=800, overlap=120)
+        self.assertTrue(all(0 < len(c["text"]) <= 800 for c in chunks))
+        self.assertEqual([c["section"] for c in chunks], list(range(len(chunks))))
+        self.assertEqual(chunks[0]["text"] + "".join(c["text"][120:] for c in chunks[1:]), text)

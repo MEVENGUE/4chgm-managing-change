@@ -147,7 +147,8 @@ def copilot_stream(req: CopilotChatRequest, user: User = Depends(require_editor)
         raise HTTPException(403, "Le traitement des données n’a pas été accepté.")
     _, ws = get_user_org_workspace(db, user)
     thread = _get_or_create_thread(db, user, ws.id, req.threadId, req.prompt)
-    hits = hybrid_retrieve(db, ws.id, req.prompt, top_k=8)
+    search = req.prompt.strip() or " ".join(a.content[:500] for a in req.attachments)
+    hits = hybrid_retrieve(db, ws.id, search, top_k=8)
     citations = citations_from_hits(hits)
 
     thread_id = thread.id
@@ -157,7 +158,7 @@ def copilot_stream(req: CopilotChatRequest, user: User = Depends(require_editor)
         from app.database import SessionLocal
 
         full = ""
-        for token in rag_stream(db, ws.id, req.prompt, req.context, attachments=attach_payload or None):
+        for token in rag_stream(hits, req.prompt, req.context, attachments=attach_payload or None):
             full += token
             yield f"data: {json.dumps({'type': 'token', 'content': token})}\n\n"
         local_db = SessionLocal()

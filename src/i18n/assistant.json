@@ -1,4 +1,52 @@
 {
+  "Résultats affichés · {shown} sur {total}": {
+    "fr": "Résultats affichés · {shown} sur {total}",
+    "en": "Showing {shown} of {total} results",
+    "de": "Angezeigte Ergebnisse · {shown} von {total}",
+    "zh": "已显示 {shown} 条结果，共 {total} 条",
+    "ja": "全 {total} 件中 {shown} 件を表示",
+    "ru": "Показано результатов · {shown} из {total}"
+  },
+  "Statut à risque ou score d’au moins 45/100": {
+    "fr": "Statut à risque ou score d’au moins 45/100",
+    "en": "Marked at risk or scored at least 45/100",
+    "de": "Als gefährdet markiert oder mit mindestens 45/100 bewertet",
+    "zh": "标记为有风险或风险评分至少为 45/100",
+    "ja": "リスクあり、またはリスクスコアが 45/100 以上",
+    "ru": "Статус «Под риском» или оценка риска от 45/100"
+  },
+  "Échéances de la semaine et retards": {
+    "fr": "Échéances de la semaine et retards",
+    "en": "Due this week or overdue",
+    "de": "Diese Woche fällig oder überfällig",
+    "zh": "本周到期及已逾期",
+    "ja": "今週が期限または期限超過",
+    "ru": "Срок на этой неделе или уже истёк"
+  },
+  "Extraits des documents joints · IA non configurée": {
+    "fr": "Extraits des documents joints · IA non configurée",
+    "en": "Excerpts from attached documents · AI not configured",
+    "de": "Auszüge aus den Anhängen · KI nicht eingerichtet",
+    "zh": "附件摘录 · 尚未配置 AI",
+    "ja": "添付文書の抜粋 · AI 未設定",
+    "ru": "Выдержки из вложений · ИИ не настроен"
+  },
+  "Calcul local · hors historique serveur": {
+    "fr": "Calcul local · hors historique serveur",
+    "en": "Calculated locally · not saved to server history",
+    "de": "Lokal berechnet · nicht im Serververlauf gespeichert",
+    "zh": "本地计算 · 不保存到服务器历史记录",
+    "ja": "ローカルで計算 · サーバー履歴には保存されません",
+    "ru": "Локальный расчёт · не сохраняется в истории на сервере"
+  },
+  "IA non configurée. Aucune analyse IA effectuée. Les raccourcis du portefeuille restent disponibles.": {
+    "fr": "IA non configurée. Aucune analyse IA effectuée. Les raccourcis du portefeuille restent disponibles.",
+    "en": "AI is not configured. No AI analysis was performed. Portfolio shortcuts are still available.",
+    "de": "Die KI ist nicht eingerichtet. Es wurde keine KI-Analyse durchgeführt. Die Portfolio-Schnellzugriffe bleiben verfügbar.",
+    "zh": "尚未配置 AI，未执行 AI 分析。您仍可使用项目组合快捷功能。",
+    "ja": "AI が設定されていないため、AI 分析は行われませんでした。ポートフォリオのショートカットは引き続き利用できます。",
+    "ru": "ИИ не настроен. Анализ с помощью ИИ не проводился. Быстрые команды портфеля по-прежнему доступны."
+  },
   "mots)": {
     "fr": "mots)",
     "en": "words)",

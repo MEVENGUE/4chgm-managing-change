@@ -39,7 +39,7 @@ def analytics_dashboard(user: User = Depends(get_current_user), db: Session = De
     projects = db.query(
         Project.id, Project.title, Project.status, Project.health_score, Project.progress, Project.risk_score,
     ).filter(Project.workspace_id == ws.id).all()
-    docs = db.query(Document).filter(Document.workspace_id == ws.id).count()
+    docs = db.query(Document).filter_by(workspace_id=ws.id, status="indexed").count()
     total = len(projects) or 1
     at_risk = sum(1 for p in projects if p.status == "at-risk")
     on_track = sum(1 for p in projects if p.status in ("on-track", "completed"))

@@ -12,6 +12,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_db
 from app.main import app
 from app.models import CopilotMessage, CopilotThread
+from app.services.knowledge_engine import RetrievalHit
 
 
 class CopilotTests(TestCase):
@@ -162,6 +163,7 @@ class CopilotTests(TestCase):
         })
         self.assertEqual(response.status_code, 200, response.text)
         thread_id = response.json()["threadId"]
+        self.retrieve.return_value = [RetrievalHit("q1", "Budget", "Phase 1", 0.8, "document")]
         result = self.client.post("copilot/chat/stream", headers=self.owner, json={
             "prompt": "Détail du mois", "threadId": thread_id, "consentAccepted": True,
         })
@@ -170,6 +172,9 @@ class CopilotTests(TestCase):
         events = [json.loads(line[6:]) for line in result.text.splitlines() if line.startswith("data: ")]
         self.assertEqual([event["type"] for event in events], ["token", "token", "done"])
         self.assertEqual(events[-1]["threadId"], thread_id)
+        self.retrieve.assert_called_once()
+        self.assertIs(self.stream.call_args.args[0], self.retrieve.return_value)
+        self.assertEqual(events[-1]["citations"][0]["sourceId"], "q1")
         threads = self.history(self.owner)
         self.assertEqual(len(threads), 1)
         messages = threads[0]["messages"]

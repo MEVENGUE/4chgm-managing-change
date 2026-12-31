@@ -375,6 +375,174 @@
     "ja": "組織",
     "ru": "Организация"
   },
+  "Mesures de plus de 28 jours": {
+    "fr": "Mesures de plus de 28 jours",
+    "en": "Measurements older than 28 days",
+    "de": "Messungen älter als 28 Tage",
+    "zh": "超过 28 天的测量记录",
+    "ja": "測定から28日を超えたデータ",
+    "ru": "Измерения старше 28 дней"
+  },
+  "Actions en retard": {
+    "fr": "Actions en retard",
+    "en": "Overdue actions",
+    "de": "Überfällige Maßnahmen",
+    "zh": "逾期行动",
+    "ja": "期限超過のアクション",
+    "ru": "Просроченные действия"
+  },
+  "{count} en retard. Première échéance dépassée le {date}.": {
+    "fr": "{count} en retard. Première échéance dépassée le {date}.",
+    "en": "Overdue actions · {count}. Earliest missed deadline · {date}.",
+    "de": "Überfällige Maßnahmen · {count}. Früheste verpasste Frist · {date}.",
+    "zh": "逾期行动共 {count} 项，最早到期日为 {date}。",
+    "ja": "期限超過は {count} 件です。最も早い期日は {date} です。",
+    "ru": "Просрочено действий · {count}. Самый ранний пропущенный срок · {date}."
+  },
+  "Revoir les actions en retard avec leurs responsables et fixer de nouvelles échéances.": {
+    "fr": "Revoir les actions en retard avec leurs responsables et fixer de nouvelles échéances.",
+    "en": "Review overdue actions with their owners and agree on new deadlines.",
+    "de": "Überfällige Maßnahmen mit den Verantwortlichen prüfen und neue Fristen vereinbaren.",
+    "zh": "与负责人核对逾期行动并商定新的截止日期。",
+    "ja": "期限を過ぎたアクションを担当者と確認し、新しい期日を決めてください。",
+    "ru": "Обсудите просроченные действия с ответственными и согласуйте новые сроки."
+  },
+  "Recueillir les mesures d’usage manquantes avant de conclure sur l’adoption.": {
+    "fr": "Recueillir les mesures d’usage manquantes avant de conclure sur l’adoption.",
+    "en": "Collect the missing usage data before drawing conclusions about adoption.",
+    "de": "Fehlende Nutzungsdaten vor der Beurteilung der Akzeptanz erheben.",
+    "zh": "先收集缺失的使用数据，再评估采纳情况。",
+    "ja": "定着状況を判断する前に、不足している利用データを収集してください。",
+    "ru": "Соберите недостающие данные об использовании до оценки внедрения."
+  },
+  "Afficher les points suivants": {
+    "fr": "Afficher les points suivants",
+    "en": "Show more items",
+    "de": "Weitere Punkte anzeigen",
+    "zh": "显示更多事项",
+    "ja": "さらに表示",
+    "ru": "Показать следующие пункты"
+  },
+  "Rapport PDF": {
+    "fr": "Rapport PDF",
+    "en": "PDF report",
+    "de": "PDF-Bericht",
+    "zh": "PDF 报告",
+    "ja": "PDF レポート",
+    "ru": "Отчёт PDF"
+  },
+  "Imprimer": {
+    "fr": "Imprimer",
+    "en": "Print",
+    "de": "Drucken",
+    "zh": "打印",
+    "ja": "印刷",
+    "ru": "Печать"
+  },
+  "PDF avec IA": {
+    "fr": "PDF avec IA",
+    "en": "PDF with AI",
+    "de": "PDF mit KI",
+    "zh": "含 AI 分析的 PDF",
+    "ja": "AI コメント付き PDF",
+    "ru": "PDF с ИИ"
+  },
+  "Le commentaire IA est facultatif.": {
+    "fr": "Le commentaire IA est facultatif.",
+    "en": "AI commentary is optional.",
+    "de": "Der KI-Kommentar ist optional.",
+    "zh": "您可以选择是否添加 AI 点评。",
+    "ja": "AI コメントの追加は任意です。",
+    "ru": "Комментарий ИИ можно добавить по желанию."
+  },
+  "Gérer mon consentement dans Copilote IA": {
+    "fr": "Gérer mon consentement dans Copilote IA",
+    "en": "Manage my consent in AI Copilot",
+    "de": "Meine Einwilligung im KI-Copiloten verwalten",
+    "zh": "在 AI 助手中管理我的授权",
+    "ja": "AI コパイロットで同意設定を管理する",
+    "ru": "Настроить согласие в ИИ-помощнике"
+  },
+  "Ajouter un commentaire IA au PDF": {
+    "fr": "Ajouter un commentaire IA au PDF",
+    "en": "Add AI commentary to the PDF",
+    "de": "KI-Kommentar ins PDF aufnehmen",
+    "zh": "在 PDF 中添加 AI 解读",
+    "ja": "PDF に AI の解説を追加",
+    "ru": "Добавить комментарий ИИ в PDF"
+  },
+  "Seuls les indicateurs agrégés sont transmis à OpenAI, sans noms ni notes. Si le service est indisponible, le PDF conserve la lecture locale.": {
+    "fr": "Seuls les indicateurs agrégés sont transmis à OpenAI, sans noms ni notes. Si le service est indisponible, le PDF conserve la lecture locale.",
+    "en": "OpenAI receives only aggregate metrics, with no names or notes. If the service is unavailable, the PDF keeps the local analysis.",
+    "de": "Nur zusammengefasste Kennzahlen werden an OpenAI übermittelt, ohne Namen oder Notizen. Ist der Dienst nicht verfügbar, bleibt die lokale Auswertung im PDF erhalten.",
+    "zh": "仅向 OpenAI 发送汇总指标，不含姓名、项目名称或备注。若服务不可用，PDF 将保留本地分析。",
+    "ja": "OpenAI に送信するのは集計した指標のみです。名前やメモは含みません。サービスが利用できない場合も、PDF にはローカル分析が残ります。",
+    "ru": "В OpenAI отправляются только сводные показатели без имён, названий и заметок. Если сервис недоступен, в PDF останется локальный анализ."
+  },
+  "Lecture du copilote · Calcul local": {
+    "fr": "Lecture du copilote · Calcul local",
+    "en": "Copilot insights · Calculated locally",
+    "de": "Copilot-Auswertung · Lokal berechnet",
+    "zh": "助手解读 · 本地计算",
+    "ja": "コパイロットの解説 · ローカル集計",
+    "ru": "Анализ помощника · Локальный расчёт"
+  },
+  "Le budget prévu est nul. Les dépenses de {spent} ne permettent pas de calculer un taux de consommation.": {
+    "fr": "Le budget prévu est nul. Les dépenses de {spent} ne permettent pas de calculer un taux de consommation.",
+    "en": "The planned budget is zero. Spending of {spent} cannot be expressed as a share of the budget.",
+    "de": "Das geplante Budget beträgt null. Die Ausgaben von {spent} lassen sich daher nicht als Budgetanteil angeben.",
+    "zh": "计划预算为零，无法计算已支出 {spent} 占预算的比例。",
+    "ja": "予算がゼロのため、支出額 {spent} の予算消化率は算出できません。",
+    "ru": "Плановый бюджет равен нулю. Долю расходов в размере {spent} в бюджете вычислить нельзя."
+  },
+  "Sur un budget de {planned}, {spent} ont été dépensés. Si le rythme actuel se maintient, le dépassement final est estimé à {amount}.": {
+    "fr": "Sur un budget de {planned}, {spent} ont été dépensés. Si le rythme actuel se maintient, le dépassement final est estimé à {amount}.",
+    "en": "Spending is {spent} against a budget of {planned}. At the current pace, the projected final overrun is {amount}.",
+    "de": "Von {planned} Budget wurden {spent} ausgegeben. Beim aktuellen Tempo ist mit einer Überschreitung von {amount} zu rechnen.",
+    "zh": "计划预算为 {planned}，已支出 {spent}。按当前进度，预计最终超支 {amount}。",
+    "ja": "予算 {planned} のうち、支出額は {spent} です。現状のペースでは、最終的に {amount} の予算超過が見込まれます。",
+    "ru": "Из бюджета в {planned} потрачено {spent}. При текущем темпе ожидается перерасход в размере {amount}."
+  },
+  "Le coût final estimé reste inférieur au budget de {amount}. Confirmez les dépenses à venir avant de réaffecter ce montant.": {
+    "fr": "Le coût final estimé reste inférieur au budget de {amount}. Confirmez les dépenses à venir avant de réaffecter ce montant.",
+    "en": "The final cost estimate is {amount} below budget. Confirm upcoming expenses before reallocating that amount.",
+    "de": "Die geschätzten Gesamtkosten liegen um {amount} unter dem Budget. Prüfen Sie vor einer Umverteilung die noch anstehenden Ausgaben.",
+    "zh": "预计最终成本比预算低 {amount}。重新分配该金额前，请确认后续开支。",
+    "ja": "最終費用は予算を {amount} 下回る見込みです。予算の再配分前に今後の支出を確認してください。",
+    "ru": "Прогноз итоговых затрат ниже бюджета на {amount}. Проверьте предстоящие расходы, прежде чем перераспределять эту сумму."
+  },
+  "Le coût final estimé correspond au budget prévu de {planned}.": {
+    "fr": "Le coût final estimé correspond au budget prévu de {planned}.",
+    "en": "The final cost estimate matches the planned budget of {planned}.",
+    "de": "Die geschätzten Gesamtkosten entsprechen dem geplanten Budget von {planned}.",
+    "zh": "预计最终成本与计划预算 {planned} 一致。",
+    "ja": "最終費用の見込みは予算 {planned} と一致します。",
+    "ru": "Ожидаемые итоговые затраты соответствуют плановому бюджету в {planned}."
+  },
+  "Le risque le plus élevé concerne « {name} » ({score}/100). Vérifiez les mesures de prévention avant le prochain jalon.": {
+    "fr": "Le risque le plus élevé concerne « {name} » ({score}/100). Vérifiez les mesures de prévention avant le prochain jalon.",
+    "en": "“{name}” has the highest risk score ({score}/100). Review mitigation measures before the next milestone.",
+    "de": "„{name}“ hat den höchsten Risikowert ({score}/100). Prüfen Sie die Gegenmaßnahmen vor dem nächsten Meilenstein.",
+    "zh": "“{name}”的风险评分最高（{score}/100）。请在下一里程碑前检查防范措施。",
+    "ja": "リスクスコアが最も高いのは「{name}」（{score}/100）です。次の節目までに対策を確認してください。",
+    "ru": "Самая высокая оценка риска у инициативы «{name}» ({score}/100). До следующего этапа проверьте меры предупреждения рисков."
+  },
+  "La plus ancienne action en retard concerne « {name} ». Son échéance était le {date}.": {
+    "fr": "La plus ancienne action en retard concerne « {name} ». Son échéance était le {date}.",
+    "en": "The longest overdue action belongs to “{name}”. It was due on {date}.",
+    "de": "Die am längsten überfällige Maßnahme betrifft „{name}“. Sie war am {date} fällig.",
+    "zh": "逾期最久的行动属于“{name}”，原定截止日期为 {date}。",
+    "ja": "最も長く遅れているアクションは「{name}」にあり、期限は {date} でした。",
+    "ru": "Дольше всего просрочено действие по инициативе «{name}». Срок выполнения истёк {date}."
+  },
+  "Des données d’usage manquent ou datent de plus de 28 jours. Actualisez-les avant de comparer les initiatives.": {
+    "fr": "Des données d’usage manquent ou datent de plus de 28 jours. Actualisez-les avant de comparer les initiatives.",
+    "en": "Some usage data is missing or over 28 days old. Update it before comparing initiatives.",
+    "de": "Einige Nutzungsdaten fehlen oder sind älter als 28 Tage. Aktualisieren Sie sie vor dem Vergleich der Initiativen.",
+    "zh": "部分使用数据缺失或已超过 28 天。请先更新数据，再比较各项举措。",
+    "ja": "一部の利用データが未取得、または取得後28日を超えています。施策を比較する前に更新してください。",
+    "ru": "Часть данных об использовании отсутствует или получена более 28 дней назад. Обновите их перед сравнением инициатив."
+  },
   "Impression indisponible": {
     "fr": "Impression indisponible",
     "en": "Printing unavailable",

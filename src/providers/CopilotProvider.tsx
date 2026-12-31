@@ -4,10 +4,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useTranslation } from '@/i18n/I18nProvider'
 import { useOrganization } from '@/providers/OrganizationProvider'
 import { useProjects } from '@/providers/ProjectsProvider'
-import { forecastPortfolio } from '@/lib/insights'
 import {
   generateAnswer,
   generateAnswerWithAttachments,
+  portfolioAnswer,
+  portfolioContext,
+  portfolioShortcut,
   streamAnswerText,
   type EngineContext,
   type EngineResult,
@@ -64,7 +66,7 @@ const CopilotContext = createContext<CopilotContextValue | null>(null)
 export function CopilotProvider({ children }: { children: React.ReactNode }) {
   const { copy, locale } = useTranslation()
   const { organization, activeWorkspace } = useOrganization()
-  const { initiatives } = useProjects()
+  const { initiatives, ready: projectsReady, loading: projectsLoading } = useProjects()
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
   const [threads, setThreads] = useState<AiThread[]>([])
@@ -121,7 +123,6 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const ctx: EngineContext = useMemo(() => {
-    const f = forecastPortfolio(initiatives)
     return {
       locale,
       orgName: organization.onboarded ? organization.name : undefined,
@@ -129,9 +130,9 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
       goals: organization.goals,
       workspace: activeWorkspace?.name,
       role: activeWorkspace?.role,
-      portfolio: { total: initiatives.length, atRisk: f.atRiskCount, avgHealth: f.avgHealth, overrunPct: f.overrunPct },
+      portfolio: projectsReady ? portfolioContext(initiatives) : undefined,
     }
-  }, [organization, activeWorkspace, initiatives, locale])
+  }, [organization, activeWorkspace, initiatives, projectsReady, locale])
 
   const activeThread = useMemo(
     () => threads.find((t) => t.id === activeThreadId) ?? threads[0] ?? welcomeThread(),
@@ -197,8 +198,10 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         if (!response?.content) throw new Error('Aucune réponse du copilote. Réessayez dans quelques instants.')
         const answer: AiMessage = {
           id: response.messageId, role: 'assistant', timestamp: new Date().toISOString(),
-          content: (response.mock ? copy('Réponse de démonstration · IA non configurée') + '\n\n' : '') + response.content,
-          actions: response.actions, citations: response.citations, contextUsed: response.contextUsed,
+          content: response.mock ? copy('IA non configurée. Aucune analyse IA effectuée. Les raccourcis du portefeuille restent disponibles.') : response.content,
+          actions: response.actions,
+          citations: response.mock ? [] : response.citations,
+          contextUsed: response.mock ? [] : response.contextUsed,
         }
         updateThread(threadId, t => ({
           ...t, id: response.threadId, title: threadId.startsWith('t-') ? prompt.slice(0, 64) : t.title,
@@ -280,14 +283,29 @@ export function CopilotProvider({ children }: { children: React.ReactNode }) {
         attachments: threadAttachments.length ? [...threadAttachments] : undefined,
       }
 
+      // The four portfolio shortcuts work locally, without sending project data or
+      // storing the results in the server thread. Attachments always take precedence.
+      const shortcut = threadAttachments.length ? undefined : portfolioShortcut(prompt, locale)
+      if (shortcut || (!isApiEnabled() && !threadAttachments.length)) {
+        if (!projectsReady) {
+          setError(projectsLoading ? 'Chargement du portefeuille…' : 'Portefeuille indisponible.')
+          return
+        }
+        setError('')
+        const result = shortcut ? portfolioAnswer(shortcut, initiatives, locale) : generateAnswer(prompt, ctx, initiatives)
+        if (isApiEnabled()) result.contextUsed = [copy('Calcul local · hors historique serveur')]
+        await runStream(activeThreadId, userMsg, result)
+        return
+      }
       if (isApiEnabled()) {
         await runStreamFromApi(activeThreadId, userMsg, prompt, threadAttachments)
         return
       }
-      const result = threadAttachments.length ? generateAnswerWithAttachments(prompt, threadAttachments, ctx) : generateAnswer(prompt, ctx)
+      setError('')
+      const result = generateAnswerWithAttachments(prompt, threadAttachments, ctx)
       await runStream(activeThreadId, userMsg, result)
     },
-    [streaming, activeThreadId, attachments, ctx, runStream, runStreamFromApi, copy]
+    [streaming, activeThreadId, attachments, ctx, runStream, runStreamFromApi, copy, initiatives, projectsReady, projectsLoading, locale]
   )
 
   const sendDocument = useCallback(

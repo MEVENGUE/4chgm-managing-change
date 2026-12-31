@@ -12,6 +12,23 @@ SUPPORTED_TEXT = {".txt", ".md", ".csv", ".json", ".log"}
 SUPPORTED_BINARY = {".pdf", ".docx", ".pptx", ".xlsx", ".png", ".jpg", ".jpeg", ".webp"}
 
 
+def _table_rows(table):
+    for row in table.rows:
+        cells = [cell.text.strip() for cell in row.cells]
+        if any(cells):
+            yield " | ".join(cells)
+
+
+def _slide_text(shapes):
+    for shape in shapes:
+        if shape.has_text_frame and shape.text.strip():
+            yield shape.text.strip()
+        elif shape.has_table:
+            yield from _table_rows(shape.table)
+        elif hasattr(shape, "shapes"):
+            yield from _slide_text(shape.shapes)
+
+
 def detect_file_type(file_name: str) -> str:
     ext = ("." + file_name.rsplit(".", 1)[-1].lower()) if "." in file_name else ""
     if ext in SUPPORTED_TEXT:
@@ -68,11 +85,25 @@ def extract_text(file_bytes: bytes, file_name: str) -> tuple[str, dict[str, Any]
             from docx import Document as DocxDocument
 
             doc = DocxDocument(io.BytesIO(file_bytes))
-            paras = [p.text for p in doc.paragraphs if p.text.strip()]
-            meta["paragraphs"] = len(paras)
-            return "\n\n".join(paras)[:50000], meta
+            blocks = []
+            for block in doc.iter_inner_content():
+                if hasattr(block, "rows"):
+                    blocks.extend(_table_rows(block))
+                elif block.text.strip():
+                    blocks.append(block.text.strip())
+            meta["paragraphs"] = len(doc.paragraphs)
+            meta["tables"] = len(doc.tables)
+            return "\n\n".join(blocks)[:50000], meta
         except Exception as e:
             return "", {"error": str(e), "parser": "python-docx"}
+
+    if ext == ".pptx":
+        from pptx import Presentation
+
+        deck = Presentation(io.BytesIO(file_bytes))
+        meta.update(parser="python-pptx", slides=len(deck.slides))
+        slides = ("\n".join(_slide_text(slide.shapes)) for slide in deck.slides)
+        return "\n\n".join(slide for slide in slides if slide)[:50000], meta
 
     if ext in {".xlsx", ".xls"}:
         try:
@@ -97,27 +128,26 @@ def extract_text(file_bytes: bytes, file_name: str) -> tuple[str, dict[str, Any]
         except Exception as e:
             return "", {"error": str(e), "parser": "ocr"}
 
-    return file_bytes.decode("utf-8", errors="replace")[:50000], meta
+    return "", {"error": "Unsupported file type"}
 
 
 def chunk_text(text: str, chunk_size: int = 800, overlap: int = 120) -> list[dict[str, Any]]:
     """Overlap chunking with section awareness (paragraph breaks)."""
-    if not text.strip():
-        return []
-    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    if not 0 <= overlap < chunk_size:
+        raise ValueError("Invalid chunk size or overlap")
     chunks: list[dict[str, Any]] = []
-    buffer = ""
-    for para in paragraphs:
-        if len(buffer) + len(para) < chunk_size:
-            buffer = f"{buffer}\n\n{para}".strip()
-        else:
-            if buffer:
-                chunks.append({"text": buffer, "section": len(chunks)})
-            buffer = para
-    if buffer:
-        chunks.append({"text": buffer, "section": len(chunks)})
-
-    if not chunks:
-        for i in range(0, len(text), chunk_size - overlap):
-            chunks.append({"text": text[i : i + chunk_size], "section": i // chunk_size})
+    start = 0
+    while start < len(text):
+        end = min(start + chunk_size, len(text))
+        if end < len(text):
+            # Prefer a complete paragraph. Long CSV rows and logs still have a hard cap.
+            boundary = text.rfind("\n\n", start + max(chunk_size // 2, overlap + 1), end)
+            if boundary != -1:
+                end = boundary + 2
+        part = text[start:end]
+        if part.strip():
+            chunks.append({"text": part, "section": len(chunks)})
+        if end == len(text):
+            break
+        start = end - overlap
     return chunks

@@ -44,7 +44,7 @@
 .ip-btn.ip-delete { background: #be243c }
 .ip-btn.ip-delete:enabled:hover { background: #a11b31; color: white }
 
-/* A single summary strip, independent from the filters below. */
+/* Summary and CSV cover the same filtered selection. */
 .ip-summary, .ip-card, .ip-list, .ip-blank {
   background: var(--bg-surface);
   border: var(--ip-line);
@@ -129,6 +129,36 @@
   line-height: 1.45;
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
+.ip-signals {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ip-signals button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  min-height: 34px;
+  border: var(--ip-line);
+  border-radius: 9px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: .78rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ip-signals button:hover { border-color: var(--primary) }
+.ip-signals button[aria-pressed=true] {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--ip-tint);
+}
+.ip-signals svg { flex: none }
+.ip-signals strong { font-weight: 650 }
+.ip-overrun { display: block; font-size: .775rem; color: var(--danger); line-height: 1.5 }
+.ip-metric .ip-overrun { margin-top: 5px }
 
 /* Cards and compact rows share the same visual language. */
 .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px }
@@ -379,7 +409,7 @@ html:has(.ip-dialog[open]),
 @container initiatives (max-width: 570px) {
   .ip-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
   .ip-search input { font-size: 1rem }
-  .ip-btn { min-height: 42px }
+  .ip-btn, .ip-signals button { min-height: 42px }
   .ip-toggle { justify-self: end }
   .ip-toggle button { width: 39px; height: 34px }
   .ip-select select { height: 40px; font-size: .78rem; padding-left: 9px; border-right-width: 4px }
@@ -387,6 +417,10 @@ html:has(.ip-dialog[open]),
   .ip-row { padding: 13px }
   .ip-summary dt { font-size: .72rem }
   .ip-summary dd span { font-size: .8rem }
+}
+@container initiatives (max-width: 435px) {
+  .ip-select { grid-column: 1 / -1 }
+  .ip-select select { width: 100%; padding-inline-start: 12px }
 }
 @container initiatives (max-width: 340px) {
   .ip-summary svg, .ip-card-header .ip-phase { display: none }

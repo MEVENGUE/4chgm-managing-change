@@ -25,6 +25,12 @@ export function useProjectText() {
     const d = new Date(value + 'T00:00:00')
     return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   }
+  const budgetWarning = (spent: number, planned: number) => {
+    if (spent <= planned) return null
+    return planned > 0
+      ? t('Dépassement de {amount} sur {budget} prévus.', { amount: money(spent - planned), budget: money(planned) })
+      : t('{amount} dépensés sans budget prévu.', { amount: money(spent) })
+  }
   const saveError = (reason: unknown, local: boolean) => {
     switch ((reason as { status?: number } | null)?.status) {
       case 401: return t('Session expirée. Reconnectez-vous.')
@@ -37,5 +43,5 @@ export function useProjectText() {
         : t('Le serveur n’a pas confirmé cette opération. Actualisez le portefeuille avant de réessayer.')
     }
   }
-  return { t, money, date, statusLabel, saveError, phaseLabel }
+  return { t, locale, money, date, statusLabel, saveError, phaseLabel, budgetWarning }
 }

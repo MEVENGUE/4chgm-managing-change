@@ -3,14 +3,16 @@
 import { useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
-  Activity, ArrowDownWideNarrow, CheckCircle2, Download, FolderKanban, Layers,
-  LayoutGrid, List, ListFilter, Plus, RefreshCw, Search, SearchX, TriangleAlert, Wallet, X,
+  Activity, ArrowDownWideNarrow, CalendarClock, CheckCircle2, Download, FolderKanban, Layers,
+  LayoutGrid, Link2, List, ListFilter, Plus, RefreshCw, Search, SearchX, TriangleAlert, Wallet, X,
 } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import InitiativeCard from '@/components/projects/InitiativeCard'
 import InitiativeForm from '@/components/projects/InitiativeForm'
 import InitiativeDrawer from '@/components/projects/InitiativeDrawer'
 import { useProjectText } from '@/components/projects/projectText'
+import { selectInitiatives, type Signal } from '@/components/projects/initiativeSelection'
+import { localToday } from '@/lib/portfolioDerived'
 import { useProjects } from '@/providers/ProjectsProvider'
 import { healthScore, type Initiative, type InitiativeStatus } from '@/types/projects'
 
@@ -46,52 +48,42 @@ export default function ProjectsPage() {
 
 function Portfolio({ projectId, newProject }: { projectId: string | null; newProject: boolean }) {
   const router = useRouter()
-  const { t, money, statusLabel, phaseLabel } = useProjectText()
+  const { t, money, statusLabel, locale } = useProjectText()
   const { initiatives, ready, loading, saving, error, reload, mode, canEdit, getById } = useProjects()
   const [formOpen, setFormOpen] = useState(newProject)
   const [editing, setEditing] = useState<Initiative>()
   const [selectedId, setSelectedId] = useState(projectId)
   const [filter, setFilter] = useState<'all' | InitiativeStatus>('all')
+  const [signal, setSignal] = useState<Signal | null>(null)
   const [search, setSearch] = useState('')
   const [compact, setCompact] = useState(false)
   const [sort, setSort] = useState('recent')
   const [notice, setNotice] = useState('')
   const selected = selectedId ? getById(selectedId) : undefined
 
-  const stats = useMemo(() => {
-    const planned = initiatives.reduce((s, i) => s + i.budgetPlanned, 0)
-    const spent = initiatives.reduce((s, i) => s + i.budgetSpent, 0)
-    const health = initiatives.length ? Math.round(initiatives.reduce((s, i) => s + healthScore(i), 0) / initiatives.length) : 0
-    const atRisk = initiatives.filter((i) => i.status === 'at-risk').length
-    return { planned, spent, health, atRisk }
-  }, [initiatives])
-
-  const { filtered, counts } = useMemo(() => {
-    const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    const terms = normalize(search.trim()).split(/\s+/).filter(Boolean)
-    const matches = !terms.length ? initiatives : initiatives.filter((i) => {
-      const corpus = normalize([i.name, i.owner, i.phase, phaseLabel(i.phase), i.description, ...i.tags].join(' '))
-      return terms.every((term) => corpus.includes(term))
-    })
-    const counts = new Map<string, number>([['all', matches.length]])
-    for (const { status } of matches) counts.set(status, (counts.get(status) ?? 0) + 1)
-    const rows = matches.filter((i) => filter === 'all' || i.status === filter)
-    if (sort === 'risk') rows.sort((a, b) => b.riskScore - a.riskScore)
-    if (sort === 'date') rows.sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'))
-    if (sort === 'budget') rows.sort((a, b) => b.budgetPlanned - a.budgetPlanned)
-    return { filtered: rows, counts }
-  }, [initiatives, search, sort, filter, phaseLabel])
+  const today = localToday()
+  const { filtered, counts, signals, stats } = useMemo(
+    () => selectInitiatives(initiatives, { search, status: filter, signal, sort }, locale, today),
+    [initiatives, search, sort, filter, signal, locale, today],
+  )
+  const hasSelection = !!search.trim() || filter !== 'all' || !!signal
+  const alerts = [
+    { key: 'late', label: t('En retard'), icon: CalendarClock },
+    { key: 'overBudget', label: t('Dépassements de budget'), icon: Wallet },
+    { key: 'waiting', label: t('Avec prérequis ouverts'), icon: Link2 },
+  ] as const
 
   const summary = [
-    { icon: Layers, label: t('Initiatives'), value: initiatives.length, color: 'var(--primary)' },
+    { icon: Layers, label: t('Initiatives'), value: filtered.length, total: hasSelection ? String(initiatives.length) : undefined, color: 'var(--primary)' },
     { icon: TriangleAlert, label: t('À risque'), value: stats.atRisk, color: stats.atRisk ? 'var(--danger)' : undefined },
-    { icon: Wallet, label: t('Dépenses / budget'), value: money(stats.spent, true), total: money(stats.planned, true), color: stats.spent > stats.planned ? 'var(--danger)' : undefined },
-    { icon: Activity, label: t('Santé moyenne'), value: stats.health, total: '100', color: stats.health > 60 ? 'var(--success)' : 'var(--warning)' },
+    { icon: Wallet, label: t('Dépenses / budget'), value: filtered.length ? money(stats.spent, true) : '—', total: filtered.length ? money(stats.planned, true) : undefined, detail: filtered.length ? money(stats.spent) + ' / ' + money(stats.planned) : undefined, color: stats.spent > stats.planned ? 'var(--danger)' : undefined },
+    { icon: Activity, label: t('Santé moyenne'), value: stats.health ?? '—', total: stats.health === null ? undefined : '100', color: stats.health === null ? undefined : stats.health > 60 ? 'var(--success)' : 'var(--warning)' },
   ]
 
   function clearFilters() {
     setSearch('')
     setFilter('all')
+    setSignal(null)
   }
 
   function close() {
@@ -147,10 +139,10 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
           {initiatives.length > 0 && (
             <>
               <dl className="ip-summary">
-                {summary.map(({ icon: Icon, label, value, total, color }) => (
+                {summary.map(({ icon: Icon, label, value, total, color, detail }) => (
                   <div key={label}>
                     <dt><Icon aria-hidden size={16} style={{ color }} />{label}</dt>
-                    <dd>{value}{total && <span> / {total}</span>}</dd>
+                    <dd title={detail} aria-label={detail}>{value}{total && <span> / {total}</span>}</dd>
                   </div>
                 ))}
               </dl>
@@ -220,6 +212,20 @@ function Portfolio({ projectId, newProject }: { projectId: string | null; newPro
                       <span>{counts.get(f) ?? 0}</span>
                     </button>
                   ))}
+                </div>
+                <div role="group" aria-label={t('Filtrer par alerte')} className="ip-signals">
+                  {alerts.map(({ key, label, icon: Icon }) => (
+                    <button
+                      key={key}
+                      aria-pressed={signal === key}
+                      onClick={() => setSignal(signal === key ? null : key)}
+                    >
+                      <Icon size={15} aria-hidden />{label}<strong>{signals[key]}</strong>
+                    </button>
+                  ))}
+                  {hasSelection && filtered.length > 0 && (
+                    <button onClick={clearFilters}><X size={14} aria-hidden />{t('Effacer les filtres')}</button>
+                  )}
                 </div>
                 <p className="sr-only" role="status">{t('Résultats')} · {filtered.length}</p>
               </div>

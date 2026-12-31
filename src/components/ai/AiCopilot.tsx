@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Sparkles, Send, ArrowDown, ArrowRight, FileText, BookOpen, X, Upload, Loader2, Paperclip } from 'lucide-react'
 import { useCopilot } from '@/providers/CopilotProvider'
-import { QUICK_PROMPTS } from '@/services/ai'
+import { portfolioShortcut, QUICK_PROMPTS } from '@/services/ai'
 import DataProcessingConsent from '@/components/legal/DataProcessingConsent'
 import { hasDataConsent } from '@/lib/dataPolicy'
 import { ingestDocument, readFileAsText, refreshKnowledgeSources } from '@/services/knowledge'
@@ -125,7 +125,7 @@ function Bubble({ message, onAction }: { message: AiMessage; onAction: (a: AiAct
 }
 
 export default function AiCopilot({ compact = false }: { compact?: boolean }) {
-  const { copy } = useTranslation()
+  const { copy, locale } = useTranslation()
   const router = useRouter()
   const { session } = useAuth()
   const readOnly = session?.user.accessRole === 'viewer'
@@ -199,7 +199,8 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!input.trim() && attachments.length === 0) return
-    if (!ready || readOnly || ((isApiEnabled() || attachments.length > 0) && !hasDataConsent())) {
+    const localShortcut = !attachments.length && portfolioShortcut(input, locale)
+    if (!ready || readOnly || (!localShortcut && (isApiEnabled() || attachments.length > 0) && !hasDataConsent())) {
       setFileError(readOnly ? copy('Votre compte est en lecture seule.') : copy('Confirmez le traitement des données avant de continuer.'))
       return
     }
@@ -312,7 +313,8 @@ export default function AiCopilot({ compact = false }: { compact?: boolean }) {
                   <button
                     key={s.id}
                     disabled={streaming}
-                    onClick={() => sendMessage(copy(s.prompt))}
+                    onClick={() => { setFileError(''); sendMessage(copy(s.prompt)) }}
+                    title={isApiEnabled() ? copy('Calcul local · hors historique serveur') : copy('Démonstration')}
                     className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-medium)] hover:text-[var(--text-primary)]"
                   >
                     {copy(s.prompt)}

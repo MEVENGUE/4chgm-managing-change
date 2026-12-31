@@ -1,4 +1,28 @@
 {
+  "Filtrer par alerte": {
+    "fr": "Filtrer par alerte",
+    "en": "Filter by alert",
+    "de": "Nach Warnung filtern",
+    "zh": "按提醒筛选",
+    "ja": "アラートで絞り込む",
+    "ru": "Фильтр по предупреждению"
+  },
+  "Vous, si ce champ reste vide": {
+    "fr": "Vous, si ce champ reste vide",
+    "en": "You, if left blank",
+    "de": "Sie selbst, falls leer",
+    "zh": "留空则由您负责",
+    "ja": "空欄の場合はあなたが担当",
+    "ru": "Вы, если поле пустое"
+  },
+  "Créerait une dépendance circulaire": {
+    "fr": "Créerait une dépendance circulaire",
+    "en": "Would create a circular dependency",
+    "de": "Würde eine zyklische Abhängigkeit erzeugen",
+    "zh": "会造成循环依赖",
+    "ja": "循環依存が発生します",
+    "ru": "Возникнет циклическая зависимость"
+  },
   "Non attribuée": {
     "fr": "Non attribuée",
     "en": "Unassigned",

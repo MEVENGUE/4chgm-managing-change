@@ -1,7 +1,10 @@
 """Exercise the actual FastAPI routes on a fresh isolated database for each test."""
 
+import json
 from collections import Counter
+from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -228,3 +231,163 @@ class ProjectTests(TestCase):
                 self.request("PATCH", "/" + item["id"], 422, params={"expected_version": item["version"]},
                              json=payload)
         self.assertEqual(self.request("GET"), [item])
+
+    def test_enterprise_handover_preserves_assignment_and_tracks_real_changes(self):
+        headers = {"Authorization": f"Bearer {self.owner['token']}"}
+        invite = self.client.post("team/invitations", headers=headers, json={
+            "email": "sam@example.com", "role": "editor",
+        })
+        self.assertEqual(invite.status_code, 201)
+        editor = self.account("sam", invite.json()["token"])
+        baseline = self.create("Inventaire")
+        self.assertEqual(baseline["owner"], "Lea Martin")
+        rollout = self.create("Déploiement ERP", owner="Direction", dependencies=[baseline["id"]],
+                              budget_planned=300000, budget_spent=15200, progress=12)
+        path = "/" + rollout["id"]
+        current = {"expected_version": rollout["version"]}
+        # A form resubmitting unchanged values should not fabricate a new activity.
+        same = self.request("PATCH", path, actor=editor, params=current, json={"owner": "Direction "})
+        self.assertEqual(same, rollout)
+        actions = [e["action"] for e in self.request("GET", "/activity") if e["project"] == rollout["name"]]
+        self.assertEqual(actions, ["project.created"])
+        unassigned = self.request("PATCH", path, params=current, json={"owner": "", "progress": 12})
+        self.assertEqual(unassigned["owner"], "")
+        self.request("PATCH", path, 409, params=current, actor=editor, json={"budget_spent": 28000})
+        saved = self.request("PATCH", path, params={"expected_version": unassigned["version"]},
+                             actor=editor, json={"change_plan": PLAN})
+        self.assertEqual(saved["owner"], "")
+        self.assertEqual(saved["budgetSpent"], 15200)
+        self.assertEqual(saved["changePlan"], PLAN)
+        with self.sessions() as db:
+            updates = db.query(AuditLog).filter_by(action="project.updated").all()
+            self.assertCountEqual([event.details["fields"] for event in updates], [["owner"], ["change_plan"]])
+        self.request("DELETE", "/" + baseline["id"], 204, params={"expected_version": baseline["version"]})
+        self.request("PATCH", path, 409, params={"expected_version": saved["version"]},
+                     actor=editor, json={"dependencies": [baseline["id"]]})
+        self.assertEqual(self.request("GET", actor=editor)[0]["dependencies"], [])
+        role = self.client.patch("team/members/" + editor["user"]["id"], headers=headers, json={"role": "viewer"})
+        self.assertEqual(role.status_code, 200)
+        latest = self.request("GET", actor=editor)[0]
+        self.request("PATCH", path, 403, actor=editor, params={"expected_version": latest["version"]},
+                     json={"owner": "Direction"})
+        self.assertEqual(self.request("GET"), [latest])
+
+    def pdf_text(self, response):
+        import fitz
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "application/pdf")
+        self.assertIn("no-store", response.headers["cache-control"])
+        with fitz.open(stream=response.content, filetype="pdf") as doc:
+            return " ".join(" ".join(page.get_text() for page in doc).split())
+
+    def test_pdf_is_local_for_readers_and_ai_requires_editor_and_explicit_consent(self):
+        self.create("Recette locale", change_plan=PLAN)
+        owner = {"Authorization": f"Bearer {self.owner['token']}"}
+        invitation = self.client.post("team/invitations", headers=owner, json={
+            "email": "sam@example.com", "role": "viewer",
+        })
+        self.assertEqual(invitation.status_code, 201)
+        member = self.account("sam", invitation.json()["token"])
+        reader = {"Authorization": f"Bearer {member['token']}"}
+        with patch("app.api.v1.exports.optional_comment", return_value=None) as comment, patch("openai.OpenAI") as sdk:
+            for headers in (reader, owner):
+                result = self.client.get("exports/executive/download?locale=fr", headers=headers)
+                text = self.pdf_text(result)
+                self.assertIn("Recette locale", text)
+                self.assertIn("analyse locale du copilote", text.casefold())
+                self.assertNotIn("ia indisponible", text.casefold())
+            for actor, accepted, status in ((reader, True, 403), (owner, False, 403), (owner, "true", 422)):
+                result = self.client.post("exports/executive/analysis", headers=actor,
+                                          json={"locale": "fr", "consentAccepted": accepted})
+                self.assertEqual(result.status_code, status)
+            comment.assert_not_called()
+            sdk.assert_not_called()
+
+    @patch("app.services.report_comment.get_settings")
+    @patch("openai.OpenAI")
+    def test_pdf_ai_comment_uses_only_workspace_totals_and_adds_readable_advice(self, sdk, settings):
+        self.create("ProjetConfidentiel", owner="ResponsableInterne", description="NotePrivee",
+                    risk_score=87, change_plan=PLAN, progress=50, budget_planned=5000, budget_spent=2500)
+        self.create("AutreEntreprise", actor=self.account("extern"), budget_planned=90000)
+        settings.return_value = SimpleNamespace(openai_enabled=True, openai_model="test", openai_api_key="test")
+        advice = "Clarifiez les obstacles avec les équipes. Quelle aide leur manque encore ?"
+        create = sdk.return_value.__enter__.return_value.chat.completions.create
+        create.return_value.choices = [SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=advice))]
+        response = self.client.post("exports/executive/analysis", json={"locale": "fr", "consentAccepted": True},
+                                    headers={"Authorization": f"Bearer {self.owner['token']}"})
+        text = self.pdf_text(response)
+        self.assertIn(advice, text)
+        self.assertIn("ProjetConfidentiel", text)
+        self.assertIn("suggestion ia", text.casefold())
+        create.assert_called_once()
+        messages = create.call_args.kwargs["messages"]
+        self.assertEqual([m["role"] for m in messages], ["system", "user"])
+        self.assertIn("French", messages[0]["content"])
+        self.assertEqual(json.loads(messages[1]["content"]), {
+            "initiatives": 1, "completed": 0, "mean_progress_pct": 50, "overdue_initiatives": 0,
+            "open_high_risk": 1, "open_with_pending_dependencies": 0, "over_budget_initiatives": 0,
+            "budget_usd": "5000.00", "spent_usd": "2500.00", "estimated_final_cost_usd": "5000.00",
+            "groups": 1, "measured_groups": 0, "groups_below_usage_target": 0, "overdue_actions": 1,
+        })
+        private = ("NotePrivee", "AutreEntreprise", "ObjectifInterne", "RemarqueInterne",
+                   "Atelier de prise en main", "ProcédureInterne")
+        for value in private:
+            self.assertNotIn(value, text)
+        for value in (*private, "Atlas", "ProjetConfidentiel", "ResponsableInterne", "Lea Martin"):
+            self.assertNotIn(value, json.dumps(messages, ensure_ascii=False))
+
+    @patch("app.services.report_comment.get_settings")
+    @patch("openai.OpenAI")
+    def test_pdf_ai_outage_or_unverified_figures_keep_the_local_report(self, sdk, settings):
+        self.create("Lancement CRM", progress=66)
+        settings.return_value = SimpleNamespace(openai_enabled=True, openai_model="test", openai_api_key="test")
+        create = sdk.return_value.__enter__.return_value.chat.completions.create
+        create.side_effect = [
+            TimeoutError("private diagnostic"),
+            SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(
+                content="Une économie de 98 % est garantie."))]),
+        ]
+        with self.assertLogs("app.services.report_comment", level="WARNING") as logs:
+            for _ in range(2):
+                response = self.client.post("exports/executive/analysis",
+                                            headers={"Authorization": f"Bearer {self.owner['token']}"},
+                                            json={"locale": "fr", "consentAccepted": True})
+                text = self.pdf_text(response)
+                self.assertIn("Lancement CRM", text)
+                self.assertIn("ia indisponible", text.casefold())
+                self.assertNotIn("98 %", text)
+                self.assertNotIn("private diagnostic", text)
+        self.assertEqual(create.call_count, 2)
+        self.assertNotIn("private diagnostic", str(logs.output))
+
+    def test_pdf_labels_follow_selected_language_and_keep_project_titles(self):
+        import fitz
+
+        self.create("Nord & Sud", status="at-risk")
+        headers = {"Authorization": f"Bearer {self.owner['token']}"}
+        expected = {"fr": "À risque", "en": "At risk", "zh": "存在风险", "ja": "要注意",
+                    "de": "Gefährdet", "ru": "Под угрозой"}
+        for locale, status in expected.items():
+            with self.subTest(locale=locale):
+                result = self.client.get("exports/executive/download", params={"locale": locale}, headers=headers)
+                self.assertEqual(result.status_code, 200)
+                with fitz.open(stream=result.content, filetype="pdf") as doc:
+                    body = "".join(page.get_text() for page in doc)
+                self.assertIn("Nord & Sud", body)
+                self.assertIn(status, body)
+
+    def test_executive_pdf_preserves_literal_project_names_and_workspace_scope(self):
+        import fitz
+
+        self.create("RH & Finance <b>Phase pilote")
+        self.create("Управление 供应商 承認済み")
+        self.create("Bascule groupe B", actor=self.account("extern"))
+        response = self.client.get("exports/executive/download",
+                                   headers={"Authorization": f"Bearer {self.owner['token']}"})
+        self.assertEqual(response.status_code, 200)
+        with fitz.open(stream=response.content, filetype="pdf") as document:
+            body = "\n".join(page.get_text() for page in document)
+        self.assertIn("RH & Finance <b>Phase pilote", body)
+        self.assertIn("Управление 供应商 承認済み", body)
+        self.assertNotIn("Bascule groupe B", body)

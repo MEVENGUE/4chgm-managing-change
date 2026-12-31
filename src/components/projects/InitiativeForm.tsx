@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { useProjects } from '@/providers/ProjectsProvider'
 import ProjectDialog, { DialogSection } from './ProjectDialog'
 import { useProjectText } from './projectText'
+import { projectChanges, projectSearch, wouldCreateCycle } from './initiativeSelection'
 import { validDependencies, PHASES, STATUS_META, type Initiative, type InitiativeStatus } from '@/types/projects'
 
 const STATUSES = Object.keys(STATUS_META) as InitiativeStatus[]
@@ -25,11 +26,12 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
   onClose: () => void
   onSaved: () => void
 }) {
-  const { t, saveError, statusLabel, phaseLabel } = useProjectText()
+  const { t, locale, saveError, statusLabel, phaseLabel, budgetWarning } = useProjectText()
   const { initiatives, addInitiative, updateInitiative, saving, mode } = useProjects()
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [discard, setDiscard] = useState(false)
+  const [query, setQuery] = useState('')
   const [form, setForm] = useState(() => ({
     name: initial?.name ?? '',
     description: initial?.description ?? '',
@@ -55,13 +57,20 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
   }
   const close = () => dirty ? setDiscard(true) : onClose()
   const title = initial ? t('Modifier l’initiative') : t('Nouvelle initiative')
-  const candidates = initiatives.filter((item) => item.id !== initial?.id)
-  const missing = form.dependencies.filter((id) => !candidates.some((item) => item.id === id))
+  const blocked = useMemo(() => wouldCreateCycle(initiatives, initial?.id), [initiatives, initial?.id])
+  const candidates = useMemo(() => initiatives.filter(item => item.id !== initial?.id), [initiatives, initial?.id])
+  const showSearch = candidates.length > 8
+  const options = useMemo(() => showSearch ? candidates.filter(projectSearch(query, locale)) : candidates, [showSearch, candidates, query, locale])
+  const missing = form.dependencies.filter(id => !candidates.some(item => item.id === id))
+  const warning = form.budgetPlanned && form.budgetSpent && Number(form.budgetPlanned) >= 0
+    ? budgetWarning(Number(form.budgetSpent), Number(form.budgetPlanned)) : null
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     if (saving || discard) return
-    const tags = Array.from(new Set(form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)))
+    const tags = initial && form.tags === initial.tags.join(', ')
+      ? initial.tags
+      : Array.from(new Set(form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)))
     if (!form.name.trim()) return setError(t('Indiquez le nom de l’initiative.'))
     if (form.startDate && form.dueDate && form.startDate > form.dueDate) {
       return setError(t('La date de fin précède le début.'))
@@ -82,8 +91,11 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
       tags,
     }
     try {
-      if (initial) await updateInitiative(initial.id, { ...data, version: initial.version })
-      else await addInitiative(data)
+      if (initial) {
+        const changes = projectChanges(initial, data)
+        if (!Object.keys(changes).length) return onClose()
+        await updateInitiative(initial.id, { ...changes, version: initial.version })
+      } else await addInitiative(data)
       onSaved()
     } catch (reason) {
       setError(saveError(reason, mode === 'demo'))
@@ -108,7 +120,8 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
           </Field>
           <div className="ip-form-grid">
             <Field label={t('Responsable')}>
-              <input maxLength={128} className={inputClass} value={form.owner} onChange={(e) => set({ owner: e.target.value })} />
+              <input maxLength={128} className={inputClass} value={form.owner} onChange={(e) => set({ owner: e.target.value })}
+                placeholder={!initial && mode === 'api' ? t('Vous, si ce champ reste vide') : undefined} />
             </Field>
             <Field label={t('Phase')}>
               <select className={inputClass} value={form.phase} onChange={(e) => set({ phase: e.target.value })}>
@@ -124,10 +137,10 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
               <input type="range" min={0} max={100} value={form.progress} onChange={(e) => set({ progress: Number(e.target.value) })} className="w-full accent-[var(--primary)]" />
             </Field>
             <Field label={t('Début')}>
-              <input type="date" className={inputClass} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+              <input type="date" max="9999-12-31" className={inputClass} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
             </Field>
             <Field label={t('Échéance')}>
-              <input type="date" min={form.startDate || undefined} className={inputClass} value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
+              <input type="date" min={form.startDate || undefined} max="9999-12-31" className={inputClass} value={form.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
             </Field>
           </div>
           <h3 className="ip-group-title">{t('Budget et indicateurs')}</h3>
@@ -138,6 +151,7 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
             <Field label={t('Dépenses (USD)')}>
               <input type="number" min={0} max={1e12} step="0.01" required className={inputClass} value={form.budgetSpent} onChange={(e) => set({ budgetSpent: e.target.value })} />
             </Field>
+            {warning && <p role="status" className="ip-overrun col-span-full">{warning}</p>}
             <Field label={t('Risque') + ' · ' + form.riskScore}>
               <input type="range" min={0} max={100} value={form.riskScore} onChange={(e) => set({ riskScore: Number(e.target.value) })} className="w-full accent-[var(--danger)]" />
             </Field>
@@ -151,19 +165,28 @@ export default function InitiativeForm({ initial, onClose, onSaved }: {
           </Field>
           {(candidates.length > 0 || missing.length > 0) && (
             <fieldset className="min-w-0">
-              <legend className="mb-2 text-xs text-[var(--text-secondary)]">{t('Dépendances')}</legend>
+              <legend className="mb-2 text-xs text-[var(--text-secondary)]">{t('Dépendances')} · {form.dependencies.length} / 200</legend>
+              {showSearch && (
+                <input type="search" aria-label={t('Rechercher une initiative')} className="ip-field mb-2"
+                  placeholder={t('Projet, responsable, étiquette…')} value={query} onChange={event => setQuery(event.target.value)}
+                  onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
+              )}
               <div className="chgm-scroll flex max-h-40 flex-wrap gap-2 overflow-auto p-1">
-                {candidates.map((item) => {
+                {showSearch && !options.length && <span role="status" className="text-sm">{t('Aucune initiative trouvée')}</span>}
+                {options.map((item) => {
                   const active = form.dependencies.includes(item.id)
+                  const cycle = !active && blocked.has(item.id)
                   return (
                     <button
                       type="button"
                       key={item.id}
+                      disabled={cycle || (!active && form.dependencies.length >= 200)}
                       aria-pressed={active}
                       onClick={() => set({ dependencies: active ? form.dependencies.filter((d) => d !== item.id) : [...form.dependencies, item.id] })}
                       className="ip-btn ip-link-option"
                     >
-                      {active && <Check size={14} aria-hidden />}<span>{item.name}</span>
+                      {active && <Check size={14} aria-hidden />}
+                      <span>{item.name}{cycle && <small className="block">{t('Créerait une dépendance circulaire')}</small>}</span>
                     </button>
                   )
                 })}

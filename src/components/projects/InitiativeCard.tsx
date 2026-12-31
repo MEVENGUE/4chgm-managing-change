@@ -4,6 +4,7 @@ import {
   ArrowUpRight, Blocks, CalendarDays, CloudUpload, Compass, FolderKanban, Layers, Link2, Rocket, Settings2, User,
 } from 'lucide-react'
 import { STATUS_META, healthScore, budgetUtilization, type Initiative } from '@/types/projects'
+import { overdue } from '@/lib/portfolioDerived'
 import { useProjectText } from './projectText'
 
 const phases = new Map([
@@ -25,10 +26,10 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
   compact: boolean
   onClick: () => void
 }) {
-  const { t, money, date, phaseLabel } = useProjectText()
+  const { t, money, date, phaseLabel, budgetWarning } = useProjectText()
   const { name, owner, phase, progress, dueDate, status, budgetSpent, budgetPlanned, dependencies } = initiative
   const Icon = phases.get(phase) ?? FolderKanban
-  const overdue = dueDate && status !== 'completed' && dueDate < new Date().toLocaleDateString('sv-SE')
+  const isLate = overdue(initiative)
   const overBudget = budgetSpent > budgetPlanned
   const health = healthScore(initiative)
   const ownerName = owner || t('Non attribuée')
@@ -50,9 +51,9 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
     </span>
   )
   const deadline = (
-    <span className="ip-deadline" data-late={!!overdue}>
+    <span className="ip-deadline" data-late={isLate}>
       <CalendarDays size={14} aria-hidden />
-      <span className="sr-only">{overdue ? t('En retard') : t('Échéance')}</span>
+      <span className="sr-only">{isLate ? t('En retard') : t('Échéance')}</span>
       {date(dueDate)}
     </span>
   )
@@ -101,6 +102,7 @@ export default function InitiativeCard({ initiative, compact, onClick }: {
               background: overBudget ? 'var(--danger)' : 'var(--success)',
             }} />
           </span>
+          {overBudget && <span className="ip-overrun">{budgetWarning(budgetSpent, budgetPlanned)}</span>}
         </span>
       </span>
       <span className="ip-indicators">

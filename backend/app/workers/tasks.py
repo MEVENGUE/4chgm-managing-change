@@ -23,7 +23,7 @@ def process_document_sync(db: Session, document_id: str) -> None:
         if not file_bytes or len(file_bytes) > storage.LEGACY_UPLOAD_LIMIT:
             raise ValueError("Fichier absent ou hors limite.")
         text, meta = ingestion.extract_text(file_bytes, doc.file_name)
-        if not text.strip():
+        if not text.strip() or "\x00" in text:
             raise ValueError("Aucun texte extrait.")
     except Exception:
         doc.status = "failed"
@@ -65,6 +65,8 @@ def index_document_text(db: Session, document_id: str) -> None:
     texts = [c["text"] for c in chunks]
     try:
         vectors = embeddings.generate_embeddings(texts) if texts else []
+        if vectors and (len(vectors) != len(texts) or not all(vectors)):
+            raise ValueError("Incomplete embeddings")
     except Exception:
         # Keep keyword search available while the embedding provider is down.
         vectors = []

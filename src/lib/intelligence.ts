@@ -1,22 +1,22 @@
 import type { Locale } from '../i18n/config'
 import { localize } from '../i18n/messages'
 import type { Initiative } from '@/types/projects'
-import { adoption, latest } from '@/lib/changeData'
 import { dollars, localToday, overdue, riskBand, phaseText } from './portfolioDerived'
-import { generateInsights, forecastPortfolio, type Insight, type Forecast } from '@/lib/insights'
+import { generateInsights, forecastPortfolio, insightLink, portfolioAdoption, type Insight, type Forecast } from '@/lib/insights'
 
 export type IntelNotification = {
   id: string
   title: string
   severity: 'high' | 'medium' | 'low'
   time: string
-  source: 'project' | 'budget' | 'risk' | 'system'
+  source: 'project' | 'budget' | 'risk' | 'change'
+  href: string
 }
 
 export type AnalyticsSnapshot = {
   velocityTrend: number
   completionPct: number
-  costVariance: number
+  costVariance: number | null
   atRiskPct: number
   onTrackPct: number
 }
@@ -35,17 +35,7 @@ export type RoadmapSnapshot = {
   initiatives: string[]
 }[]
 
-export type ProjectAdoption = {
-  name: string
-  measured: number
-  groups: number
-  firstDate: string
-  lastDate: string
-  active: number
-  population: number
-  percentage: number
-  openActions: number
-}
+export type ProjectAdoption = ReturnType<typeof portfolioAdoption>[number]
 
 export type PlatformIntelligence = {
   insights: Insight[]
@@ -62,7 +52,8 @@ export type PlatformIntelligence = {
 
 
 export function derivePlatformState(initiatives: Initiative[], today = localToday(), locale: Locale = 'fr'): PlatformIntelligence {
-  const insights = generateInsights(initiatives, today, locale)
+  const adoptionByProject = portfolioAdoption(initiatives, today)
+  const insights = generateInsights(initiatives, today, locale, adoptionByProject)
   const forecast = forecastPortfolio(initiatives)
   const open = initiatives.filter((item) => item.status !== 'completed')
   const onTrack = open.filter((item) => item.status === 'on-track').length
@@ -76,21 +67,6 @@ export function derivePlatformState(initiatives: Initiative[], today = localToda
     atRiskPct: open.length ? Math.round(forecast.atRiskCount * 100 / open.length) : 0,
     onTrackPct: open.length ? Math.round(onTrack * 100 / open.length) : 0,
   }
-  const adoptionByProject = initiatives.flatMap(({ name, changePlan }) => {
-    if (!changePlan) return []
-    const { active, population, measured, percentage } = adoption(changePlan)
-    if (percentage === null) return []
-    // The range covers only the latest group measurements contributing to this rate.
-    const dates = changePlan.groups.flatMap(group => {
-      const pulse = latest(changePlan, group.id)
-      return pulse?.active == null ? [] : [pulse.date]
-    }).sort()
-    return [{
-      name, active, population, measured, percentage, groups: changePlan.groups.length,
-      firstDate: dates[0], lastDate: dates[dates.length - 1],
-      openActions: changePlan.actions.filter(action => !action.done).length,
-    }]
-  })
   const risks: RiskSummary = {
     high: open.filter((i) => riskBand(i.riskScore) === 'high').length,
     medium: open.filter((i) => riskBand(i.riskScore) === 'medium').length,
@@ -119,9 +95,14 @@ export function derivePlatformState(initiatives: Initiative[], today = localToda
     title: ins.title,
     severity: ins.severity,
     time,
-    source: ins.kind === 'budget' ? 'budget' : ins.kind === 'risk' ? 'risk' : 'project',
+    source: ins.kind === 'actions' || ins.kind === 'adoption' ? 'change'
+      : ins.kind === 'budget' ? 'budget' : ins.kind === 'risk' ? 'risk' : 'project',
+    href: insightLink(ins),
   }))
   const recommendations: string[] = []
+  if (adoptionByProject.some(row => row.overdueActions)) recommendations.push(localize(locale, 'Revoir les actions en retard avec leurs responsables et fixer de nouvelles échéances.'))
+  if (adoptionByProject.some(row => row.behind)) recommendations.push(localize(locale, 'Vérifier les obstacles à l’usage avec les personnes concernées.'))
+  if (adoptionByProject.some(row => row.missing)) recommendations.push(localize(locale, 'Recueillir les mesures d’usage manquantes avant de conclure sur l’adoption.'))
   if (late) recommendations.push(localize(locale, 'Revoir les échéances dépassées avec les responsables concernés ({late}).', { late }))
   if (risks.high || forecast.atRiskCount) recommendations.push(localize(locale, 'Préparer un plan d’action pour les initiatives à risque ou dont le score atteint 70/100.'))
   if (initiatives.some((i) => i.budgetSpent > i.budgetPlanned)) recommendations.push(localize(locale, 'Vérifier les dépassements ligne par ligne avant toute réallocation.'))

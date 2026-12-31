@@ -82,7 +82,7 @@ export default function Topbar() {
   })
   const close = () => setOpen(null)
   const notifications = ready
-    ? intel.notifications.filter(n => n.source === 'risk' ? prefs.notifications.riskAlerts : prefs.notifications.projectAlerts).slice(0, 5)
+    ? intel.notifications.filter(n => n.source === 'risk' ? prefs.notifications.riskAlerts : prefs.notifications.projectAlerts)
     : []
   const urgent = notifications.filter(n => n.severity !== 'low').length
   const orgName = organization.name || session?.organizationName || t('common.personalWorkspace')
@@ -187,10 +187,9 @@ export default function Topbar() {
                 </div>
               )}
               {notifications.map(n => {
-                const [route, label] = n.source === 'budget' ? ['cost', 'costForecast']
-                  : n.source === 'risk' ? ['risks', 'risksImpact'] : ['projects', 'projects']
+                const label = n.source === 'change' ? 'transformation' : 'projects'
                 return (
-                  <Link href={'/dashboard/' + route} key={n.id} className="wc-option" onClick={close}>
+                  <Link href={n.href} prefetch={false} key={n.id} className="wc-option" onClick={close}>
                     <span className="wc-swatch" data-severity={n.severity} />
                     <span>
                       <span className="block font-medium">{n.title}</span>

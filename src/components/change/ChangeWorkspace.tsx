@@ -29,12 +29,14 @@ export default function ChangeWorkspace() {
   const { date, saveError } = useProjectText()
   const { initiatives, canEdit, updateInitiative, mode, saving, reload } = useProjects()
   const { data } = usePortfolioDashboard()
-  const selected = useSearchParams().get('project') ?? undefined
+  const params = useSearchParams()
+  const selected = params.get('project') ?? undefined
   const [groupId, setGroupId] = useState('')
-  const [tab, setTab] = useState<Tab>('adoption')
+  const requested = params.get('tab')
+  const tab: Tab = requested === 'actions' || requested === 'decision' || requested === 'capacity' || requested === 'portfolio' ? requested : 'adoption'
   const [dialog, setDialog] = useState<Snapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
+  const [savedFor, setSavedFor] = useState<string>()
   const all = useMemo(() => overlaps(initiatives), [initiatives])
   const project = selected === undefined ? initiatives[0] : initiatives.find(p => p.id === selected)
   const plan = project?.changePlan ?? emptyPlan()
@@ -47,42 +49,43 @@ export default function ChangeWorkspace() {
   const review = plan.review
   const global = tab === 'portfolio' || tab === 'capacity'
 
-  function show(view: Tab) {
-    setTab(view)
-    setSaved(false)
+  function show(view: Tab, id?: string) {
+    const url = new URL(window.location.href)
+    if (id) url.searchParams.set('project', id)
+    if (view === 'adoption') url.searchParams.delete('tab')
+    else url.searchParams.set('tab', view)
+    window.history.replaceState(null, '', url.href)
+    setSavedFor(undefined)
     setError(null)
   }
   function choose(id: string, team?: string) {
     const groups = initiatives.find(p => p.id === id)?.changePlan?.groups
     setGroupId(groups?.find(g => g.name.trim().normalize('NFC').toLowerCase() === team?.trim().normalize('NFC').toLowerCase())?.id ?? '')
-    show('adoption')
-    const url = new URL(window.location.href)
-    url.searchParams.set('project', id)
-    window.history.replaceState(null, '', url.href)
+    show('adoption', id)
   }
   function close() {
     setDialog(null)
     setError(null)
   }
   const edit = canEdit && project && !saving ? (item: Edit) => {
-    setSaved(false)
+    setSavedFor(undefined)
     setError(null)
     // Keep the exact project version that supplied the form, even during cross-tab edits.
     setDialog({ project, plan, edit: item })
   } : undefined
   async function save(source: Initiative, next: ChangePlan) {
-    setSaved(false)
+    setSavedFor(undefined)
     setError(null)
     try {
       await updateInitiative(source.id, { version: source.version ?? 1, changePlan: next })
-      if (dialog?.edit.kind === 'action') setTab('actions')
+      if (dialog?.edit.kind === 'action') show('actions')
       if (dialog?.edit.kind === 'group' && !dialog.edit.id) setGroupId(next.groups[next.groups.length - 1].id)
       if (dialog?.edit.kind === 'pulse' && !dialog.edit.remove) {
         const p = dialog.edit.id ? next.pulses.find(x => x.id === dialog.edit.id) : next.pulses[next.pulses.length - 1]
         if (p) setGroupId(p.groupId)
       }
       close()
-      setSaved(true)
+      setSavedFor(source.id)
     } catch (reason) {
       setError(saveError(reason, mode === 'demo'))
     }
@@ -142,7 +145,7 @@ export default function ChangeWorkspace() {
           {edit && <button className={s.link} onClick={() => edit({ kind: 'context' })}><Pencil size={14}/>{copy('Modifier le contexte')}</button>}
         </div>}
       </section>)}
-      {saved && <div role="status" className={s.notice}><Check size={16}/>{copy('Données enregistrées.')}</div>}
+      {savedFor && savedFor === project?.id && <div role="status" className={s.notice}><Check size={16}/>{copy('Données enregistrées.')}</div>}
       {!dialog && error && <p role="alert" className={s.caution}>{error}</p>}
       {tab === 'adoption' && project && <AdoptionPanel plan={plan} group={group} select={setGroupId} edit={edit} />}
       {tab === 'actions' && project && (!group ? <section className={s.empty}><p>{copy('Ajoutez d’abord un groupe.')}</p><button className={s.btn} onClick={() => show('adoption')}>{copy('Retour à l’adoption')}</button></section> :

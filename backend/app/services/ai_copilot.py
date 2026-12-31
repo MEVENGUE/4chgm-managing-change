@@ -33,7 +33,8 @@ def system_prompt(ctx: Optional[EngineContext] = None) -> str:
     base = (
         "You are 4CHGM, an enterprise transformation copilot. Be concise, strategic and actionable. "
         "Responses must be grounded in the user's organizational context when provided. "
-        "Never invent confidential data; state assumptions clearly."
+        "Never invent figures, project names, vulnerabilities or savings. "
+        "If the supplied data cannot answer the question, explain what is missing."
     )
     if not ctx:
         return base
@@ -53,9 +54,14 @@ def system_prompt(ctx: Optional[EngineContext] = None) -> str:
         parts.append(f"Workspace: {ctx.workspace} ({ctx.role or 'user'}).")
     if ctx.portfolio:
         p = ctx.portfolio
+        variance = f"{p.overrunPct:+d}%" if p.overrunPct is not None else "unavailable"
+        health = p.avgHealth if p.total and p.avgHealth is not None else "unavailable"
         parts.append(
-            f"Portfolio: {p.total or 0} initiatives, {p.atRisk or 0} at risk, "
-            f"health {p.avgHealth or 0}, budget forecast {p.overrunPct or 0}%."
+            "Aggregate portfolio snapshot only, without individual project details. "
+            f"Initiatives: {p.total if p.total is not None else 'unavailable'}. "
+            f"Declared at risk: {p.atRisk if p.atRisk is not None else 'unavailable'}. "
+            f"Average health score out of 100: {health}. "
+            f"Projected cost variance relative to planned budget, rounded to the nearest percent: {variance}."
         )
     if ctx.goals:
         parts.append(f"Goals: {', '.join(ctx.goals)}.")
@@ -81,16 +87,14 @@ def extract_mermaid(text: str) -> str:
     return text.strip()
 
 
-def mock_answer(prompt: str) -> str:
-    p = prompt.lower()
-    if "cost" in p or "cloud" in p:
-        return (
-            "By consolidating idle compute and moving 3 workloads to reserved instances, "
-            "you can reduce cloud costs by 18–22% (~$680K/year) without impacting your SLA."
-        )
-    if "risk" in p:
-        return (
-            "I detected 3 elevated risks across Q3 initiatives. The highest priority is the "
-            "dependency vulnerabilities, which can be remediated within the current sprint."
-        )
-    return f'Analysis of "{prompt}": meaningful optimization potential across cost, delivery and risk.'
+def mock_answer(prompt: str, ctx: Optional[EngineContext] = None) -> str:
+    # This text is also stored in conversation history, where the mock flag is absent.
+    notices = {
+        "fr": "L’IA n’est pas configurée. Aucune analyse IA n’a été effectuée. Les raccourcis du portefeuille restent disponibles.",
+        "en": "AI is not configured. No AI analysis was performed. Portfolio shortcuts are still available.",
+        "de": "Die KI ist nicht eingerichtet. Es wurde keine KI-Analyse durchgeführt. Die Portfolio-Schnellzugriffe bleiben verfügbar.",
+        "zh": "尚未配置 AI，未执行 AI 分析。您仍可使用项目组合快捷功能。",
+        "ja": "AI が設定されていないため、AI 分析は行われませんでした。ポートフォリオのショートカットは引き続き利用できます。",
+        "ru": "ИИ не настроен. Анализ с помощью ИИ не проводился. Быстрые команды портфеля по-прежнему доступны.",
+    }
+    return notices.get(ctx.locale if ctx else None, notices["fr"])

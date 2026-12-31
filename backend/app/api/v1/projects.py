@@ -66,9 +66,8 @@ def _check_graph(db, ws, dependencies, project_id=None):
             pending.extend(graph.get(node) or [])
 
 
-def _values(data, user):
+def _values(data):
     values = data.model_dump()
-    values["owner"] = data.owner or user.full_name[:128]
     variance = max(0, data.budget_spent / data.budget_planned - 1) if data.budget_planned else 0
     score = data.progress * .4 + data.impact_score * .3 + (100 - data.risk_score) * .3 - variance * 40
     values["health_score"] = int(min(100, max(0, score)) + .5)
@@ -143,7 +142,9 @@ def create_project(payload: ProjectCreate, workspace_id: str | None = None,
                    user: User = Depends(require_editor), db: Session = Depends(get_db)):
     ws = _write_space(db, user, workspace_id)
     _check_graph(db, ws, payload.dependencies)
-    item = Project(workspace_id=ws.id, **_values(payload, user))
+    values = _values(payload)
+    values["owner"] = payload.owner or user.full_name[:128]
+    item = Project(workspace_id=ws.id, **values)
     db.add(item)
     db.flush()
     _record(db, ws, user, "project.created", {"id": item.id, "title": item.title})
@@ -163,9 +164,16 @@ def update_project(payload: ProjectUpdate, target: tuple[Workspace, Project] = D
     except ValidationError:
         raise HTTPException(422, "Vérifiez les dates, les scores et les montants du projet.")
     _check_graph(db, ws, data.dependencies, item.id)
-    for key, value in _values(data, user).items():
-        setattr(item, key, value)
-    _record(db, ws, user, "project.updated", {"id": item.id, "title": item.title, "fields": sorted(patch)})
+    # Form submissions can repeat every field. Keep the audit trail and the
+    # version tied to actual edits, including an explicit removal of the owner.
+    values = _values(data)
+    changed = sorted(key for key in patch if values[key] != old[key])
+    if not changed:
+        return _to_response(item)
+    for key in changed:
+        setattr(item, key, values[key])
+    item.health_score = values["health_score"]
+    _record(db, ws, user, "project.updated", {"id": item.id, "title": item.title, "fields": changed})
     return _to_response(item)
 
 
